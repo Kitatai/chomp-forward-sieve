@@ -66,3 +66,15 @@ python3 scripts/run_chomp_campaign.py \
 - 3行以下の追加探索は行わず、図は62×32のまま。
 
 `status.json`の`budget_seconds`と`remaining_seconds`はこの段階ではnullです。未完了サイズを勝手に埋めず、全件揃った成功ジョブの結果だけを保存する規則は維持します。
+
+## OSによる自動運転と優先順位
+
+ユーザーサービス `chomp-survey-autopilot.service` を有効化しました。会話やモデルの応答を待たずにPython制御が動作します。現在の探索を回収した後、32GiBの全局面方式で未取得候補を選択し、残るサイズは最大32×62の再帰バイナリ・1GiB有限キャッシュで順に試みます。取得済みのターゲットはスキップし、成功して完了したものだけを保存します。
+
+単独計算、サービスのCPU上限は1コア相当、サービス全体のハードメモリ上限は40GiBです。PC用のMemAvailable確保も行います。異常終了は再起動して未完了分を再開し、未解決候補が現在の再試行上限まで尽きた場合は無駄な再計算をせず待機します。ユーザーのログイン時にもサービスが起動します。
+
+図には現在の実行キューからP1〜P9を重ねています。P1*のように星が付くものは実行中、星なしは予定です。灰色は未解決のままで、勝ち手の個数や確定結果とは区別します。キューや結果が変われば順位も自動更新します。実際の候補が9件未満なら、その件数だけ表示します。PNG・SVG・PDF・HTML・CSVに反映します。
+
+OSサービス自身も優先順位と結果の変更をREADME用の画像へ同期します。最新の動作は `runs/rectangles-20261203/autopilot.json`、現在の計算は `status.json`、試行履歴は `autopilot-attempts.jsonl` に残します。
+
+確認：`systemctl --user status chomp-survey-autopilot.service`。停止するときは先に `touch runs/rectangles-20261203/STOP`、続いて `systemctl --user stop chomp-survey-autopilot.service`。STOPは既存のサービス外の探索にも停止を伝えます。明示停止後はSTOPを消すまで計算を再開しません。

@@ -23,8 +23,9 @@ if args.follow:
    time.sleep(15);export();print('Final survey artifacts synchronized',flush=True);break
   digest=hashlib.sha256((args.campaign/'results.json').read_bytes()).hexdigest()
   metadata=json.loads((args.campaign/'metadata.json').read_text())
-  if digest!=last and metadata['results_sha256']==digest:
-   export();last=digest;print('Synchronized',status['confirmed_boards'],'board sizes',flush=True)
+  generation=digest+json.dumps(metadata.get('priorities',[]),sort_keys=True)
+  if generation!=last and metadata['results_sha256']==digest:
+   export();last=generation;print('Synchronized',status['confirmed_boards'],'board sizes',flush=True)
   time.sleep(10)
 elif args.wait:
  deadline=time.monotonic()+3700

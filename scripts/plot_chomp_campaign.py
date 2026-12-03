@@ -118,6 +118,33 @@ def normalize(data, height, width, crop_stats=None):
     return cells
 
 
+def annotate_priorities(cells,status,autopilot=None):
+    """Overlay actual scheduled targets; never turn a priority into a result."""
+    by_board={(c['height'],c['width']):c for c in cells}
+    for c in cells:c.update(priority=None,priority_running=False)
+    candidates=[]
+    if isinstance(status,dict):
+        if status.get('state')=='running':
+            candidates.extend((j,True) for j in status.get('active',[]))
+            candidates.extend((j,False) for j in status.get('jobs',[]) if j.get('state')=='pending')
+    if isinstance(autopilot,dict):
+        candidates.extend((j,False) for j in autopilot.get('next_candidates',[]))
+    selected=[];seen=set()
+    for candidate,running in candidates:
+        key=(candidate.get('height'),candidate.get('width'))
+        cell=by_board.get(key)
+        if key in seen or not cell or cell['category']!='unknown':continue
+        seen.add(key);rank=len(selected)+1
+        cell.update(priority=rank,priority_running=running)
+        selected.append({'rank':rank,'height':key[0],'width':key[1],'running':running})
+        if rank==9:break
+    return selected
+
+
+def priority_text(cell):
+    return ('P'+str(cell['priority'])+(' RUN' if cell['priority_running'] else ' planned')) if cell.get('priority') else ''
+
+
 def move_text(cell):
     if cell["category"] == "unknown":
         return "Not recorded (unsearched, unavailable, or timeout)"
@@ -129,7 +156,7 @@ def move_text(cell):
 def tooltip(cell):
     origin = "transpose-derived" if cell["derived_transpose"] else "direct" if cell["recorded"] else "known singleton" if cell["category"] == "loss" else "unrecorded"
     return (f"{cell['height']}x{cell['width']} | {move_text(cell)} | "
-            f"source: {cell['source_job'] or 'none'} | {origin}")
+            f"source: {cell['source_job'] or 'none'} | {origin} | {priority_text(cell)}")
 
 
 def decorate(ax, width, height, cells, detailed=False):
@@ -151,12 +178,12 @@ def draw_overview(cells, height, width, output, dpi):
     for cell in cells:
         h, w, cat = cell["height"], cell["width"], cell["category"]
         ax.add_patch(Rectangle((w-.5, h-.5), 1, 1, facecolor=COLORS[cat], edgecolor="#777777", linewidth=.3))
-        label = "L" if cat == "loss" else "·" if cat == "unknown" else str(cell["move_count"])
+        label = ("P"+str(cell["priority"])+( "*" if cell["priority_running"] else "")) if cell.get("priority") else "L" if cat == "loss" else "·" if cat == "unknown" else str(cell["move_count"])
         if cell["derived_transpose"]:
             label += "$^{T}$"
-        ax.text(w, h, label, ha="center", va="center", fontsize=8, color="#222222")
+        ax.text(w, h, label, ha="center", va="center", fontsize=8, color="#111111",fontweight="bold" if cell.get("priority") else "normal")
     decorate(ax, width, height, cells)
-    ax.text(.5, -.095, "Cell number = count of winning moves. Full move lists and provenance: SVG / PDF / HTML / CSV.", transform=ax.transAxes,
+    ax.text(.5, -.095, "Numbers = winning moves; P1-P9 = scheduled priority (* = running), still unknown. Full lists: SVG / PDF / HTML / CSV.", transform=ax.transAxes,
             ha="center", fontsize=9)
     fig.subplots_adjust(left=.035, right=.995, top=.93, bottom=.105)
     fig.savefig(output, dpi=dpi, facecolor="white")
@@ -185,7 +212,7 @@ def draw_detail(cells, height, width, svg, pdf):
         rect.set_gid(f"board-{h}-{w}")
         ax.add_patch(rect)
         if cat == "unknown":
-            text = "unsearched"
+            text = priority_text(cell)+"\nunsearched" if cell.get("priority") else "unsearched"
         elif cat == "loss":
             text = "L"
         else:
@@ -194,7 +221,7 @@ def draw_detail(cells, height, width, svg, pdf):
             text += "\n[" + cell["source_code"] + (" T" if cell["derived_transpose"] else "") + "]"
         ax.text(w,(lo+hi)/2,text,ha="center",va="center",fontsize=5.5,linespacing=1.05)
     decorate(ax,width,height,cells,True)
-    ax.text(.5,-.095,"Every move is listed. [Jn] = source job; T = transpose. SVG hover shows job IDs; PDF appendix, HTML and CSV list all sources.",
+    ax.text(.5,-.095,"Every move is listed. P1-P9 = priority; RUN = running, still unknown. [Jn] = source; T = transpose. Details in HTML/CSV.",
             transform=ax.transAxes,ha="center",fontsize=9)
     fig.subplots_adjust(left=.035,right=.995,top=.94,bottom=.11)
     # Text remains actual searchable SVG text; PDF embeds TrueType fonts.
@@ -223,7 +250,7 @@ def draw_detail(cells, height, width, svg, pdf):
 
 def write_csv(cells,path):
     with path.open("w",encoding="utf-8",newline="") as f:
-        writer=csv.DictWriter(f,fieldnames=["height","width","category","recorded","move_count","moves","source_code","source_job","derived_transpose"],lineterminator="\n")
+        writer=csv.DictWriter(f,fieldnames=["height","width","category","recorded","move_count","moves","source_code","source_job","derived_transpose","priority","priority_running"],lineterminator="\n")
         writer.writeheader()
         for cell in cells:
             row=cell.copy();row["moves"]=json.dumps(cell["moves"],separators=(",",":"))
@@ -250,23 +277,24 @@ const colors=COLORS;
 const grid=document.getElementById('grid'), detail=document.getElementById('detail');
 function moves(c){return c.category==='unknown'?'Not recorded (unsearched, unavailable, or timeout)':c.category==='loss'?'L: no legal moves':c.moves.map(m=>'('+m.join(',')+')').join(', ')||'0 winning moves recorded'}
 function origin(c){return c.derived_transpose?'transpose-derived':c.recorded?'direct':c.category==='loss'?'known singleton':'unrecorded'}
-function show(c){detail.textContent=c.height+' × '+c.width+' | '+moves(c)+'\nSource job: '+(c.source_job||'none')+' | '+origin(c)+(c.recorded?' | recorded':' | no campaign result');}
+function priority(c){return c.priority?'P'+c.priority+(c.priority_running?' (running)':' (planned)'):''}
+function show(c){detail.textContent=priority(c)+' '+c.height+' × '+c.width+' | '+moves(c)+'\nSource job: '+(c.source_job||'none')+' | '+origin(c)+(c.recorded?' | recorded':' | no campaign result');}
 function axis(s){const d=document.createElement('div');d.className='axis';d.textContent=s;grid.append(d)}
 axis('h / w');for(let w=1;w<=W;w++)axis(w);
-for(let h=1;h<=H;h++){axis(h);for(let w=1;w<=W;w++){const c=cells[(h-1)*W+w-1],b=document.createElement('button');b.className='cell';b.style.background=colors[c.category];b.textContent=c.category==='unknown'?'·':c.category==='loss'?'L':c.move_count;if(c.derived_transpose){const t=document.createElement('sup');t.textContent='T';b.append(t)}b.title=c.height+'x'+c.width+' | '+moves(c)+' | '+(c.source_job||'none')+' | '+origin(c);b.setAttribute('aria-label',b.title);b.onmouseenter=()=>show(c);b.onfocus=()=>show(c);b.onclick=()=>show(c);grid.append(b)}}
+for(let h=1;h<=H;h++){axis(h);for(let w=1;w<=W;w++){const c=cells[(h-1)*W+w-1],b=document.createElement('button');b.className='cell';b.style.background=colors[c.category];b.textContent=c.priority?'P'+c.priority+(c.priority_running?'*':''):c.category==='unknown'?'·':c.category==='loss'?'L':c.move_count;if(c.priority)b.style.fontWeight='bold';if(c.derived_transpose){const t=document.createElement('sup');t.textContent='T';b.append(t)}b.title=c.height+'x'+c.width+' | '+moves(c)+' | '+(c.source_job||'none')+' | '+origin(c)+' | '+priority(c);b.setAttribute('aria-label',b.title);b.onmouseenter=()=>show(c);b.onfocus=()=>show(c);b.onclick=()=>show(c);grid.append(b)}}
 const tbody=document.getElementById('rows');
-function render(){const q=document.getElementById('filter').value.toLowerCase();let count=0;tbody.replaceChildren();for(const c of cells){const vals=[c.height,c.width,c.category,c.move_count??'',moves(c),c.source_job,origin(c)];if(q&&!vals.join(' ').toLowerCase().includes(q))continue;const tr=document.createElement('tr');vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===4)td.className='moves';tr.append(td)});tr.firstChild.style.background=colors[c.category];tbody.append(tr);count++}document.getElementById('count').textContent=count+' / '+cells.length+' boards shown'}
+function render(){const q=document.getElementById('filter').value.toLowerCase();let count=0;tbody.replaceChildren();for(const c of cells){const vals=[c.height,c.width,priority(c),c.category,c.move_count??'',moves(c),c.source_job,origin(c)];if(q&&!vals.join(' ').toLowerCase().includes(q))continue;const tr=document.createElement('tr');vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===5)td.className='moves';tr.append(td)});tr.firstChild.style.background=colors[c.category];tbody.append(tr);count++}document.getElementById('count').textContent=count+' / '+cells.length+' boards shown'}
 document.getElementById('filter').addEventListener('input',render);render();
 """.replace("HEIGHT",str(height)).replace("WIDTH",str(width)).replace("COLORS",json.dumps(COLORS)).replace("DATA",data)
     page=f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chomp campaign — {height} × {width}</title><style>{css}</style>
 <h1>Chomp winning openings: {height} rows × {width} columns</h1>
 <p>Recorded results only. All move coordinates are <strong>zero based</strong>. T identifies a result recorded as transpose-derived; no extra transpose or mathematical prediction is generated here. Every missing result, including an unavailable or timed-out run, stays gray. The sole built-in result is the poisoned 1×1 singleton (L).</p>
 <p class="muted">Display crop: heights 1–{height}, widths 1–{width}. Valid input records outside this grid excluded: {metadata["crop"]["excluded_records"]} (of {metadata["crop"]["input_records"]}).</p>
-<div class="legend">{legend}</div><p class="muted">Grid numbers count winning moves. Hover, focus, or click any cell to read its complete list and source job. Gray dots mean unknown, not zero moves.</p>
+<div class="legend">{legend}</div><p class="muted">Grid numbers count winning moves. Hover, focus, or click any cell to read its complete list and source job. Gray dots mean unknown, not zero moves. P1–P9 mark the current scheduled priorities; * means running. Priorities can change as results arrive.</p>
 <div id="detail" class="detail" aria-live="polite">Hover or select a board.</div><div class="scroll"><div id="grid" class="grid"></div></div>
 <p><a href="chomp_winning_moves_overview.png">PNG overview</a> · <a href="chomp_winning_moves_detail.svg">SVG: every move</a> · <a href="chomp_winning_moves_detail.pdf">PDF: every move</a> · <a href="chomp_winning_moves.csv">CSV</a></p>
 <h2>All boards, including unsearched boards</h2><label>Search height, width, moves, category, source, or “transpose”: <input id="filter" type="search" placeholder="e.g. transpose or (1,2)"></label><p id="count" class="muted"></p>
-<div class="tablewrap"><table><thead><tr><th>Height</th><th>Width</th><th>State</th><th># moves</th><th>All moves (row,column)</th><th>Source job</th><th>Origin</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Height</th><th>Width</th><th>Priority</th><th>State</th><th># moves</th><th>All moves (row,column)</th><th>Source job</th><th>Origin</th></tr></thead><tbody id="rows"></tbody></table></div>
 <details><summary>Campaign status (informational; never used to infer results)</summary><pre>{status_text}</pre></details><details><summary>Artifact metadata</summary><pre>{metadata_text}</pre></details><script>{js}</script></html>'''
     path.write_text(page,encoding="utf-8")
 
@@ -288,12 +316,15 @@ def main():
     raw_status=args.status.read_bytes() if args.status else None
     status=json.loads(raw_status) if raw_status is not None else None
     output=args.output_dir;output.mkdir(parents=True,exist_ok=True)
+    auto_path=output/'autopilot.json'
+    autopilot=load_json(auto_path) if auto_path.exists() else None
+    priorities=annotate_priorities(cells,status,autopilot)
     metadata={"generated_utc":datetime.now(timezone.utc).isoformat(),"height":args.height,"width":args.width,
               "results_path":str(args.results.resolve()),"results_sha256":hashlib.sha256(raw_results).hexdigest(),
               "status_path":str(args.status.resolve()) if args.status else None,
               "status_sha256":hashlib.sha256(raw_status).hexdigest() if raw_status is not None else None,
               "source_codes":{c["source_code"]:c["source_job"] for c in cells if c["source_code"]},
-              "crop":crop_stats,
+              "crop":crop_stats,"priorities":priorities,
               "move_coordinates":"zero based","missing_results":"gray; never inferred",
               "transpose":"only explicitly supplied derived_transpose flags; never inferred",
               "counts":{k:sum(c["category"]==k for c in cells) for k in COLORS}}
