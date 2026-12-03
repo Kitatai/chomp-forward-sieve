@@ -36,6 +36,7 @@ def main():
     p.add_argument('--memory-gib',type=float,default=8);p.add_argument('--workers',type=int,default=2)
     p.add_argument('--quick-first',action='store_true',help='Uncovered rectangles in ascending state count, excluding overlapping active bounds')
     p.add_argument('--extra-results',type=Path)
+    p.add_argument('--retry-timeouts',action='store_true',help='Retry earlier timeouts, for example with one worker')
     p.add_argument('--plotter',type=Path);p.add_argument('--reference',type=Path);p.add_argument('--reference-source',type=Path)
     args=p.parse_args()
     if min(args.seconds,args.job_seconds,args.memory_gib,args.workers)<=0:p.error('Budgets must be positive')
@@ -60,7 +61,7 @@ def main():
         for line in (out/'events.jsonl').read_text().splitlines():
             if not line.strip():continue
             event=json.loads(line)
-            if event.get('state')=='timeout':blocked.add((event['height'],event['width']))
+            if event.get('state')=='timeout' and not args.retry_timeouts:blocked.add((event['height'],event['width']))
     previous_manifest=json.loads((out/'manifest.json').read_text()) if (out/'manifest.json').exists() else {}
     memory=int(args.memory_gib*1024**3);jobs=[];planned=set();active=[]
     def add(h,w,reason):
