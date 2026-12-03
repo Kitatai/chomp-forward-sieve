@@ -74,6 +74,19 @@ void check_shapes(Shape &s, int max_height, int max_width)
         auto [it, inserted] = ranked_shapes.emplace(make_key(b),canonical);
         require(inserted || it->second == canonical, "Different shapes share a rank");
         require(can_win(b) == brute(s), "Search differs from independent exhaustive solver");
+        const int area = std::accumulate(s.begin(),s.end(),0);
+        if (area == 2 * s[0] - 1)
+        {
+            const bool column = s.size() > 1 && s[1] == 1;
+            const bool hook2 = s.size() > 1 && s[1] == 2 &&
+                (s.size() == 2 || s[2] == 1) && (s.size() % 2 == 0);
+            const bool family = s.size() <= 2 || column || hook2;
+            require(brute(s) != family, "Area-bound equality classification failed");
+        }
+        if (s.size() >= 3 && s[1] == 3 && s[2] == 3 &&
+            (s.size() == 3 || s[3] == 1))
+            require(brute(s) == (s[0] != double_three_tail_completion(s.size()-3)),
+                    "Period-four completion differs from exhaustive solver");
         if (!brute(s))
             require(std::accumulate(s.begin(),s.end(),0) >= 2 * std::max<int>(s[0],s.size()) - 1, "Proved P-position area bound violated");
         if (forward_sieve)

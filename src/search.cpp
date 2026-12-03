@@ -33,13 +33,27 @@ std::pair<bool, bool> early_judgment(RowState &S)
         return {true, S.width != two_column_tail_completion(twos,ones)};
     }
 
+    if (S.height >= 3 && S.rows[1] == 3 && S.rows[2] == 3)
+    {
+        bool unit_suffix = true;
+        for (int row = 3; row < S.height; ++row)
+            unit_suffix &= S.rows[row] == 1;
+        if (unit_suffix)
+            return {true, S.width != double_three_tail_completion(S.height - 3)};
+    }
+
     // Completion theorem: P requires width <= 1 + area below row zero.
-    // Stop accumulating as soon as this necessary condition is satisfied.
+    // Stop once strictly above the boundary; equality needs the complete sum.
     int below = 0;
-    for (int row = 1; row < S.height && below < S.width - 1; ++row)
+    for (int row = 1; row < S.height && below <= S.width - 1; ++row)
         below += S.rows[row];
     if (below < S.width - 1)
         return {true, true};
+
+    // Equality classification: the only equality tails are a row, a column,
+    // or (2,1^even). The latter two were already handled above.
+    if (below == S.width - 1)
+        return {true, S.height != 2};
 
     return {false, true};
 }

@@ -284,3 +284,11 @@ Without `--no-cache`, dense mode loads and saves `memo_NxM.bin` in the working d
 - The original recursive board representation, ranking and test infrastructure remain alongside the new forward implementation. The forward engine is newly implemented; it does not use the recursive memo table or board class.
 
 See [LICENSE](LICENSE).
+
+## Further proved completion refinements
+
+The research branch documents a [complete classification of equality in the known size bound](docs/research-boundary.md), a [period-four explicit completion formula for tails `(3,3,1^c)`](docs/research-period.md), and a [bounded-deletion necessary condition near that bound](docs/research-deletion.md). The first two are used by the retained recursive solver; the deletion condition is proved but not implemented. The default forward sweep is unchanged.
+
+These use the completion framework and Size Lemma of [Huddleston–Shurman (2002)](https://library.slmath.org/books/Book42/files/huddleston.pdf), including its published two-column formula. [Sun (2002)](https://ftp.gwdg.de/pub/misc/EMIS/journals/INTEGERS/papers/cg1/cg1.pdf) supplies related explicit families. We have not located the exact equality classification or period-four formula in these sources, but do not claim mathematical priority. Finite checks are evidence separate from the inductive proofs. No new speed improvement is claimed without a matched chomp-fast measurement.
+
+[研究結果の日本語説明](docs/research-summary.ja.md)。
