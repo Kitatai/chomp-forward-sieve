@@ -13,6 +13,7 @@ int main(int argc, char **argv)
     {
         int height = 0, width = 0;
         bool single = false;
+        ForwardSieveOptions options;
         std::string catalog_path;
         std::size_t budget = 256 * 1024 * 1024;
         auto positive = [](const char *s) {
@@ -27,6 +28,7 @@ int main(int argc, char **argv)
             if (arg == "--help")
             {
                 std::cout << "Usage: chomp_forward (--max H W | --board H W) [--bitmap-mib MiB] [--catalog NEW_FILE]\n"
+                             "                     [--decode-tail 0..4] [--no-prefix-cache] [--no-huge-pages]\n"
                              "Single-thread forward sieve; optional raw little-endian P catalog; no resume.\n"
                              "The default bitmap budget is 256 MiB. Coordinates are zero-based.\n";
                 return 0;
@@ -36,6 +38,17 @@ int main(int argc, char **argv)
                 single = arg == "--board";
                 height = positive(argv[++i]); width = positive(argv[++i]);
             }
+            else if (arg == "--decode-tail" && i + 1 < argc)
+            {
+                std::size_t end = 0;
+                const std::string text = argv[++i];
+                const int count = std::stoi(text,&end);
+                if (end != text.size() || count < 0 || count > 4)
+                    throw std::invalid_argument("Decode tail rows must be between zero and four");
+                options.tail_rows = static_cast<unsigned>(count);
+            }
+            else if (arg == "--no-prefix-cache") options.cache_prefix = false;
+            else if (arg == "--no-huge-pages") options.huge_pages = false;
             else if (arg == "--catalog" && i + 1 < argc)
                 catalog_path = argv[++i];
             else if (arg == "--bitmap-mib" && i + 1 < argc)
@@ -48,8 +61,11 @@ int main(int argc, char **argv)
             else throw std::invalid_argument("Unknown or incomplete option: " + arg);
         }
         const auto start = std::chrono::steady_clock::now();
-        ForwardSieve sieve(height,width,budget);
+        ForwardSieve sieve(height,width,budget,options);
         std::cout << "States: " << sieve.state_count() << ", bitmap bytes: " << sieve.bitmap_bytes() << std::endl;
+        std::cout << "Decode tail rows: " << sieve.decode_tail_rows()
+                  << ", decode table bytes: " << sieve.decode_table_bytes()
+                  << ", huge-page advice: " << (sieve.huge_page_advice() ? "accepted" : "inactive") << std::endl;
         std::ofstream catalog;
         if (!catalog_path.empty())
         {

@@ -1,0 +1,275 @@
+{
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "reference_binary_sha256": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+  "solver_binary_sha256": "43984d55da953f28dd3e831c9f5b94481832e5bd3bc0f8836eb1401b7ee6aa74",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "workers": 1,
+  "scope": "process launch through exit, including identical raw P catalog output; validation excluded",
+  "boards": [
+    {
+      "height": 8,
+      "width": 32,
+      "states": 76904685,
+      "bitmap_bytes": 9613088,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.34285863023251295,
+            "max_rss_kib": 12864,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":5.8e-07,\"discovery_seconds\":0.337447,\"solver_seconds\":0.340821}\n"
+          },
+          "ours": {
+            "seconds": 0.19139443803578615,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nP positions: 812330\nElapsed: 0.189134 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "catalog_bytes": 6498640,
+          "p_positions": 812330
+        },
+        {
+          "ours": {
+            "seconds": 0.19409955944865942,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nP positions: 812330\nElapsed: 0.191663 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.355257305316627,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":8.43e-07,\"discovery_seconds\":0.348565,\"solver_seconds\":0.353081}\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "catalog_bytes": 6498640,
+          "p_positions": 812330
+        },
+        {
+          "reference": {
+            "seconds": 0.3432530304417014,
+            "max_rss_kib": 12864,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":5.42e-07,\"discovery_seconds\":0.336989,\"solver_seconds\":0.340642}\n"
+          },
+          "ours": {
+            "seconds": 0.19697309751063585,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nP positions: 812330\nElapsed: 0.194839 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "catalog_bytes": 6498640,
+          "p_positions": 812330
+        },
+        {
+          "ours": {
+            "seconds": 0.20143551286309958,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nP positions: 812330\nElapsed: 0.199052 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.34767169039696455,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.113e-06,\"discovery_seconds\":0.341099,\"solver_seconds\":0.345468}\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "catalog_bytes": 6498640,
+          "p_positions": 812330
+        },
+        {
+          "reference": {
+            "seconds": 0.3601947892457247,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.75e-07,\"discovery_seconds\":0.35381,\"solver_seconds\":0.357805}\n"
+          },
+          "ours": {
+            "seconds": 0.19199488498270512,
+            "max_rss_kib": 13248,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nP positions: 812330\nElapsed: 0.18956 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "catalog_bytes": 6498640,
+          "p_positions": 812330
+        }
+      ],
+      "reference_median_seconds": 0.34767169039696455,
+      "ours_median_seconds": 0.19409955944865942,
+      "speedup": 1.7912028826058513
+    },
+    {
+      "height": 10,
+      "width": 32,
+      "states": 1471442973,
+      "bitmap_bytes": 183930376,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 8.512953693978488,
+            "max_rss_kib": 182976,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.803e-06,\"discovery_seconds\":8.43576,\"solver_seconds\":8.50476}\n"
+          },
+          "ours": {
+            "seconds": 4.7854386903345585,
+            "max_rss_kib": 183696,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nP positions: 12079512\nElapsed: 4.78296 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        },
+        {
+          "ours": {
+            "seconds": 4.784349910914898,
+            "max_rss_kib": 183696,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nP positions: 12079512\nElapsed: 4.78171 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.36137438006699,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":2.169e-06,\"discovery_seconds\":8.28438,\"solver_seconds\":8.35304}\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        },
+        {
+          "reference": {
+            "seconds": 8.416721453890204,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.683e-06,\"discovery_seconds\":8.33716,\"solver_seconds\":8.40876}\n"
+          },
+          "ours": {
+            "seconds": 4.744130929000676,
+            "max_rss_kib": 183500,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nP positions: 12079512\nElapsed: 4.74148 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        },
+        {
+          "ours": {
+            "seconds": 4.783409528434277,
+            "max_rss_kib": 183340,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nP positions: 12079512\nElapsed: 4.78036 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.434229382313788,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.886e-06,\"discovery_seconds\":8.35437,\"solver_seconds\":8.42556}\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        },
+        {
+          "reference": {
+            "seconds": 8.418357538059354,
+            "max_rss_kib": 182976,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.48e-06,\"discovery_seconds\":8.34248,\"solver_seconds\":8.40977}\n"
+          },
+          "ours": {
+            "seconds": 4.836921760812402,
+            "max_rss_kib": 183504,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nP positions: 12079512\nElapsed: 4.83459 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        }
+      ],
+      "reference_median_seconds": 8.418357538059354,
+      "ours_median_seconds": 4.784349910914898,
+      "speedup": 1.7595614231421328
+    },
+    {
+      "height": 12,
+      "width": 24,
+      "states": 1251677700,
+      "bitmap_bytes": 156459720,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 7.749488250352442,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.21e-06,\"discovery_seconds\":7.68654,\"solver_seconds\":7.74304}\n"
+          },
+          "ours": {
+            "seconds": 4.61337005905807,
+            "max_rss_kib": 156648,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nP positions: 9478387\nElapsed: 4.61074 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "catalog_bytes": 75827096,
+          "p_positions": 9478387
+        },
+        {
+          "ours": {
+            "seconds": 4.64521829597652,
+            "max_rss_kib": 156456,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nP positions: 9478387\nElapsed: 4.64253 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.762586100958288,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.564e-06,\"discovery_seconds\":7.69674,\"solver_seconds\":7.75514}\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "catalog_bytes": 75827096,
+          "p_positions": 9478387
+        },
+        {
+          "reference": {
+            "seconds": 7.785967590287328,
+            "max_rss_kib": 156096,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.631e-06,\"discovery_seconds\":7.72262,\"solver_seconds\":7.77856}\n"
+          },
+          "ours": {
+            "seconds": 4.576481298543513,
+            "max_rss_kib": 156644,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nP positions: 9478387\nElapsed: 4.57406 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "catalog_bytes": 75827096,
+          "p_positions": 9478387
+        },
+        {
+          "ours": {
+            "seconds": 4.559176019392908,
+            "max_rss_kib": 156644,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nP positions: 9478387\nElapsed: 4.55656 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.70334398560226,
+            "max_rss_kib": 156480,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.005e-06,\"discovery_seconds\":7.63958,\"solver_seconds\":7.69575}\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "catalog_bytes": 75827096,
+          "p_positions": 9478387
+        },
+        {
+          "reference": {
+            "seconds": 7.717989422380924,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.48e-06,\"discovery_seconds\":7.65131,\"solver_seconds\":7.71006}\n"
+          },
+          "ours": {
+            "seconds": 4.611557085067034,
+            "max_rss_kib": 156264,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nP positions: 9478387\nElapsed: 4.60871 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "catalog_bytes": 75827096,
+          "p_positions": 9478387
+        }
+      ],
+      "reference_median_seconds": 7.749488250352442,
+      "ours_median_seconds": 4.611557085067034,
+      "speedup": 1.6804493812830672
+    }
+  ],
+  "build_description": {
+    "reference": "GCC 13.3, -O3 -DNDEBUG -march=native -flto -pthread -std=c++17",
+    "ours": "GCC 13.3, CMake Release, CHOMP_NATIVE=ON, CMAKE_INTERPROCEDURAL_OPTIMIZATION=ON, C++20"
+  },
+  "solver_options": "Defaults: at most 4 tail rows within a 256 KiB table; prefix caching; Linux huge-page advice for bitmaps >=32 MiB"
+}

@@ -128,6 +128,26 @@ int main()
             require(current_rank > previous_rank, "Catalog is not ordered by rank");
             previous_rank = current_rank;
         }
+        for (unsigned tail = 0; tail <= 4; ++tail)
+            for (bool cache_prefix : {false,true})
+            {
+                ForwardSieveOptions options;
+                options.tail_rows = tail;
+                options.cache_prefix = cache_prefix;
+                ForwardSieve variant(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024,options);
+                std::ostringstream variant_catalog;
+                variant.run(&variant_catalog);
+                require(variant_catalog.str() == bytes, "Decoder variant changed catalog");
+                check_forward_shapes(s,N_GRID_SIZE,M_GRID_SIZE,variant);
+            }
+        {
+            ForwardSieveOptions tiny;
+            tiny.decode_table_bytes = 0;
+            ForwardSieve fallback(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024,tiny);
+            require(fallback.decode_tail_rows() == 0, "Zero lookup budget did not fall back");
+            fallback.run();
+            check_forward_shapes(s,N_GRID_SIZE,M_GRID_SIZE,fallback);
+        }
         for (int n = 1; n <= N_GRID_SIZE; ++n)
             for (int m = 1; m <= M_GRID_SIZE; ++m)
             {

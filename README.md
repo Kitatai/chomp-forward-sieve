@@ -43,7 +43,7 @@ Reference examined: [`georgeyanceyjr-hash/chomp-fast` at commit `5441d3ca283c250
 | Referenced design | Reference location | Use in this repository |
 |---|---|---|
 | Increasing-rank P discovery followed by forward N marking; cursor distinguishes unknown from P | `Sieve::run` | `ForwardSieve::run`; same algorithmic invariant |
-| Row-profile combinatorial rank and precomputed per-row binomial terms | `Sieve` constructor, `term`, `Context::unrank` | `terms_`, `rank`, `decode`; binary-search decoding is a local implementation choice |
+| Row-profile combinatorial rank and precomputed per-row binomial terms | `Sieve` constructor, `term`, `Context::unrank` | `terms_`, `rank`, `decode`; binary-search decoding, bounded suffix lookup and prefix reuse are local implementation choices |
 | Generate predecessors by extending constant-length row plateaus | `Context::propagate`, `extend` | `propagate`, `extend`; this predecessor construction is based on the reference design |
 | Update only changed row contributions to rank | `Context::extend` | `value - old_term + new_term` in extension generation |
 | Scan zero bits wordwise and observe marks created inside the current word | `Sieve::run` | `std::countr_zero` scan and refreshed bitmap reads |
@@ -83,26 +83,68 @@ The bitmap takes `8 * ceil(C(H+W,H)/64)` bytes, plus small row/binomial tables. 
 
 Tests compare all diagrams through 6x7 against both the recursive solver and an independent exhaustive row-model solver. Every diagram through 7x8 and 3x42 is also checked independently. Tests cover opening moves, transposition, legacy ranks, hash collisions, bounded-cache eviction, persistence, truncated files, and thin boards. AddressSanitizer and UndefinedBehaviorSanitizer checks passed; LeakSanitizer was disabled because it is unsupported in the execution environment.
 
-An initial prototype measurement on 2026-12-03, GCC 13.3, `-O3 -DNDEBUG`, one thread, no disk I/O, **both solvers configured for 8x32**, enumerating openings for all 256 rectangles:
+Performance results are reported with a chomp-fast baseline below. The recursive solver is retained as a correctness oracle and for comparisons with the original approach.
 
-| Method | Wall time | Peak RSS |
-|---|---:|---:|
-| Improved recursive search | 24.91 s | 18.9 MiB |
-| Forward sieve prototype | 0.25 s | 12.6 MiB |
+## Cached decoding and current performance
 
-Every opening-move list matched. This single measurement does not predict a 10x42 speedup or establish performance relative to chomp-fast.
+The next optimization round adds implementation choices developed here on top of the credited forward-sieve design:
 
-To reproduce the comparison configuration:
+- Pack up to four suffix row lengths into a small rank-indexed table. Its default limit is **256 KiB**; reduce the suffix length automatically if necessary.
+- Reuse a prefix over its exact rank interval. For prefix rank contribution `base`, last prefix length `cap`, and `k` suffix rows, that interval is `[base, base + C(cap+k,k))`. Increasing-rank discovery often stays in the same interval, so the prefix does not need decoding again.
+- When a prefix changes, reuse individual previous row lengths if their binomial intervals still contain the residual rank.
+- On Linux, request transparent huge-page advice for bitmap allocations of at least 32 MiB. The request is best-effort: acceptance does not guarantee physical huge pages. Unsupported platforms retain normal allocation.
+
+These are local implementation optimizations, not a new forward-sieve algorithm. Extra memory consists of the bounded decode table and small bookkeeping; the main bitmap still uses one bit per state. Experiments with grouped writes, plateau skipping and extra catalog buffering did not show a dependable improvement and were not retained.
+
+Controls for reproducible ablation:
 
 ```bash
-cmake -S . -B build/compare -DCMAKE_BUILD_TYPE=Release \
-  -DCHOMP_N_GRID_SIZE=8 -DCHOMP_M_GRID_SIZE=32
-cmake --build build/compare -j
-/usr/bin/time -v ./build/compare/chomp_enum --yes --no-cache --max 8 32
-/usr/bin/time -v ./build/compare/chomp_forward --max 8 32
+./build/chomp_forward --board 8 32 --decode-tail 0 --no-huge-pages  # original binary decoder
+./build/chomp_forward --board 8 32 --decode-tail 4 --no-prefix-cache --no-huge-pages
+./build/chomp_forward --board 8 32 --decode-tail 4 --no-huge-pages
+./build/chomp_forward --board 8 32                              # current defaults
 ```
 
-## Direct comparison with chomp-fast
+The runtime prints the effective suffix size, lookup-table bytes, and whether huge-page advice was accepted. The lookup budget is additional to the bitmap budget. `--decode-tail` sets a maximum (0..4), not a guarantee that this many rows will fit.
+
+### Direct comparison: GCC native build
+
+Same Intel Core i7-13700K/Linux machine, one worker, same full bitmap and raw P catalog output. Both builds use GCC 13.3, `-O3 -DNDEBUG -march=native` and LTO; reference is C++17 with `-pthread`, ours is C++20. These are five-repeat medians with alternating order, including process startup, catalog output and coverage checking; comparison time is excluded. The reference source is the same pinned Forward V1 listed above.
+
+| Board | chomp-fast | This solver | Reference / ours | Reference peak RSS | Our peak RSS |
+|---|---:|---:|---:|---:|---:|
+| 8x32 | 0.348 s | 0.194 s | 1.79x | 12.8 MiB | 13.1 MiB |
+| 10x32 | 8.418 s | 4.784 s | 1.76x | 178.9 MiB | 179.2 MiB |
+| 12x24 | 7.749 s | 4.612 s | 1.68x | 152.6 MiB | 153.0 MiB |
+
+Every catalog in every repetition matched byte-for-byte. [Raw samples and hashes](benchmarks/chomp-fast-comparison-cached-native.json). The reference receives no source modifications; Linux huge-page advice is an explicit optimization in our implementation. Both use the same logical bitmap size. These measurements show a speed advantage, not a memory saving over chomp-fast.
+
+```bash
+cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release \
+  -DCHOMP_NATIVE=ON -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+cmake --build build/native -j
+```
+
+For the matching reference build, use `g++ -O3 -DNDEBUG -march=native -flto -pthread -std=c++17 reference.cpp -o reference`, then use the comparison script below with `--solver ./build/native/chomp_forward`. Native binaries target the build machine and are not the portable default.
+
+### Compiler cross-check
+
+Clang 18.1.3 was also tested with `-O3 -DNDEBUG -march=native`, without LTO for either solver. Three-repeat medians, otherwise the same catalog and one-worker protocol:
+
+| Board | chomp-fast | This solver | Reference / ours |
+|---|---:|---:|---:|
+|8x32|0.376 s|0.274 s|1.37x|
+|10x32|9.504 s|6.721 s|1.41x|
+|12x24|8.616 s|6.228 s|1.38x|
+
+
+[Raw Clang samples](benchmarks/chomp-fast-comparison-cached-clang.json). GCC was faster for both implementations on this machine. Compiler, CPU and workload matter; these results do not establish a universal ordering across systems.
+
+All decoder sizes 0..4, prefix reuse on/off, and a zero lookup-table budget are checked against the independent small-board solver and exact catalog output. The wider-board independent tests and sanitizer checks are retained.
+
+Performance-reporting policy: always include chomp-fast results and the matching workload, workers, output, compiler and timing scope. If a configuration has not been measured, say so instead of extrapolating. **No 10x42 or parallel/segmented performance claim is made here.** The current engine remains a single-worker full-bitmap engine; bounded-memory segmentation and dependency-safe replay parallelism are separate future work.
+
+## Initial direct comparison with chomp-fast
 
 After implementing bulk range marking and catalog export, both solvers were run on the **same machine**, one worker each, with **the same full-bitmap size** and the **same raw P catalog output**. Source reference: Forward V1 at the pinned commit above. GCC 13.3 was used for both (`-O3 -DNDEBUG`, no `-march=native`; reference C++17 with `-pthread`, this solver C++20). Hardware: Intel Core i7-13700K, Linux x86-64.
 

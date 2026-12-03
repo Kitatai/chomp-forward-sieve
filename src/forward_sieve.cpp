@@ -8,12 +8,18 @@
 #include <limits>
 #include <ostream>
 #include <stdexcept>
+#ifdef __linux__
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
 
-ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget)
-    : height_(height), width_(width)
+ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, ForwardSieveOptions options)
+    : height_(height), width_(width), options_(options)
 {
     if (height < 1 || width < 1 || height > 63 || width > 63 || height + width > 63)
         throw std::invalid_argument("Forward sieve requires positive dimensions with height + width <= 63");
+    if (options_.tail_rows > 4)
+        throw std::invalid_argument("Decode tail rows must be between zero and four");
     states_ = static_cast<uint64_t>(n_choose_k(height + width, height));
     const uint64_t words = (states_ + 63) / 64;
     if (words > std::numeric_limits<std::size_t>::max() / sizeof(uint64_t) ||
@@ -22,28 +28,101 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget)
     bytes_ = static_cast<std::size_t>(words) * sizeof(uint64_t);
     bitmap_.reset(static_cast<uint64_t *>(std::calloc(words, sizeof(uint64_t))));
     if (!bitmap_) throw std::bad_alloc();
+#ifdef __linux__
+    // Advice only: the kernel may decline huge pages. Align inward so no
+    // page outside the calloc allocation is affected; zero-page laziness stays.
+    if (options_.huge_pages && bytes_ >= 32 * 1024 * 1024)
+    {
+        const long page = sysconf(_SC_PAGESIZE);
+        if (page > 0)
+        {
+            const uintptr_t mask = static_cast<uintptr_t>(page) - 1;
+            const uintptr_t begin = (reinterpret_cast<uintptr_t>(bitmap_.get()) + mask) & ~mask;
+            const uintptr_t end = (reinterpret_cast<uintptr_t>(bitmap_.get()) + bytes_) & ~mask;
+            if (end > begin)
+                huge_page_advice_ = madvise(reinterpret_cast<void *>(begin), end - begin, MADV_HUGEPAGE) == 0;
+        }
+    }
+#endif
     source_.resize(height);
     terms_.assign(height, std::vector<uint64_t>(width + 2));
     for (int row = 0; row < height; ++row)
         for (int length = 0; length <= width + 1; ++length)
             terms_[row][length] = static_cast<uint64_t>(n_choose_k(height - row - 1 + length, height - row));
+    tail_rows_ = std::min<unsigned>(height_,options_.tail_rows);
+    while (tail_rows_ && n_choose_k(width_ + tail_rows_,tail_rows_) > options_.decode_table_bytes / sizeof(uint32_t))
+        --tail_rows_;
+    tail_start_ = height_ - tail_rows_;
+    if (tail_rows_)
+    {
+        tail_decode_.resize(static_cast<std::size_t>(n_choose_k(width_ + tail_rows_,tail_rows_)));
+        auto fill = [&](auto &&self, int row, int cap, uint64_t value, uint32_t packed) -> void
+        {
+            if (row == height_) { tail_decode_[value] = packed; return; }
+            for (int length = 0; length <= cap; ++length)
+                self(self,row + 1,length,value + terms_[row][length],packed | (uint32_t(length) << ((row - tail_start_) * 8)));
+        };
+        fill(fill,tail_start_,width_,0,0);
+    }
+
 }
 
 void ForwardSieve::decode(uint64_t value)
 {
-    int cap = width_;
-    for (int row = 0; row < height_; ++row)
+    // With no table, retain the original binary decoder for ablation and
+    // configurations whose lookup-table budget is zero.
+    if (!tail_rows_)
     {
-        // Greedy combinatorial unranking; the previous row bounds this one.
-        int low = 0, high = cap;
-        while (low < high)
+        int cap = width_;
+        for (int row = 0; row < height_; ++row)
         {
-            const int middle = low + (high - low + 1) / 2;
-            if (terms_[row][middle] <= value) low = middle;
-            else high = middle - 1;
+            int low = 0, high = cap;
+            while (low < high)
+            {
+                const int middle = low + (high - low + 1) / 2;
+                if (terms_[row][middle] <= value) low = middle;
+                else high = middle - 1;
+            }
+            cap = source_[row] = low;
+            value -= terms_[row][low];
         }
-        cap = source_[row] = low;
-        value -= terms_[row][low];
+        return;
+    }
+    // A fixed prefix occupies [base, base + C(cap + tail, tail)). The scan
+    // is monotonic, so ranks below its limit can reuse that entire prefix.
+    if (!options_.cache_prefix || value >= decode_limit_)
+    {
+        const uint64_t original = value;
+        int cap = width_;
+        for (int row = 0; row < tail_start_; ++row)
+        {
+            const auto &terms = terms_[row];
+            const int previous = source_[row];
+            if (options_.cache_prefix && previous <= cap && terms[previous] <= value && value < terms[previous + 1])
+            {
+                cap = previous;
+                value -= terms[previous];
+                continue;
+            }
+            int low = 0, high = cap;
+            while (low < high)
+            {
+                const int middle = low + (high - low + 1) / 2;
+                if (terms[middle] <= value) low = middle;
+                else high = middle - 1;
+            }
+            cap = source_[row] = low;
+            value -= terms[low];
+        }
+        decode_base_ = original - value;
+        decode_limit_ = tail_start_ ? decode_base_ + terms_[tail_start_ - 1][cap + 1] - terms_[tail_start_ - 1][cap] : states_;
+        value = original;
+    }
+    uint32_t packed = tail_decode_[value - decode_base_];
+    for (int row = tail_start_; row < height_; ++row)
+    {
+        source_[row] = packed & 255;
+        packed >>= 8;
     }
 }
 

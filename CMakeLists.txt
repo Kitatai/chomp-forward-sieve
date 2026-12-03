@@ -3,6 +3,10 @@ project(chomp-forward-sieve CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+option(CHOMP_NATIVE "Optimize for the build machine CPU" OFF)
+if(CHOMP_NATIVE)
+    add_compile_options(-march=native)
+endif()
 set(CHOMP_N_GRID_SIZE 10 CACHE STRING "Maximum board height")
 set(CHOMP_M_GRID_SIZE 42 CACHE STRING "Maximum board width")
 

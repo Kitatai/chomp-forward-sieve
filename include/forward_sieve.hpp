@@ -2,29 +2,46 @@
 #define FORWARD_SIEVE_HPP
 
 #include <cstdint>
+#include <cstddef>
 #include <cstdlib>
 #include <memory>
 #include <iosfwd>
 #include <utility>
 #include <vector>
 
+struct ForwardSieveOptions {
+    unsigned tail_rows = 4;
+    std::size_t decode_table_bytes = 256 * 1024;
+    bool cache_prefix = true;
+    bool huge_pages = true;
+};
+
 // Experimental forward classification of every oriented Ferrers diagram.
 // A set bit means N (winning); an unset nonempty position becomes P when
 // visited in increasing rank. No recursive search or P catalog is needed.
 class ForwardSieve {
 public:
-    ForwardSieve(int height, int width, std::size_t bitmap_budget);
+    ForwardSieve(int height, int width, std::size_t bitmap_budget, ForwardSieveOptions options = {});
     void run(std::ostream *catalog = nullptr);
     bool winning(const std::vector<int> &rows) const;
     std::vector<std::pair<int,int>> opening_moves(int height, int width) const;
     uint64_t state_count() const { return states_; }
     uint64_t losing_count() const { return losing_; }
     std::size_t bitmap_bytes() const { return bytes_; }
+    unsigned decode_tail_rows() const { return tail_rows_; }
+    std::size_t decode_table_bytes() const { return tail_decode_.size() * sizeof(uint32_t); }
+    bool huge_page_advice() const { return huge_page_advice_; }
 private:
     int height_, width_;
     uint64_t states_, losing_ = 0;
     std::size_t bytes_;
     bool complete_ = false;
+    ForwardSieveOptions options_;
+    unsigned tail_rows_ = 0;
+    int tail_start_ = 0;
+    uint64_t decode_base_ = 0, decode_limit_ = 0;
+    std::vector<uint32_t> tail_decode_;
+    bool huge_page_advice_ = false;
     std::vector<std::vector<uint64_t>> terms_;
     std::vector<int> source_;
     std::unique_ptr<uint64_t, decltype(&std::free)> bitmap_{nullptr, &std::free};

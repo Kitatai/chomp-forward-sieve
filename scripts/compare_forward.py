@@ -35,6 +35,9 @@ def main():
     parser.add_argument('--board', action='append', required=True, help='HEIGHTxWIDTH')
     parser.add_argument('--repeats', type=int, default=5)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--solver-arg', action='append', default=[], help='Extra solver argument; use --solver-arg=--flag for switches')
+    parser.add_argument('--reference-build-description', default='unspecified')
+    parser.add_argument('--solver-build-description', default='unspecified')
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error('--repeats must be positive')
@@ -48,6 +51,8 @@ def main():
               'reference_binary_sha256': hashlib.sha256(args.reference.read_bytes()).hexdigest(),
               'solver_binary_sha256': hashlib.sha256(args.solver.read_bytes()).hexdigest(),
               'platform': platform.platform(), 'cpu': cpu, 'workers': 1,
+              'solver_arguments': args.solver_arg,
+              'build_description': {'reference': args.reference_build_description, 'ours': args.solver_build_description},
               'scope': 'process launch through exit, including identical raw P catalog output; validation excluded',
               'boards': []}
     with tempfile.TemporaryDirectory(prefix='chomp-compare-') as temp:
@@ -64,7 +69,7 @@ def main():
                 paths = {name: root / f'{board}-{repeat}-{name}.bin' for name in ('reference', 'ours')}
                 commands = {
                     'reference': [str(args.reference.resolve()), str(width), str(height), '1', str(bitmap_bytes), str(paths['reference'])],
-                    'ours': [str(args.solver.resolve()), '--board', str(height), str(width), '--bitmap-mib', str(max(1, (bitmap_bytes + 1048575) // 1048576)), '--catalog', str(paths['ours'])]}
+                    'ours': [str(args.solver.resolve()), *args.solver_arg, '--board', str(height), str(width), '--bitmap-mib', str(max(1, (bitmap_bytes + 1048575) // 1048576)), '--catalog', str(paths['ours'])]}
                 sample = {}
                 order = ('reference', 'ours') if repeat % 2 == 0 else ('ours', 'reference')
                 for name in order:
