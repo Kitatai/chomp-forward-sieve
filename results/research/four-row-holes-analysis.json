@@ -1,0 +1,26 @@
+{
+  "scope": "Finite exhaustive verification n=1..1000; terminal-hole and B-empty are not unbounded proofs",
+  "raw_path": "/home/kitatai/project/chomp-forward-sieve/results/research/four-row-holes-1000.json",
+  "raw_sha256": "9b67ab03b92c4a08243439d9b9b9ae7f2629b1663438b97e6d945d8ea59dddbf",
+  "cpp_path": "experiments/four_row_holes.cpp",
+  "cpp_sha256": "ff0803cbfbea55ab6d7d94b12696b48efdf34bdd3a122a0ea629b9e5ab7edee3",
+  "first_hole_equals_LP": true,
+  "second_hole_equals_C": true,
+  "checked_boards": 1000,
+  "holes_empty": 804,
+  "holes_nonempty": 196,
+  "terminal_hole_failures": [],
+  "B_with_nonempty_holes_failures": [],
+  "B_boards_checked": 366,
+  "singleton_hole_cases": [],
+  "noninterval_hole_cases_count": 113,
+  "first_noninterval_n": 19,
+  "n19_holes": [
+    14,
+    16,
+    17,
+    18
+  ],
+  "endpoint_lemma_checked_boards": 999,
+  "note": "First/second-hole and endpoint equalities are machine checks of parent-proved reductions. No terminal-hole propagation proof is asserted."
+}
