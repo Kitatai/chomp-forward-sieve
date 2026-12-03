@@ -37,6 +37,7 @@ def main():
     p.add_argument('--quick-first',action='store_true',help='Uncovered rectangles in ascending state count, excluding overlapping active bounds')
     p.add_argument('--extra-results',type=Path)
     p.add_argument('--retry-timeouts',action='store_true',help='Retry earlier timeouts, for example with one worker')
+    p.add_argument('--unbounded',action='store_true',help='No global deadline; stop when the feasible queue finishes or STOP is written')
     p.add_argument('--plotter',type=Path);p.add_argument('--reference',type=Path);p.add_argument('--reference-source',type=Path)
     args=p.parse_args()
     if min(args.seconds,args.job_seconds,args.memory_gib,args.workers)<=0:p.error('Budgets must be positive')
@@ -48,7 +49,7 @@ def main():
             if type(limit) is not int or limit<=0:raise ValueError('Invalid per-job time limit')
             args.job_seconds=limit
     refresh_limit()
-    started=time.monotonic();deadline=started+args.seconds
+    started=time.monotonic();deadline=float('inf') if args.unbounded else started+args.seconds
     previous=json.loads((out/'results.json').read_text()) if (out/'results.json').exists() else {'boards':[]}
     boards={(b['height'],b['width']):b for b in previous['boards']}
     if args.extra_results and args.extra_results.exists():
@@ -84,9 +85,10 @@ def main():
             valid=[w for w in range(h,64-h) if peak_bytes(h,w)<=memory]
             if valid:frontier.append((h,max(valid)))
         for h,w in sorted(frontier,reverse=True):add(h,w,'memory-bounded frontier')
-    metadata={'started_at':utc(),'budget_seconds':args.seconds,'per_job_limit_seconds':args.job_seconds,'workers':args.workers,'per_job_bitmap_cap_gib':args.memory_gib,'solver':str(solver),'solver_sha256':hashlib.sha256(solver.read_bytes()).hexdigest(),'pid':os.getpid(),'reference_comparison':'benchmark.json; separate serial matched catalog task, not concurrent survey job timing','priority':'ascending state count; incomparable concurrent jobs' if args.quick_first else 'original boundary order','coordinates':'zero-based; (0,0) poison','transpose':'exact symmetry, marked as derived; no guessed cells'}
+    metadata={'started_at':utc(),'budget_seconds':None if args.unbounded else args.seconds,'per_job_limit_seconds':args.job_seconds,'workers':args.workers,'per_job_bitmap_cap_gib':args.memory_gib,'solver':str(solver),'solver_sha256':hashlib.sha256(solver.read_bytes()).hexdigest(),'pid':os.getpid(),'reference_comparison':'benchmark.json; separate serial matched catalog task, not concurrent survey job timing','priority':'ascending state count; incomparable concurrent jobs' if args.quick_first else 'original boundary order','coordinates':'zero-based; (0,0) poison','transpose':'exact symmetry, marked as derived; no guessed cells'}
+    metadata['unbounded']=args.unbounded
     metadata['campaign_started_at']=previous_manifest.get('campaign_started_at',previous_manifest.get('started_at',metadata['started_at']))
-    metadata['campaign_budget_seconds']=previous_manifest.get('campaign_budget_seconds',previous_manifest.get('budget_seconds',args.seconds))
+    metadata['campaign_budget_seconds']=None if args.unbounded else previous_manifest.get('campaign_budget_seconds',previous_manifest.get('budget_seconds',args.seconds))
     atomic(out/'manifest.json',metadata);atomic(out/'plan.json',{'jobs':jobs})
     dirty=True;last_plot=0
     def persist(state):
@@ -94,7 +96,7 @@ def main():
         now=time.monotonic()
         if dirty:
             atomic(out/'results.json',{'metadata':metadata,'updated_at':utc(),'boards':sorted(boards.values(),key=lambda b:(b['height'],b['width']))});dirty=False
-        atomic(out/'status.json',{'state':state,'updated_at':utc(),'started_at':metadata['started_at'],'budget_seconds':args.seconds,'elapsed_seconds':now-started,'remaining_seconds':max(0,deadline-now),'confirmed_boards':len(boards),'active':[{'height':a['job']['height'],'width':a['job']['width'],'pid':a['proc'].pid,'elapsed_seconds':now-a['start']} for a in active],'jobs':jobs})
+        atomic(out/'status.json',{'state':state,'updated_at':utc(),'started_at':metadata['started_at'],'budget_seconds':None if args.unbounded else args.seconds,'elapsed_seconds':now-started,'remaining_seconds':None if args.unbounded else max(0,deadline-now),'confirmed_boards':len(boards),'active':[{'height':a['job']['height'],'width':a['job']['width'],'pid':a['proc'].pid,'elapsed_seconds':now-a['start']} for a in active],'jobs':jobs})
         if args.plotter and (now-last_plot>=30 or state!='running'):
             with (out/'plot.log').open('a') as log:
                 try:subprocess.run(['python3',str(args.plotter.resolve()),'--results',str(out/'results.json'),'--status',str(out/'status.json'),'--output-dir',str(out)],stdout=log,stderr=log,timeout=25,check=True)
@@ -110,7 +112,9 @@ def main():
     try:
         while time.monotonic()<deadline and not (out/'STOP').exists():
             refresh_limit()
-            metadata['per_job_limit_seconds']=args.job_seconds
+            if metadata['per_job_limit_seconds']!=args.job_seconds:
+                metadata['per_job_limit_seconds']=args.job_seconds
+                atomic(out/'manifest.json',metadata)
             now=time.monotonic()
             for item in list(active):
                 proc=item['proc'];job=item['job'];code=proc.poll()

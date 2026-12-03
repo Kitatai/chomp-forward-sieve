@@ -3,7 +3,9 @@
 import argparse,datetime,json,subprocess,time
 from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--campaign',type=Path,required=True);p.add_argument('--solver',type=Path,required=True);p.add_argument('--destination',type=Path,required=True);p.add_argument('--image',type=Path,required=True);a=p.parse_args()
-out=a.campaign.resolve();manifest=json.loads((out/'manifest.json').read_text());end=datetime.datetime.fromisoformat(manifest.get('campaign_started_at',manifest['started_at'])).timestamp()+manifest.get('campaign_budget_seconds',manifest['budget_seconds'])
+out=a.campaign.resolve();manifest=json.loads((out/'manifest.json').read_text());
+if manifest.get('unbounded'):raise SystemExit('Survey has no global deadline; use extend_chomp_campaign.py')
+end=datetime.datetime.fromisoformat(manifest.get('campaign_started_at',manifest['started_at'])).timestamp()+manifest.get('campaign_budget_seconds',manifest['budget_seconds'])
 phase=1
 while time.time()<end:
  status=json.loads((out/'status.json').read_text())
