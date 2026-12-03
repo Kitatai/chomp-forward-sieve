@@ -317,3 +317,5 @@ A bounded one-hour survey uses the default forward engine, records complete winn
 10x42 openings `(4,35), (6,29), (7,25)` were independently confirmed against the complete pinned chomp-fast P catalog. This correctness check used its segmented mode and is not a matched10x42 performance claim. The separate serial10x32 full-catalog benchmark measured8.4546s for chomp-fast and3.5328s for our default (three-repeat medians, one worker, GCC13.3 native/LTO).
 
 The survey is supervised by the enabled user service `chomp-survey-autopilot.service`, independently of model responses. Gray cells show current priorities `P1`–`P9`; `*` marks an active target. These overlays never count as solved results. The service also synchronizes published figures as priorities/results change. [Operation and stopping instructions](docs/rectangle-survey.ja.md).
+
+[Four-row proof research](docs/four-row-proof-progress.ja.md): an exact finite check through n=1000, a proved common-child reply bound, and explicit counterexamples to overstrong proof generalizations. Unbounded four-row opening uniqueness remains unproved here.
