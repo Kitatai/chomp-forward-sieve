@@ -1,0 +1,46 @@
+{
+  "generated_utc": "2026-12-03T11:22:01.415813+00:00",
+  "height": 32,
+  "width": 62,
+  "results_path": "/home/kitatai/project/chomp-forward-sieve/runs/rectangles-20261203/results.json",
+  "results_sha256": "4b1b2fe3e4ebacab9b85810d24b88b183486656f482f5900db7e3afd148c229a",
+  "status_path": "/home/kitatai/project/chomp-forward-sieve/runs/rectangles-20261203/status.json",
+  "status_sha256": "83c1c196d17548d8a6d4b84406877bf28e624efb0b7204009dfef6b581af291f",
+  "source_codes": {
+    "J1": "8x32",
+    "J2": "1x62",
+    "J3": "2x61",
+    "J4": "3x60",
+    "J5": "4x59",
+    "J6": "5x58",
+    "J7": "6x57",
+    "J8": "7x56",
+    "J9": "8x55",
+    "J10": "10x42",
+    "J11": "9x54",
+    "J12": "12x28",
+    "J13": "14x24",
+    "J14": "18x18",
+    "J15": "16x22"
+  },
+  "crop": {
+    "height_min": 1,
+    "height_max": 32,
+    "width_min": 1,
+    "width_max": 62,
+    "input_records": 1172,
+    "included_records": 928,
+    "excluded_records": 244,
+    "policy": "Validate all records and moves, then exclude boards outside the display grid"
+  },
+  "move_coordinates": "zero based",
+  "missing_results": "gray; never inferred",
+  "transpose": "only explicitly supplied derived_transpose flags; never inferred",
+  "counts": {
+    "one": 882,
+    "multiple": 45,
+    "unknown": 1056,
+    "loss": 1,
+    "zero": 0
+  }
+}

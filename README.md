@@ -309,3 +309,9 @@ A separate [global interior-deficit bound](docs/interior-deficit-conjecture.md) 
 ./build/native/chomp_core --board 32 4 --completion-mib 1
 ./build/native/chomp_core --board 32 4 --completion-mib 1 --no-periods
 ```
+
+## Broad rectangle survey
+
+A bounded one-hour survey uses the default forward engine, records complete winning-opening lists, and marks unavailable sizes gray. [Expanded plot](images/chomp_winning_moves_wide.png) · [Japanese run notes and live-output paths](docs/rectangle-survey.ja.md) · [Recorded results](results/rectangles-20261203/results.json). Artifacts are an initial snapshot while the survey is running and are exported again at completion. The original20x20 figure is preserved.
+
+10x42 openings `(4,35), (6,29), (7,25)` were independently confirmed against the complete pinned chomp-fast P catalog. This correctness check used its segmented mode and is not a matched10x42 performance claim. The separate serial10x32 full-catalog benchmark measured8.4546s for chomp-fast and3.5328s for our default (three-repeat medians, one worker, GCC13.3 native/LTO).

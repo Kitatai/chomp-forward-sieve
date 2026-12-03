@@ -1,0 +1,73 @@
+{
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "reference_binary_sha256": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+  "solver_binary_sha256": "7fa4c506a76651f1bceb44ee2350e517dd9ee5d549843c1d4a877ae04861eea8",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "workers": 1,
+  "solver_arguments": [],
+  "build_description": {
+    "reference": "GCC13.3 -O3 -DNDEBUG -march=native -flto C++17, one worker",
+    "ours": "GCC13.3 Release -O3 -DNDEBUG -march=native -flto C++20, one worker"
+  },
+  "scope": "process launch through exit, including identical raw P catalog output; validation excluded",
+  "boards": [
+    {
+      "height": 10,
+      "width": 32,
+      "states": 1471442973,
+      "bitmap_bytes": 183930376,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 8.430056781508029,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":2.058e-06,\"discovery_seconds\":8.35177,\"solver_seconds\":8.42164}\n"
+          },
+          "ours": {
+            "seconds": 3.530913345515728,
+            "max_rss_kib": 225876,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.52743 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        },
+        {
+          "ours": {
+            "seconds": 3.546106864698231,
+            "max_rss_kib": 225572,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.54217 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.479370296932757,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.798e-06,\"discovery_seconds\":8.39599,\"solver_seconds\":8.47044}\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        },
+        {
+          "reference": {
+            "seconds": 8.454567165113986,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.737e-06,\"discovery_seconds\":8.37794,\"solver_seconds\":8.44591}\n"
+          },
+          "ours": {
+            "seconds": 3.5327634820714593,
+            "max_rss_kib": 225832,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.5291 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "catalog_bytes": 96636096,
+          "p_positions": 12079512
+        }
+      ],
+      "reference_median_seconds": 8.454567165113986,
+      "ours_median_seconds": 3.5327634820714593,
+      "speedup": 2.3931879980135533
+    }
+  ]
+}

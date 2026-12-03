@@ -1,0 +1,26 @@
+{
+  "height": 10,
+  "width": 42,
+  "verified": true,
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "reference_binary_sha256": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+  "scope": "Independent correctness check of EVERY legal rectangular opening against complete reference P catalog; not a matched performance comparison. Concurrent survey jobs were active.",
+  "reference_bitmap_limit_bytes": 1073741824,
+  "reference_stdout": "{\"states\":15820024220,\"p_positions\":107342199,\"distinct_n\":15712682020,\"mark_attempts\":29456364684,\"segments\":2,\"workers\":1,\"bitmap_bytes\":1073741824,\"source_capacity_bytes\":536870912,\"replay_visits\":64479245,\"unindexed_visits\":64479245,\"replay_seconds\":38.1064,\"discovery_seconds\":94.9177,\"solver_seconds\":133.531}\n",
+  "p_positions": 107342199,
+  "moves": [
+    [
+      4,
+      35
+    ],
+    [
+      6,
+      29
+    ],
+    [
+      7,
+      25
+    ]
+  ]
+}

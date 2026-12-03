@@ -36,3 +36,6 @@ build/
 
 # Python research tools
 __pycache__/
+
+# Live survey artifacts (retained locally, reproducible from scripts)
+runs/

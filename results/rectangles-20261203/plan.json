@@ -1,0 +1,229 @@
+{
+  "jobs": [
+    {
+      "height": 8,
+      "width": 32,
+      "reason": "quick baseline and old-figure overlap",
+      "state": "pending",
+      "states": 76904685,
+      "bitmap_bytes": 9613088,
+      "estimated_bitmap_total_bytes": 11797864
+    },
+    {
+      "height": 1,
+      "width": 62,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 63,
+      "bitmap_bytes": 8,
+      "estimated_bitmap_total_bytes": 262168
+    },
+    {
+      "height": 2,
+      "width": 61,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 1953,
+      "bitmap_bytes": 248,
+      "estimated_bitmap_total_bytes": 262408
+    },
+    {
+      "height": 3,
+      "width": 60,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 39711,
+      "bitmap_bytes": 4968,
+      "estimated_bitmap_total_bytes": 267360
+    },
+    {
+      "height": 4,
+      "width": 59,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 595665,
+      "bitmap_bytes": 74464,
+      "estimated_bitmap_total_bytes": 341344
+    },
+    {
+      "height": 5,
+      "width": 58,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 7028847,
+      "bitmap_bytes": 878608,
+      "estimated_bitmap_total_bytes": 1210496
+    },
+    {
+      "height": 6,
+      "width": 57,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 67945521,
+      "bitmap_bytes": 8493192,
+      "estimated_bitmap_total_bytes": 9564224
+    },
+    {
+      "height": 7,
+      "width": 56,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 553270671,
+      "bitmap_bytes": 69158840,
+      "estimated_bitmap_total_bytes": 77105312
+    },
+    {
+      "height": 8,
+      "width": 55,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 3872894697,
+      "bitmap_bytes": 484111840,
+      "estimated_bitmap_total_bytes": 545848512
+    },
+    {
+      "height": 9,
+      "width": 54,
+      "reason": "wide aspect ratios at encoding boundary",
+      "state": "pending",
+      "states": 23667689815,
+      "bitmap_bytes": 2958461232,
+      "estimated_bitmap_total_bytes": 3381360704
+    },
+    {
+      "height": 10,
+      "width": 42,
+      "reason": "coverage milestone",
+      "state": "pending",
+      "states": 15820024220,
+      "bitmap_bytes": 1977503032,
+      "estimated_bitmap_total_bytes": 2358054232
+    },
+    {
+      "height": 12,
+      "width": 28,
+      "reason": "coverage milestone",
+      "state": "pending",
+      "states": 5586853480,
+      "bitmap_bytes": 698356688,
+      "estimated_bitmap_total_bytes": 908125848
+    },
+    {
+      "height": 14,
+      "width": 24,
+      "reason": "coverage milestone",
+      "state": "pending",
+      "states": 9669554100,
+      "bitmap_bytes": 1208694264,
+      "estimated_bitmap_total_bytes": 1654264832
+    },
+    {
+      "height": 16,
+      "width": 22,
+      "reason": "coverage milestone",
+      "state": "pending",
+      "states": 22239974430,
+      "bitmap_bytes": 2779996808,
+      "estimated_bitmap_total_bytes": 3950783936
+    },
+    {
+      "height": 18,
+      "width": 18,
+      "reason": "coverage milestone",
+      "state": "pending",
+      "states": 9075135300,
+      "bitmap_bytes": 1134391920,
+      "estimated_bitmap_total_bytes": 1701850032
+    },
+    {
+      "height": 19,
+      "width": 20,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 68923264410,
+      "bitmap_bytes": 8615408056,
+      "estimated_bitmap_total_bytes": 12812920288
+    },
+    {
+      "height": 18,
+      "width": 21,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 62359143990,
+      "bitmap_bytes": 7794893000,
+      "estimated_bitmap_total_bytes": 11392798080
+    },
+    {
+      "height": 17,
+      "width": 22,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 51021117810,
+      "bitmap_bytes": 6377639728,
+      "estimated_bitmap_total_bytes": 9157898688
+    },
+    {
+      "height": 16,
+      "width": 24,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 62852101650,
+      "bitmap_bytes": 7856512712,
+      "estimated_bitmap_total_bytes": 10999379952
+    },
+    {
+      "height": 15,
+      "width": 26,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 63432274896,
+      "bitmap_bytes": 7929034368,
+      "estimated_bitmap_total_bytes": 10830162752
+    },
+    {
+      "height": 14,
+      "width": 28,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 52860229080,
+      "bitmap_bytes": 6607528640,
+      "estimated_bitmap_total_bytes": 8810300344
+    },
+    {
+      "height": 13,
+      "width": 32,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 73006209045,
+      "bitmap_bytes": 9125776136,
+      "estimated_bitmap_total_bytes": 11762373616
+    },
+    {
+      "height": 12,
+      "width": 36,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 69668534468,
+      "bitmap_bytes": 8708566816,
+      "estimated_bitmap_total_bytes": 10885970672
+    },
+    {
+      "height": 11,
+      "width": 42,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 76223753060,
+      "bitmap_bytes": 9527969136,
+      "estimated_bitmap_total_bytes": 11505734320
+    },
+    {
+      "height": 10,
+      "width": 50,
+      "reason": "memory-bounded frontier",
+      "state": "pending",
+      "states": 75394027566,
+      "bitmap_bytes": 9424253448,
+      "estimated_bitmap_total_bytes": 10995224512
+    }
+  ]
+}
