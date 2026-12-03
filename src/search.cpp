@@ -2,6 +2,7 @@
 #include "memo_table.hpp"
 #include <vector>
 #include <algorithm>
+#include <array>
 
 std::pair<bool, bool> early_judgment(RowState &S)
 {
@@ -41,19 +42,32 @@ bool can_win(RowState &S)
     std::vector<Move> cand;
     cand.reserve(S.height * S.width);
 
-    std::vector<std::vector<uint16_t>> removed(S.height + 1, std::vector<uint16_t>(S.width + 1, 0));
+    // A rolling column of the removed-area DP avoids one allocation per row.
+    std::array<uint16_t, M_GRID_SIZE + 1> removed{};
 
     for (int i = S.height - 1; i >= 0; --i)
     {
         uint16_t ri = S.rows[i];
+        uint16_t diagonal = 0;
         for (int j = ri - 1; j >= 0; --j)
         {
+            const uint16_t below = removed[j];
+            removed[j] = 1 + below + removed[j + 1] - diagonal;
+            diagonal = below;
             if (i == 0 && j == 0)
                 continue;
 
             // 子ノードのメモ参照で “1手で証明済み勝ち” を優先
             RowState child = S;
             apply_move_and_canonicalize(child, i, j);
+            auto child_judgment = early_judgment(child);
+            if (child_judgment.first)
+            {
+                if (child_judgment.second)
+                    continue;
+                set_state(k, 1);
+                return true;
+            }
             uint128_t kc = child.key();
             uint8_t st = get_state(kc);
             if (st == 2)
@@ -62,10 +76,9 @@ bool can_win(RowState &S)
                 return true;
             }
 
-            // 切り取ったマスの数をdpで計算
-            removed[i][j] = 1 + removed[i + 1][j] + removed[i][j + 1] - removed[i + 1][j + 1];
-
-            cand.push_back({static_cast<uint16_t>(i), static_cast<uint16_t>(j), removed[i][j], child});
+            if (st == 1)
+                continue;
+            cand.push_back({static_cast<uint16_t>(i), static_cast<uint16_t>(j), removed[j]});
         }
     }
 
@@ -77,7 +90,9 @@ bool can_win(RowState &S)
     // 論理的に勝てる手を探索
     for (auto &mv : cand)
     {
-        if (!can_win(mv.next))
+        RowState child = S;
+        apply_move_and_canonicalize(child, mv.i, mv.j);
+        if (!can_win(child))
         {
             set_state(k, 1);
             return true;

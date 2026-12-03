@@ -3,7 +3,7 @@
 #include "memo_table.hpp"
 #include "row_state.hpp"
 
-static uint64_t binom[N_GRID_SIZE + M_GRID_SIZE + 1][M_GRID_SIZE + 1];
+static uint128_t binom[N_GRID_SIZE + M_GRID_SIZE + 1][M_GRID_SIZE + 1];
 
 void init_binom()
 {
@@ -23,43 +23,11 @@ void init_binom()
 
 uint128_t make_key_sub(const uint8_t *rows, uint8_t height)
 {
-    // 定数 L はエンコード盤面の全体長：ENCODING_N_GRID_SIZE + ENCODING_M_GRID_SIZE
-    const int L = N_GRID_SIZE + M_GRID_SIZE;
-    int remT = L;
-    // remR は選択すべきセルの数で、デフォルトはエンコード盤面の高さ
-    int remR = M_GRID_SIZE;
-
-    uint128_t rank = 0;
-
-    // 初期状態: 盤面上部の余白分を処理
-    for (int i = 0; i < (M_GRID_SIZE - rows[0]); ++i)
-    {
-        --remT;
-        rank += binom[remT][remR];
-        --remR;
-    }
-    --remT;
-
-    // 各行で、前の行との差分（右側に切り取られたマス数）を加味する
-    for (int r = 1; r < height; ++r)
-    {
-        int rights = rows[r - 1] - rows[r];
-        for (int i = 0; i < rights; ++i)
-        {
-            --remT;
-            rank += binom[remT][remR];
-            --remR;
-        }
-        --remT;
-    }
-
-    // 最終行の処理: 最後の行で残っているマスを処理
-    for (int i = 0; i < rows[height - 1]; ++i)
-    {
-        --remT;
-        rank += binom[remT][remR];
-        --remR;
-    }
+    // Hockey-stick identity: collapse each run of horizontal steps into
+    // one binomial term per row. This preserves the existing memo-file ranks.
+    uint128_t rank = COMBINATION_COUNT - 1;
+    for (int r = 0; r < height; ++r)
+        rank -= binom[N_GRID_SIZE + rows[r] - r - 1][N_GRID_SIZE - r];
 
     return rank;
 }

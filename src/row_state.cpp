@@ -2,7 +2,7 @@
 #include "ferrers_key.hpp"
 #include <algorithm>
 
-RowState::RowState()
+RowState::RowState() : bufA{}, bufB{}
 {
     rows = bufA.data();
     cols = bufB.data();
@@ -32,7 +32,7 @@ RowState &RowState::operator=(const RowState &o)
     return *this;
 }
 
-uint64_t RowState::key() const
+unsigned __int128 RowState::key() const
 {
     return make_key(*this);
 }

@@ -1,0 +1,156 @@
+#include "ferrers_key.hpp"
+#include "memo_table.hpp"
+#include "search.hpp"
+#include "solve.hpp"
+#include "forward_sieve.hpp"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <set>
+#include <stdexcept>
+#include <vector>
+
+using Shape = std::vector<int>;
+std::map<Shape, bool> reference;
+std::map<uint128_t, Shape> ranked_shapes;
+ForwardSieve *forward_sieve = nullptr;
+void require(bool ok, const char *message) { if (!ok) throw std::runtime_error(message); }
+bool brute(const Shape &s)
+{
+    if (auto it = reference.find(s); it != reference.end()) return it->second;
+    bool result = false;
+    for (int i = 0; i < int(s.size()) && !result; ++i)
+        for (int j = 0; j < s[i] && !result; ++j)
+        {
+            if (i == 0 && j == 0) continue;
+            auto t = s;
+            for (int r = i; r < int(t.size()); ++r) t[r] = std::min(t[r], j);
+            while (!t.empty() && !t.back()) t.pop_back();
+            result = !brute(t);
+        }
+    return reference[s] = result;
+}
+RowState state(const Shape &s)
+{
+    RowState b;
+    b.height = s.size(); b.width = s[0];
+    for (int r = 0; r < b.height; ++r) b.rows[r] = s[r];
+    for (int c = 0; c < b.width; ++c)
+        for (int r = 0; r < b.height; ++r) b.cols[c] += s[r] > c;
+    if (b.height > b.width) { std::swap(b.height,b.width); std::swap(b.rows,b.cols); }
+    return b;
+}
+uint128_t old_rank(const RowState &s)
+{
+    const auto *rows = s.bufA[0] > s.bufB[0] ? s.bufA.data() : s.bufB.data();
+    const int h = s.bufA[0] > s.bufB[0] ? s.bufB[0] : s.bufA[0];
+    int t = N_GRID_SIZE + M_GRID_SIZE, k = M_GRID_SIZE;
+    uint128_t rank = 0;
+    for (int r = 0; r <= h; ++r)
+    {
+        int rights = r == 0 ? M_GRID_SIZE - rows[0] : r == h ? rows[h-1] : rows[r-1]-rows[r];
+        for (int i = 0; i < rights; ++i) { --t; rank += n_choose_k(t,k); --k; }
+        if (r != h) --t;
+    }
+    return rank;
+}
+void check_shapes(Shape &s, int max_height, int max_width)
+{
+    if (!s.empty())
+    {
+        auto b = state(s);
+        require(make_key(b) == old_rank(b), "Rank changed from legacy encoding");
+        require(make_key(b) < COMBINATION_COUNT, "Rank out of range");
+        Shape transpose(s[0],0);
+        for (int c = 0; c < s[0]; ++c)
+            for (int row : s) transpose[c] += row > c;
+        const Shape canonical = std::min(s,transpose);
+        auto [it, inserted] = ranked_shapes.emplace(make_key(b),canonical);
+        require(inserted || it->second == canonical, "Different shapes share a rank");
+        require(can_win(b) == brute(s), "Search differs from independent exhaustive solver");
+        if (forward_sieve)
+            require(forward_sieve->winning(s) == brute(s), "Forward sieve differs from exhaustive solver");
+    }
+    if (int(s.size()) == max_height) return;
+    const int width = s.empty() ? max_width : s.back();
+    for (int w = 1; w <= width; ++w) { s.push_back(w); check_shapes(s,max_height,max_width); s.pop_back(); }
+}
+void check_forward_shapes(Shape &s, int height, int width, const ForwardSieve &sieve)
+{
+    if (!s.empty()) require(sieve.winning(s) == brute(s), "Long-rectangle forward result differs");
+    if (int(s.size()) == height) return;
+    for (int w = 1, cap = s.empty() ? width : s.back(); w <= cap; ++w)
+    {
+        s.push_back(w); check_forward_shapes(s,height,width,sieve); s.pop_back();
+    }
+}
+int main()
+{
+    try {
+        init_binom();
+        ForwardSieve forward(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024);
+        forward.run();
+        forward_sieve = &forward;
+        Shape s;
+        init_memo();
+        check_shapes(s,N_GRID_SIZE,M_GRID_SIZE);
+        uint64_t losing = 0;
+        for (const auto &[shape, result] : reference) losing += !result;
+        require(forward.losing_count() == losing, "Forward P-position count differs");
+        for (int n = 1; n <= N_GRID_SIZE; ++n)
+            for (int m = 1; m <= M_GRID_SIZE; ++m)
+            {
+                std::set<std::pair<int,int>> expected;
+                for (int i = 0; i < n; ++i) for (int j = 0; j < m; ++j)
+                {
+                    if (!i && !j) continue;
+                    Shape t(n,m);
+                    for (int r = i; r < n; ++r) t[r] = j;
+                    while (!t.empty() && !t.back()) t.pop_back();
+                    if (!brute(t)) expected.emplace(i,j);
+                }
+                auto result = solve(n,m);
+                require(std::set<std::pair<int,int>>(result.begin(),result.end()) == expected, "Winning moves differ");
+                auto forward_moves = forward.opening_moves(n,m);
+                require(std::set<std::pair<int,int>>(forward_moves.begin(),forward_moves.end()) == expected, "Forward winning moves differ");
+                auto transpose = solve(m,n);
+                for (auto &p : transpose) std::swap(p.first,p.second);
+                require(std::set<std::pair<int,int>>(transpose.begin(),transpose.end()) == expected, "Transpose differs");
+            }
+        bool rejected = false;
+        try { solve(0,2); } catch (const std::invalid_argument &) { rejected = true; }
+        require(rejected, "Invalid dimensions accepted");
+        const std::string path = "verify_memo.bin";
+        save_memo(path);
+        init_memo(); load_memo(path);
+        check_shapes(s,N_GRID_SIZE,M_GRID_SIZE);
+        { std::ofstream f(path,std::ios::trunc); f << 'x'; }
+        rejected = false;
+        try { load_memo(path); } catch (const std::runtime_error &) { rejected = true; }
+        require(rejected, "Truncated memo accepted");
+        std::filesystem::remove(path);
+        init_memo(1024 * 1024);
+        check_shapes(s,N_GRID_SIZE,M_GRID_SIZE);
+        init_memo(32); // One slot forces collisions and eviction.
+        set_state(0,1); set_state(1,2);
+        require(get_state(0) == 0 && get_state(1) == 2, "Collision produced a false hit");
+        check_shapes(s,3,4);
+        for (auto bounds : {std::pair{1,42}, std::pair{42,1}, std::pair{1,1}})
+        {
+            ForwardSieve thin(bounds.first,bounds.second,1024);
+            thin.run();
+            require(thin.losing_count() == 1, "Thin-board P count differs");
+            require(thin.opening_moves(bounds.first,bounds.second).size() == (bounds.first * bounds.second == 1 ? 0 : 1), "Thin-board opening count differs");
+        }
+        for (auto bounds : {std::pair{3,42}, std::pair{7,8}})
+        {
+            ForwardSieve extra(bounds.first,bounds.second,1024 * 1024);
+            extra.run();
+            check_forward_shapes(s,bounds.first,bounds.second,extra);
+        }
+        free_memo();
+        std::cout << "All Ferrers shapes through 6x7, 7x8 and 3x42 match the independent solver; forward, dense, bounded, eviction, rank, transpose and persistence checks passed.\n";
+    } catch (const std::exception &e) { std::cerr << e.what() << '\n'; free_memo(); return 1; }
+}

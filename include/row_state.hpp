@@ -15,7 +15,7 @@ struct RowState
     RowState();
     RowState(const RowState &);
     RowState &operator=(const RowState &);
-    uint64_t key() const;
+    unsigned __int128 key() const;
 };
 
 // Apply move and normalize (including transpose)

@@ -24,7 +24,8 @@ constexpr uint128_t n_choose_k(uint64_t n, uint64_t k)
     uint128_t result = 1;
     for (uint64_t i = 1; i <= k; ++i)
     {
-        result = result * (n - i + 1) / i;
+        const uint64_t factor = n - i + 1;
+        result = (result / i) * factor + (result % i) * factor / i;
     }
     return result;
 }
@@ -35,6 +36,10 @@ static constexpr uint128_t MEMO_BITS = COMBINATION_COUNT * STATE_BITS;
 static constexpr uint128_t MEMO_BYTES = (MEMO_BITS + 7) / 8;
 
 extern uint8_t *memo;
+// A zero budget selects the dense 2-bit table. Otherwise use a bounded cache.
+void init_memo(std::size_t budget_bytes = 0);
+void free_memo();
+std::size_t allocated_memo_bytes();
 
 uint8_t get_state(uint128_t key);
 void set_state(uint128_t key, uint8_t v);

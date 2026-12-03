@@ -10,7 +10,6 @@
 struct Move
 {
     uint16_t i, j, score;
-    RowState next;
 };
 
 // Early termination checks: {done, result}

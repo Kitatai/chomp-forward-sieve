@@ -3,10 +3,17 @@
 
 #include <cstdint>
 
-static constexpr int N_SEARCH_MAX = 20;
-static constexpr int M_SEARCH_MAX = 20;
-static constexpr int N_GRID_SIZE = 20;
-static constexpr int M_GRID_SIZE = 20;
+#ifndef CHOMP_N_GRID_SIZE
+#define CHOMP_N_GRID_SIZE 10
+#endif
+#ifndef CHOMP_M_GRID_SIZE
+#define CHOMP_M_GRID_SIZE 42
+#endif
+static constexpr int N_GRID_SIZE = CHOMP_N_GRID_SIZE;
+static constexpr int M_GRID_SIZE = CHOMP_M_GRID_SIZE;
+static constexpr int N_SEARCH_MAX = N_GRID_SIZE;
+static constexpr int M_SEARCH_MAX = M_GRID_SIZE;
+static_assert(N_GRID_SIZE > 0 && M_GRID_SIZE > 0, "Grid dimensions must be positive");
 
 // N_SEARCH_MAX は N_GRID_SIZE以下でなければならない
 static_assert(N_SEARCH_MAX <= N_GRID_SIZE, "N_SEARCH_MAX must be less than or equal to N_GRID_SIZE");
