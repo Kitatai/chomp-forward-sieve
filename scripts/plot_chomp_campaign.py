@@ -26,9 +26,9 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.backends.backend_pdf import PdfPages
 
-COLORS = {"one": "#4ed7f1", "multiple": "#f4631e", "unknown": "#d9d9d9",
+COLORS = {"one": "#4ed7f1", "multiple": "#f4631e", "three": "#9b6de3", "many": "#e24a4a", "unknown": "#d9d9d9",
           "loss": "#ffffff", "zero": "#ffffff"}
-LABELS = {"one": "1 winning move", "multiple": "2+ winning moves",
+LABELS = {"one": "1 winning move", "multiple": "2 winning moves", "three": "3 winning moves", "many": "4+ winning moves",
           "unknown": "Unsearched / unavailable / timeout", "loss": "1x1: L (no legal move)",
           "zero": "Recorded 0 winning moves"}
 
@@ -107,7 +107,7 @@ def normalize(data, height, width, crop_stats=None):
                 item["category"] = "unknown"
             else:
                 count = len(item["moves"])
-                item["category"] = "one" if count == 1 else "multiple" if count > 1 else "zero"
+                item["category"] = "one" if count == 1 else "multiple" if count == 2 else "three" if count == 3 else "many" if count >= 4 else "zero"
             item["move_count"] = None if item["moves"] is None else len(item["moves"])
             cells.append(item)
     codes={}
@@ -140,8 +140,8 @@ def decorate(ax, width, height, cells, detailed=False):
     ax.set_ylabel("Board height (rows)", fontsize=10)
     ax.set_title("Chomp winning openings — recorded results only\n"
                  "Moves are zero based; superscript T = transpose-derived; missing / timed out = gray", fontsize=12, pad=12)
-    handles = [Patch(facecolor=COLORS[k], edgecolor="#555555", label=LABELS[k] + f" ({sum(c['category']==k for c in cells)})") for k in ("one", "multiple", "unknown", "loss")]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, -.045), ncol=4, fontsize=9, frameon=False)
+    handles = [Patch(facecolor=COLORS[k], edgecolor="#555555", label=LABELS[k] + f" ({sum(c['category']==k for c in cells)})") for k in ("one", "multiple", "three", "many", "unknown", "loss")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, -.045), ncol=6, fontsize=9, frameon=False)
 
 
 def draw_overview(cells, height, width, output, dpi):
@@ -217,13 +217,13 @@ def draw_detail(cells, height, width, svg, pdf):
     for cell in cells:
         tag=f'<g id="board-{cell["height"]}-{cell["width"]}">'
         markup=markup.replace(tag,tag+"<title>"+html.escape(tooltip(cell))+"</title>",1)
-    svg.write_text(markup,encoding="utf-8")
+    svg.write_text("\n".join(line.rstrip() for line in markup.splitlines())+"\n",encoding="utf-8")
     plt.close(fig)
 
 
 def write_csv(cells,path):
     with path.open("w",encoding="utf-8",newline="") as f:
-        writer=csv.DictWriter(f,fieldnames=["height","width","category","recorded","move_count","moves","source_code","source_job","derived_transpose"])
+        writer=csv.DictWriter(f,fieldnames=["height","width","category","recorded","move_count","moves","source_code","source_job","derived_transpose"],lineterminator="\n")
         writer.writeheader()
         for cell in cells:
             row=cell.copy();row["moves"]=json.dumps(cell["moves"],separators=(",",":"))
@@ -241,7 +241,7 @@ def write_html(cells,status,path,height,width,metadata):
 .detail{background:white;border:1px solid #aaa;padding:12px;margin:10px 0;min-height:56px;position:sticky;top:0;z-index:1;white-space:pre-wrap;overflow-wrap:anywhere}
 input{font:inherit;padding:6px;width:min(700px,90%)}table{border-collapse:collapse;font-size:13px;width:100%;background:white}th,td{border:1px solid #ccc;padding:5px;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#eee}td.moves{min-width:180px;overflow-wrap:anywhere}.tablewrap{max-height:65vh;overflow:auto;margin-top:10px}.muted{color:#555;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere}sup{font-size:8px}
 """.replace("WIDTH",str(width))
-    legend="".join(f'<span><i class="swatch" style="background:{COLORS[k]}"></i> {html.escape(LABELS[k])}</span>' for k in ("one","multiple","unknown","loss"))
+    legend="".join(f'<span><i class="swatch" style="background:{COLORS[k]}"></i> {html.escape(LABELS[k])}</span>' for k in ("one","multiple","three","many","unknown","loss"))
     status_text=html.escape(json.dumps(status,ensure_ascii=False,indent=2)) if status is not None else "No status file supplied."
     metadata_text=html.escape(json.dumps(metadata,ensure_ascii=False,indent=2))
     js=r"""

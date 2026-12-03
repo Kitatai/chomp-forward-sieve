@@ -34,13 +34,27 @@ def main():
     p.add_argument('--solver',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--seconds',type=int,default=3600);p.add_argument('--job-seconds',type=int,default=300)
     p.add_argument('--memory-gib',type=float,default=8);p.add_argument('--workers',type=int,default=2)
+    p.add_argument('--quick-first',action='store_true',help='Uncovered rectangles in ascending state count, excluding overlapping active bounds')
+    p.add_argument('--extra-results',type=Path)
     p.add_argument('--plotter',type=Path);p.add_argument('--reference',type=Path);p.add_argument('--reference-source',type=Path)
     args=p.parse_args()
     if min(args.seconds,args.job_seconds,args.memory_gib,args.workers)<=0:p.error('Budgets must be positive')
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True);solver=args.solver.resolve()
+    control_path=out/'control.json'
+    def refresh_limit():
+        if control_path.exists():
+            limit=json.loads(control_path.read_text()).get('job_seconds',args.job_seconds)
+            if type(limit) is not int or limit<=0:raise ValueError('Invalid per-job time limit')
+            args.job_seconds=limit
+    refresh_limit()
     started=time.monotonic();deadline=started+args.seconds
     previous=json.loads((out/'results.json').read_text()) if (out/'results.json').exists() else {'boards':[]}
     boards={(b['height'],b['width']):b for b in previous['boards']}
+    if args.extra_results and args.extra_results.exists():
+        for b in json.loads(args.extra_results.read_text())['boards']:
+            key=(b['height'],b['width'])
+            if key in boards and boards[key]['moves']!=b['moves']:raise ValueError('Conflicting auxiliary result')
+            boards[key]=b
     blocked=set()
     if (out/'events.jsonl').exists():
         for line in (out/'events.jsonl').read_text().splitlines():
@@ -55,15 +69,21 @@ def main():
         if w<h:return
         if (h,w) in planned or peak_bytes(h,w)>memory or h+w>63:return
         planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':peak_bytes(h,w)})
-    add(8,32,'quick baseline and old-figure overlap')
-    for h in range(1,10):add(h,63-h,'wide aspect ratios at encoding boundary')
-    for h,w in [(10,42),(12,28),(14,24),(16,22),(18,18)]:add(h,w,'coverage milestone')
-    frontier=[]
-    for h in range(10,32):
-        valid=[w for w in range(h,64-h) if peak_bytes(h,w)<=memory]
-        if valid:frontier.append((h,max(valid)))
-    for h,w in sorted(frontier,reverse=True):add(h,w,'memory-bounded frontier')
-    metadata={'started_at':utc(),'budget_seconds':args.seconds,'per_job_limit_seconds':args.job_seconds,'workers':args.workers,'per_job_bitmap_cap_gib':args.memory_gib,'solver':str(solver),'solver_sha256':hashlib.sha256(solver.read_bytes()).hexdigest(),'pid':os.getpid(),'reference_comparison':'benchmark.json; separate serial matched catalog task, not concurrent survey job timing','coordinates':'zero-based; (0,0) poison','transpose':'exact symmetry, marked as derived; no guessed cells'}
+    if args.quick_first:
+        for h in range(4,32):
+            for w in range(h,64-h):
+                if (h,w) not in boards:add(h,w,'quick first: ascending full-state count')
+        jobs.sort(key=lambda j:j['states'])
+    else:
+        add(8,32,'quick baseline and old-figure overlap')
+        for h in range(1,10):add(h,63-h,'wide aspect ratios at encoding boundary')
+        for h,w in [(10,42),(12,28),(14,24),(16,22),(18,18)]:add(h,w,'coverage milestone')
+        frontier=[]
+        for h in range(10,32):
+            valid=[w for w in range(h,64-h) if peak_bytes(h,w)<=memory]
+            if valid:frontier.append((h,max(valid)))
+        for h,w in sorted(frontier,reverse=True):add(h,w,'memory-bounded frontier')
+    metadata={'started_at':utc(),'budget_seconds':args.seconds,'per_job_limit_seconds':args.job_seconds,'workers':args.workers,'per_job_bitmap_cap_gib':args.memory_gib,'solver':str(solver),'solver_sha256':hashlib.sha256(solver.read_bytes()).hexdigest(),'pid':os.getpid(),'reference_comparison':'benchmark.json; separate serial matched catalog task, not concurrent survey job timing','priority':'ascending state count; incomparable concurrent jobs' if args.quick_first else 'original boundary order','coordinates':'zero-based; (0,0) poison','transpose':'exact symmetry, marked as derived; no guessed cells'}
     metadata['campaign_started_at']=previous_manifest.get('campaign_started_at',previous_manifest.get('started_at',metadata['started_at']))
     metadata['campaign_budget_seconds']=previous_manifest.get('campaign_budget_seconds',previous_manifest.get('budget_seconds',args.seconds))
     atomic(out/'manifest.json',metadata);atomic(out/'plan.json',{'jobs':jobs})
@@ -88,6 +108,8 @@ def main():
             except Exception as e:log.write(str(e)+'\n')
     try:
         while time.monotonic()<deadline and not (out/'STOP').exists():
+            refresh_limit()
+            metadata['per_job_limit_seconds']=args.job_seconds
             now=time.monotonic()
             for item in list(active):
                 proc=item['proc'];job=item['job'];code=proc.poll()
@@ -115,11 +137,19 @@ def main():
                 active.remove(item);print(utc(),job['height'],job['width'],job['state'],'records',len(boards),flush=True)
             # Small-to-large seeds, followed by maximal feasible aspect-ratio frontier.
             while len(active)<args.workers:
-                job=next((j for j in jobs if j['state']=='pending'),None)
+                job=None
+                for candidate in jobs:
+                    if candidate['state']!='pending':continue
+                    h,w=candidate['height'],candidate['width']
+                    if all((r,c) in boards for r in range(1,h+1) for c in range(1,w+1)):
+                        candidate['state']='covered';continue
+                    if args.quick_first and any(
+                        (h<=a['job']['height'] and w<=a['job']['width']) or
+                        (h>=a['job']['height'] and w>=a['job']['width']) for a in active):
+                        continue
+                    job=candidate;break
                 if job is None:break
                 h,w=job['height'],job['width']
-                if all((r,c) in boards for r in range(1,h+1) for c in range(1,w+1)):
-                    job['state']='covered';continue
                 # Retain at least 8GiB MemAvailable for the desktop and other tasks.
                 available=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
                 if available<peak_bytes(h,w)+8*1024**3:break
