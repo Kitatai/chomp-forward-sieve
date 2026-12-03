@@ -292,3 +292,11 @@ The research branch documents a [complete classification of equality in the know
 These use the completion framework and Size Lemma of [Huddleston–Shurman (2002)](https://library.slmath.org/books/Book42/files/huddleston.pdf), including its published two-column formula. [Sun (2002)](https://ftp.gwdg.de/pub/misc/EMIS/journals/INTEGERS/papers/cg1/cg1.pdf) supplies related explicit families. We have not located the exact equality classification or period-four formula in these sources, but do not claim mathematical priority. Finite checks are evidence separate from the inductive proofs. No new speed improvement is claimed without a matched chomp-fast measurement.
 
 [研究結果の日本語説明](docs/research-summary.ja.md)。
+
+## General fixed-core periodic certificates (research)
+
+[The finite-state proof](docs/core-periodicity.md) specializes [Byrnes' Poset Game Periodicity (2003)](https://math.colgate.edu/~integers/dg3/dg3.pdf) to clipped completion: for **any** fixed core A, `F(A,1^(c+q))=F(A,1^c)+q` eventually. The prototype `python3 scripts/certify_core_period.py --core 4,4 --ones 1000000000000` certifies a period by comparing the full joint state of all subcores, rather than guessing from output repetitions. This is prior general periodicity, with our explicit implementation-oriented reduction and certificate prototype; no mathematical priority or speedup is claimed. The default engine is unchanged.
+
+A separate [global interior-deficit bound](docs/interior-deficit-conjecture.md) is **unproved** and is not used for classification or pruning.
+
+[任意固定形の周期認定：日本語説明](docs/core-periodicity.ja.md)。
