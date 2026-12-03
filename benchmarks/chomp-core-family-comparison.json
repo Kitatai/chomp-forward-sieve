@@ -1,0 +1,318 @@
+{
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "build_description": "GCC13.3 -O3 -DNDEBUG -march=native -flto; C++20 ours and C++17 reference; one worker; CoreFamilySolver research",
+  "workers": 1,
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "scope": "launch through exit including identical complete canonical raw P catalog; validation excluded",
+  "boards": [
+    {
+      "height": 8,
+      "width": 24,
+      "states": 10518300,
+      "tail_states": 2629575,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.05430385563522577,
+            "rss_kib": 4992,
+            "stdout": "{\"states\":10518300,\"p_positions\":144073,\"distinct_n\":10374226,\"mark_attempts\":18225299,\"segments\":1,\"workers\":1,\"bitmap_bytes\":1314792,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":3.53e-07,\"discovery_seconds\":0.0519908,\"solver_seconds\":0.0526298}\n"
+          },
+          "forward": {
+            "seconds": 0.03381303325295448,
+            "rss_kib": 4992,
+            "stdout": "States: 10518300, bitmap bytes: 1314792\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: inactive\nAbsorption bitmap bytes: 328712\nn=8, m=24: (4, 13) \nOpening candidate probes: 116\nP positions: 144073\nElapsed: 0.0322709 seconds\n"
+          },
+          "core": {
+            "seconds": 1.0633840542286634,
+            "rss_kib": 6144,
+            "stdout": "States: 10518300, completion bytes: 2629575\nn=8, m=24: (4, 13) \nCore families: 2035800, periodic values: 0, child probes: 133227357\nP positions: 144073\nElapsed: 1.0616 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 1.0515537047758698,
+            "rss_kib": 6336,
+            "stdout": "States: 10518300, completion bytes: 2629575\nn=8, m=24: (4, 13) \nCore families: 2035800, periodic values: 0, child probes: 133227357\nP positions: 144073\nElapsed: 1.04947 seconds\n"
+          },
+          "catalog_sha256": "0612aa65199aa0372963cd80b8096ca4e36cf392e6bb082797b66d2b1d4486c8",
+          "p_positions": 144073
+        },
+        {
+          "forward": {
+            "seconds": 0.026599988341331482,
+            "rss_kib": 5184,
+            "stdout": "States: 10518300, bitmap bytes: 1314792\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: inactive\nAbsorption bitmap bytes: 328712\nn=8, m=24: (4, 13) \nOpening candidate probes: 116\nP positions: 144073\nElapsed: 0.0247326 seconds\n"
+          },
+          "core": {
+            "seconds": 1.064357210882008,
+            "rss_kib": 6336,
+            "stdout": "States: 10518300, completion bytes: 2629575\nn=8, m=24: (4, 13) \nCore families: 2035800, periodic values: 0, child probes: 133227357\nP positions: 144073\nElapsed: 1.06247 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 1.0541843259707093,
+            "rss_kib": 6144,
+            "stdout": "States: 10518300, completion bytes: 2629575\nn=8, m=24: (4, 13) \nCore families: 2035800, periodic values: 0, child probes: 133227357\nP positions: 144073\nElapsed: 1.05207 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.054999194107949734,
+            "rss_kib": 4992,
+            "stdout": "{\"states\":10518300,\"p_positions\":144073,\"distinct_n\":10374226,\"mark_attempts\":18225299,\"segments\":1,\"workers\":1,\"bitmap_bytes\":1314792,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":5.24e-07,\"discovery_seconds\":0.0524701,\"solver_seconds\":0.0530753}\n"
+          },
+          "catalog_sha256": "0612aa65199aa0372963cd80b8096ca4e36cf392e6bb082797b66d2b1d4486c8",
+          "p_positions": 144073
+        },
+        {
+          "core": {
+            "seconds": 1.0843868162482977,
+            "rss_kib": 6336,
+            "stdout": "States: 10518300, completion bytes: 2629575\nn=8, m=24: (4, 13) \nCore families: 2035800, periodic values: 0, child probes: 133227357\nP positions: 144073\nElapsed: 1.08254 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 1.0768655762076378,
+            "rss_kib": 6144,
+            "stdout": "States: 10518300, completion bytes: 2629575\nn=8, m=24: (4, 13) \nCore families: 2035800, periodic values: 0, child probes: 133227357\nP positions: 144073\nElapsed: 1.0748 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.06066875718533993,
+            "rss_kib": 4992,
+            "stdout": "{\"states\":10518300,\"p_positions\":144073,\"distinct_n\":10374226,\"mark_attempts\":18225299,\"segments\":1,\"workers\":1,\"bitmap_bytes\":1314792,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":4.02e-07,\"discovery_seconds\":0.0583975,\"solver_seconds\":0.0590496}\n"
+          },
+          "forward": {
+            "seconds": 0.027820555493235588,
+            "rss_kib": 5184,
+            "stdout": "States: 10518300, bitmap bytes: 1314792\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: inactive\nAbsorption bitmap bytes: 328712\nn=8, m=24: (4, 13) \nOpening candidate probes: 116\nP positions: 144073\nElapsed: 0.0262242 seconds\n"
+          },
+          "catalog_sha256": "0612aa65199aa0372963cd80b8096ca4e36cf392e6bb082797b66d2b1d4486c8",
+          "p_positions": 144073
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.054999194107949734,
+          "rss_kib": 4992
+        },
+        "forward": {
+          "seconds": 0.027820555493235588,
+          "rss_kib": 5184
+        },
+        "core": {
+          "seconds": 1.064357210882008,
+          "rss_kib": 6336
+        },
+        "core_no_periods": {
+          "seconds": 1.0541843259707093,
+          "rss_kib": 6144
+        }
+      }
+    },
+    {
+      "height": 8,
+      "width": 32,
+      "states": 76904685,
+      "tail_states": 15380937,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.3533736504614353,
+            "rss_kib": 12864,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.024e-06,\"discovery_seconds\":0.347491,\"solver_seconds\":0.351255}\n"
+          },
+          "forward": {
+            "seconds": 0.16203215066343546,
+            "rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.159721 seconds\n"
+          },
+          "core": {
+            "seconds": 8.237782513722777,
+            "rss_kib": 18816,
+            "stdout": "States: 76904685, completion bytes: 15380937\nn=8, m=32: (1, 6) \nCore families: 12620256, periodic values: 0, child probes: 1065920319\nP positions: 812330\nElapsed: 8.2352 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 8.228272719308734,
+            "rss_kib": 18432,
+            "stdout": "States: 76904685, completion bytes: 15380937\nn=8, m=32: (1, 6) \nCore families: 12620256, periodic values: 0, child probes: 1065920319\nP positions: 812330\nElapsed: 8.22569 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "forward": {
+            "seconds": 0.166034952737391,
+            "rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.163577 seconds\n"
+          },
+          "core": {
+            "seconds": 8.256319610401988,
+            "rss_kib": 18624,
+            "stdout": "States: 76904685, completion bytes: 15380937\nn=8, m=32: (1, 6) \nCore families: 12620256, periodic values: 0, child probes: 1065920319\nP positions: 812330\nElapsed: 8.25361 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 8.21695043053478,
+            "rss_kib": 18432,
+            "stdout": "States: 76904685, completion bytes: 15380937\nn=8, m=32: (1, 6) \nCore families: 12620256, periodic values: 0, child probes: 1065920319\nP positions: 812330\nElapsed: 8.21431 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.3456868790090084,
+            "rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":5.25e-07,\"discovery_seconds\":0.3401,\"solver_seconds\":0.343107}\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "core": {
+            "seconds": 8.13116969075054,
+            "rss_kib": 18624,
+            "stdout": "States: 76904685, completion bytes: 15380937\nn=8, m=32: (1, 6) \nCore families: 12620256, periodic values: 0, child probes: 1065920319\nP positions: 812330\nElapsed: 8.12882 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 8.156122633256018,
+            "rss_kib": 18624,
+            "stdout": "States: 76904685, completion bytes: 15380937\nn=8, m=32: (1, 6) \nCore families: 12620256, periodic values: 0, child probes: 1065920319\nP positions: 812330\nElapsed: 8.15382 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.3414412746205926,
+            "rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.18e-07,\"discovery_seconds\":0.336466,\"solver_seconds\":0.339303}\n"
+          },
+          "forward": {
+            "seconds": 0.1557193035259843,
+            "rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.153572 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.3456868790090084,
+          "rss_kib": 13056
+        },
+        "forward": {
+          "seconds": 0.16203215066343546,
+          "rss_kib": 14976
+        },
+        "core": {
+          "seconds": 8.237782513722777,
+          "rss_kib": 18624
+        },
+        "core_no_periods": {
+          "seconds": 8.21695043053478,
+          "rss_kib": 18432
+        }
+      }
+    },
+    {
+      "height": 32,
+      "width": 4,
+      "states": 58905,
+      "tail_states": 52360,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.0030485736206173897,
+            "rss_kib": 4032,
+            "stdout": "{\"states\":58905,\"p_positions\":1553,\"distinct_n\":57351,\"mark_attempts\":87320,\"segments\":1,\"workers\":1,\"bitmap_bytes\":7368,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":2.09e-07,\"discovery_seconds\":0.00133183,\"solver_seconds\":0.00140063}\n"
+          },
+          "forward": {
+            "seconds": 0.002986936829984188,
+            "rss_kib": 4032,
+            "stdout": "States: 58905, bitmap bytes: 7368\nDecode tail rows: 4, decode table bytes: 280, huge-page advice: inactive\nAbsorption bitmap bytes: 6560\nn=32, m=4: (13, 1) \nOpening candidate probes: 39\nP positions: 1553\nElapsed: 0.00146541 seconds\n"
+          },
+          "core": {
+            "seconds": 0.01688783150166273,
+            "rss_kib": 4032,
+            "stdout": "States: 58905, completion bytes: 52360\nn=32, m=4: (13, 1) \nCore families: 5984, periodic values: 199, child probes: 1654702\nP positions: 1553\nElapsed: 0.015027 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 0.01660825125873089,
+            "rss_kib": 3840,
+            "stdout": "States: 58905, completion bytes: 52360\nn=32, m=4: (13, 1) \nCore families: 5984, periodic values: 0, child probes: 1655440\nP positions: 1553\nElapsed: 0.0147989 seconds\n"
+          },
+          "catalog_sha256": "a6456b340c1003f49fa4afc1d2bf686fd486748fc865e44a7eecc22a6d42bf52",
+          "p_positions": 1553
+        },
+        {
+          "forward": {
+            "seconds": 0.00930358748883009,
+            "rss_kib": 4032,
+            "stdout": "States: 58905, bitmap bytes: 7368\nDecode tail rows: 4, decode table bytes: 280, huge-page advice: inactive\nAbsorption bitmap bytes: 6560\nn=32, m=4: (13, 1) \nOpening candidate probes: 39\nP positions: 1553\nElapsed: 0.00415215 seconds\n"
+          },
+          "core": {
+            "seconds": 0.021964700892567635,
+            "rss_kib": 4032,
+            "stdout": "States: 58905, completion bytes: 52360\nn=32, m=4: (13, 1) \nCore families: 5984, periodic values: 199, child probes: 1654702\nP positions: 1553\nElapsed: 0.0190089 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 0.009951730258762836,
+            "rss_kib": 4032,
+            "stdout": "States: 58905, completion bytes: 52360\nn=32, m=4: (13, 1) \nCore families: 5984, periodic values: 0, child probes: 1655440\nP positions: 1553\nElapsed: 0.00786556 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.0030528362840414047,
+            "rss_kib": 4032,
+            "stdout": "{\"states\":58905,\"p_positions\":1553,\"distinct_n\":57351,\"mark_attempts\":87320,\"segments\":1,\"workers\":1,\"bitmap_bytes\":7368,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.76e-07,\"discovery_seconds\":0.00151267,\"solver_seconds\":0.00158068}\n"
+          },
+          "catalog_sha256": "a6456b340c1003f49fa4afc1d2bf686fd486748fc865e44a7eecc22a6d42bf52",
+          "p_positions": 1553
+        },
+        {
+          "core": {
+            "seconds": 0.015896151773631573,
+            "rss_kib": 3840,
+            "stdout": "States: 58905, completion bytes: 52360\nn=32, m=4: (13, 1) \nCore families: 5984, periodic values: 199, child probes: 1654702\nP positions: 1553\nElapsed: 0.0139586 seconds\n"
+          },
+          "core_no_periods": {
+            "seconds": 0.016692668199539185,
+            "rss_kib": 4032,
+            "stdout": "States: 58905, completion bytes: 52360\nn=32, m=4: (13, 1) \nCore families: 5984, periodic values: 0, child probes: 1655440\nP positions: 1553\nElapsed: 0.0144861 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.005327141843736172,
+            "rss_kib": 4032,
+            "stdout": "{\"states\":58905,\"p_positions\":1553,\"distinct_n\":57351,\"mark_attempts\":87320,\"segments\":1,\"workers\":1,\"bitmap_bytes\":7368,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":2.28e-07,\"discovery_seconds\":0.00339829,\"solver_seconds\":0.00350902}\n"
+          },
+          "forward": {
+            "seconds": 0.0066416310146451,
+            "rss_kib": 3648,
+            "stdout": "States: 58905, bitmap bytes: 7368\nDecode tail rows: 4, decode table bytes: 280, huge-page advice: inactive\nAbsorption bitmap bytes: 6560\nn=32, m=4: (13, 1) \nOpening candidate probes: 39\nP positions: 1553\nElapsed: 0.00277616 seconds\n"
+          },
+          "catalog_sha256": "a6456b340c1003f49fa4afc1d2bf686fd486748fc865e44a7eecc22a6d42bf52",
+          "p_positions": 1553
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.0030528362840414047,
+          "rss_kib": 4032
+        },
+        "forward": {
+          "seconds": 0.0066416310146451,
+          "rss_kib": 4032
+        },
+        "core": {
+          "seconds": 0.01688783150166273,
+          "rss_kib": 4032
+        },
+        "core_no_periods": {
+          "seconds": 0.01660825125873089,
+          "rss_kib": 4032
+        }
+      }
+    }
+  ],
+  "binary_sha256": {
+    "reference": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+    "forward": "7fa4c506a76651f1bceb44ee2350e517dd9ee5d549843c1d4a877ae04861eea8",
+    "core": "7c7e16d3837df121cbe6bf0fdf1085d9f4ead51adb14279ff323bcbea36357c6"
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "reference_height_limit": 32,
+  "screen_note": "58x4 full reference comparison rejected by pinned reference height<=32; substituted32x4 without modifying reference.",
+  "source_sha256": {
+    "src/core_family.cpp": "02b15494b19b9d39e81ffa5beae4f96146732e0dc39fc87865f7d2463e50bc65",
+    "include/core_family.hpp": "dd9520c20a17bfde8283d944813cefb84637c1847d5a31167d69134ddc0504e3",
+    "src/core_period_data.inc": "f832188a102c0dbbc44794f2f9c40cc0de2f422f4f847ae3ec3444e0afa08dfa",
+    "experiments/core_main.cpp": "adc75c370462035719af4eb5b96b057b10366dcc1d231faff93b3f8503ef6143"
+  }
+}

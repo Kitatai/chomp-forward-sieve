@@ -33,3 +33,6 @@
 
 build/
 .vscode/
+
+# Python research tools
+__pycache__/

@@ -4,6 +4,7 @@
 #include "solve.hpp"
 #include "forward_sieve.hpp"
 #include "chomp_theorems.hpp"
+#include "core_family.hpp"
 #include <algorithm>
 #include <bit>
 #include <sstream>
@@ -11,6 +12,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <limits>
 #include <numeric>
 #include <set>
 #include <stdexcept>
@@ -128,6 +130,30 @@ void check_completion_families(Shape &tail, int max_rows, int width, const Forwa
 int main()
 {
     try {
+        for (auto dims : {std::pair{6,7},std::pair{24,3},std::pair{3,24},std::pair{1,62},std::pair{62,1}})
+        {
+            ForwardSieve expected(dims.first,dims.second,16*1024*1024);
+            std::ostringstream canonical;expected.run(&canonical);
+            for (bool periods : {false,true}) {
+                CoreFamilySolver grouped(dims.first,dims.second,16*1024*1024,periods);
+                std::ostringstream actual;grouped.run(&actual);
+                require(actual.str()==canonical.str(), "Grouped core catalog differs from forward sieve");
+                require(grouped.losing_count()==expected.losing_count(), "Grouped P count differs");
+                require(grouped.opening_moves(dims.first,dims.second)==expected.opening_moves(dims.first,dims.second), "Grouped openings differ");
+                require(grouped.completion_value({})==1, "Empty completion differs");
+                if (periods && dims.first==24) require(grouped.periodic_values()>0, "Period certificate not exercised");
+            }
+        }
+        for (auto dims : {std::pair{std::numeric_limits<int>::max(),1}, std::pair{1,std::numeric_limits<int>::max()},std::pair{std::numeric_limits<int>::min(),1}}) {
+            bool rejected=false;
+            try {CoreFamilySolver invalid(dims.first,dims.second,1024);} catch(const std::invalid_argument &) {rejected=true;}
+            require(rejected,"Invalid core dimensions accepted");
+        }
+        {
+            bool rejected=false;
+            try {CoreFamilySolver too_small(6,7,1);} catch(const std::invalid_argument &) {rejected=true;}
+            require(rejected,"Core table budget ignored");
+        }
         init_binom();
         ForwardSieve forward(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024);
         forward.run();
@@ -135,6 +161,11 @@ int main()
         Shape s;
         init_memo();
         check_shapes(s,N_GRID_SIZE,M_GRID_SIZE);
+        CoreFamilySolver core_oracle(N_GRID_SIZE,M_GRID_SIZE,1024*1024);
+        core_oracle.run();
+        for (const auto &[shape,result] : reference)
+            if (!shape.empty()) require(core_oracle.winning(shape)==result,"Core query differs from independent exhaustive oracle");
+
         uint64_t losing = 0;
         for (const auto &[shape, result] : reference) losing += !result;
         require(forward.losing_count() == losing, "Forward P-position count differs");

@@ -300,3 +300,12 @@ These use the completion framework and Size Lemma of [Huddleston–Shurman (2002
 A separate [global interior-deficit bound](docs/interior-deficit-conjecture.md) is **unproved** and is not used for classification or pruning.
 
 [任意固定形の周期認定：日本語説明](docs/core-periodicity.ja.md)。
+
+## Grouped core-family engine: measured research result
+
+`chomp_core` implements contiguous family processing and startup-verified periodic suffix lookup without the full N bitmap. It is **slower and uses more memory on the measured wide-board catalog tasks**, so it is not enabled in the default engine. [Design, matched chomp-fast comparison and rejection rationale](docs/core-family-engine.md) / [日本語](docs/core-family-engine.ja.md).
+
+```bash
+./build/native/chomp_core --board 32 4 --completion-mib 1
+./build/native/chomp_core --board 32 4 --completion-mib 1 --no-periods
+```

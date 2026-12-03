@@ -54,10 +54,11 @@ def certify(top,limit):
             for check_h in range(h,h+2*period+10):
                 earlier=onset+(check_h-onset)%period
                 for a in cores:
-                    assert completion(a+(1,)*(check_h-len(a)))-check_h==history[earlier][a]
+                    if completion(a+(1,)*(check_h-len(a)))-check_h!=history[earlier][a]: raise RuntimeError("Post-period mismatch")
             return {'top':top,'core_count':len(cores),'height_onset':onset,
                     'period':period,'repeated_height':h,'state':signature,
                     'root_offsets':[history[j][top] for j in range(onset,h)],
+                    'core_offsets':[{'rows':a,'offsets':[history[j][a] for j in range(onset,h)]} for a in cores],
                     'checked_heights':h-start,'start':start}
         seen[signature]=h;delta={}
         for a in cores:
@@ -66,7 +67,7 @@ def certify(top,limit):
             value=next(x for x in range(1-d,2+d) if x not in forbidden)
             delta[a]=value
             # Independent full-child recurrence checks the finite trajectory.
-            assert completion(a+(1,)*(h-len(a)))==h+value,(a,h,value)
+            if completion(a+(1,)*(h-len(a)))!=h+value: raise RuntimeError((a,h,value))
         history[h]=delta
         state={a:frozenset(x-1 for x in set(state[a])|{delta[a]}
                            if 1-deficits[a]<=x-1<=deficits[a]) for a in cores}

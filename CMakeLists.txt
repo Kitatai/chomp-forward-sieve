@@ -20,6 +20,9 @@ add_library(solve src/solve.cpp)
 
 add_executable(chomp_enum src/main.cpp)
 add_library(forward_sieve src/forward_sieve.cpp)
+add_library(core_family src/core_family.cpp)
+add_executable(chomp_core experiments/core_main.cpp)
+target_link_libraries(chomp_core core_family)
 add_executable(chomp_forward experiments/forward_main.cpp)
 target_link_libraries(chomp_forward forward_sieve)
 
@@ -35,7 +38,7 @@ ferrers_key memo_table solve search row_state
 include(CTest)
 if(BUILD_TESTING)
     add_executable(chomp_verify tests/verify.cpp src/ferrers_key.cpp src/memo_table.cpp
-        src/row_state.cpp src/search.cpp src/solve.cpp src/forward_sieve.cpp)
+        src/row_state.cpp src/search.cpp src/solve.cpp src/forward_sieve.cpp src/core_family.cpp)
     target_compile_definitions(chomp_verify PRIVATE CHOMP_N_GRID_SIZE=6 CHOMP_M_GRID_SIZE=7)
     add_test(NAME exhaustive_verification COMMAND chomp_verify)
 endif()
