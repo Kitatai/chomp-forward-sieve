@@ -20,6 +20,9 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, For
         throw std::invalid_argument("Forward sieve requires positive dimensions with height + width <= 63");
     if (options_.tail_rows > 4)
         throw std::invalid_argument("Decode tail rows must be between zero and four");
+    const uint64_t completion_count = static_cast<uint64_t>(n_choose_k(height + width - 1,height - 1));
+    if (options_.projected && completion_count > options_.completion_table_bytes)
+        throw std::invalid_argument("Projected completion table exceeds its separate memory budget");
     states_ = static_cast<uint64_t>(n_choose_k(height + width, height));
     const uint64_t words = (states_ + 63) / 64;
     if (words > std::numeric_limits<std::size_t>::max() / sizeof(uint64_t) ||
@@ -49,7 +52,8 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, For
     for (int row = 0; row < height; ++row)
         for (int length = 0; length <= width + 1; ++length)
             terms_[row][length] = static_cast<uint64_t>(n_choose_k(height - row - 1 + length, height - row));
-    tail_rows_ = std::min<unsigned>(height_,options_.tail_rows);
+    if (options_.projected) completion_.resize(completion_count);
+    tail_rows_ = options_.projected ? 0 : std::min<unsigned>(height_,options_.tail_rows);
     while (tail_rows_ && n_choose_k(width_ + tail_rows_,tail_rows_) > options_.decode_table_bytes / sizeof(uint32_t))
         --tail_rows_;
     tail_start_ = height_ - tail_rows_;
@@ -187,7 +191,9 @@ void ForwardSieve::extend(int row, int end, int minimum, int maximum, uint64_t v
 
 void ForwardSieve::propagate(uint64_t value)
 {
-    for (int row = 0; row < height_; ++row)
+    // In projected order, the completion/absorption theorem replaces every
+    // first-row inverse extension. Only tail moves need explicit marking.
+    for (int row = options_.projected ? 1 : 0; row < height_; ++row)
     {
         const int ceiling = row == 0 ? width_ : source_[row - 1];
         if (source_[row] == ceiling) continue;
@@ -211,6 +217,11 @@ void ForwardSieve::run(std::ostream *catalog)
     if (complete_)
     {
         if (catalog) throw std::logic_error("Catalog export requires a fresh sieve");
+        return;
+    }
+    if (options_.projected)
+    {
+        run_projected(catalog);
         return;
     }
     const uint64_t words = (states_ + 63) / 64;
@@ -250,6 +261,91 @@ void ForwardSieve::run(std::ostream *catalog)
     complete_ = true;
 }
 
+// Proof and recurrence: docs/completion-theorem.md. This changes processing
+// order, not game rules. It intentionally retains the faster default engine.
+void ForwardSieve::run_projected(std::ostream *catalog)
+{
+    std::vector<std::vector<uint64_t>> buckets(catalog ? width_ + 1 : 0);
+    for (uint64_t index = 0; index < completion_.size(); ++index)
+    {
+        int minimum = 1;
+        if (index)
+        {
+            // Lexicographic row profiles have consecutive combinatorial ranks.
+            int row = height_ - 1;
+            while (row > 1 && source_[row] == source_[row - 1]) --row;
+            ++source_[row];
+            std::fill(source_.begin() + row + 1,source_.end(),0);
+            minimum = source_[1];
+            uint64_t difference = 0;
+            for (int r = 1; r < height_ && source_[r] == minimum; ++r)
+                difference += terms_[r][minimum] - terms_[r][minimum - 1];
+            const int prior = completion_[index - difference];
+            if (prior < minimum)
+            {
+                completion_[index] = prior;
+                ++absorbed_tails_;
+                continue;
+            }
+        }
+        int p = minimum;
+        for (; p <= width_; ++p)
+        {
+            ++projected_probes_;
+            const uint64_t position = terms_[0][p] + index;
+            if (!((bitmap_.get()[position / 64] >> (position % 64)) & 1)) break;
+        }
+        completion_[index] = static_cast<uint8_t>(p);
+        if (p <= width_)
+        {
+            source_[0] = p;
+            ++losing_;
+            if (catalog) buckets[p].push_back(boundary_key());
+            propagate(terms_[0][p] + index);
+        }
+    }
+    // Within a first-row bucket, increasing tail rank is increasing full rank.
+    // This restores the reference catalog order without sorting entries.
+    if (catalog)
+    {
+        for (const auto &bucket : buckets)
+        {
+            catalog_buffer_bytes_ += bucket.capacity() * sizeof(uint64_t);
+            if (bucket.empty()) continue;
+            if constexpr (std::endian::native == std::endian::little)
+                catalog->write(reinterpret_cast<const char *>(bucket.data()),bucket.size() * sizeof(uint64_t));
+            else
+                for (uint64_t key : bucket)
+                {
+                    char encoded[8];
+                    for (unsigned byte = 0; byte < 8; ++byte)
+                        encoded[byte] = static_cast<char>((key >> (byte * 8)) & 255);
+                    catalog->write(encoded,sizeof(encoded));
+                }
+            if (!*catalog) throw std::runtime_error("Cannot write P-position catalog");
+        }
+    }
+    complete_ = true;
+}
+
+unsigned ForwardSieve::completion_value(const std::vector<int> &tail) const
+{
+    if (!complete_ || !options_.projected)
+        throw std::logic_error("Completion values require a completed projected sieve");
+    if (tail.size() >= static_cast<std::size_t>(height_))
+        throw std::invalid_argument("Tail exceeds configured height");
+    uint64_t index = 0;
+    int previous = width_;
+    for (std::size_t row = 0; row < tail.size(); ++row)
+    {
+        if (tail[row] < 0 || tail[row] > previous)
+            throw std::invalid_argument("Tail is not a bounded Ferrers profile");
+        previous = tail[row];
+        index += terms_[row + 1][tail[row]];
+    }
+    return completion_[index];
+}
+
 uint64_t ForwardSieve::rank(const std::vector<int> &rows) const
 {
     if (rows.empty() || rows.size() > static_cast<std::size_t>(height_) || rows[0] < 1)
@@ -270,6 +366,11 @@ bool ForwardSieve::winning(const std::vector<int> &rows) const
 {
     if (!complete_) throw std::logic_error("Run the sieve before querying positions");
     const uint64_t value = rank(rows);
+    if (options_.projected)
+    {
+        const uint64_t tail_rank = value - terms_[0][rows[0]];
+        return completion_[tail_rank] != rows[0];
+    }
     return (bitmap_.get()[value / 64] >> (value % 64)) & 1;
 }
 
@@ -278,15 +379,29 @@ std::vector<std::pair<int,int>> ForwardSieve::opening_moves(int height, int widt
     if (!complete_) throw std::logic_error("Run the sieve before querying positions");
     if (height < 1 || width < 1 || height > height_ || width > width_)
         throw std::invalid_argument("Rectangle exceeds sieve bounds");
+    opening_probes_ = 0;
+    if (height == 1 && width == 1) return {};
+    if (height == 1) return {{0,1}};
+    if (width == 1) return {{1,0}};
     std::vector<std::pair<int,int>> moves;
     std::vector<int> rows(height, width);
-    for (int row = 0; row < height; ++row)
-        for (int column = width - 1; column >= 0; --column)
+    int column_limit = width;
+    // A boundary bite leaves a nontrivial rectangle, hence cannot win.
+    // Winning bites form an antichain: after (row,column) wins, all later
+    // winning rows must use a strictly smaller column.
+    for (int row = 1; row < height; ++row)
+        for (int column = column_limit - 1; column >= 1; --column)
         {
             if (row == 0 && column == 0) continue;
             std::fill(rows.begin(), rows.end(), width);
             std::fill(rows.begin() + row, rows.end(), column);
-            if (!winning(rows)) moves.emplace_back(row,column);
+            ++opening_probes_;
+            if (!winning(rows))
+            {
+                moves.emplace_back(row,column);
+                column_limit = column;
+                break;
+            }
         }
     return moves;
 }

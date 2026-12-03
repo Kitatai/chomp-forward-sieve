@@ -29,6 +29,7 @@ int main(int argc, char **argv)
             {
                 std::cout << "Usage: chomp_forward (--max H W | --board H W) [--bitmap-mib MiB] [--catalog NEW_FILE]\n"
                              "                     [--decode-tail 0..4] [--no-prefix-cache] [--no-huge-pages]\n"
+                             "                     [--projected] [--completion-mib MiB]\n"
                              "Single-thread forward sieve; optional raw little-endian P catalog; no resume.\n"
                              "The default bitmap budget is 256 MiB. Coordinates are zero-based.\n";
                 return 0;
@@ -37,6 +38,14 @@ int main(int argc, char **argv)
             {
                 single = arg == "--board";
                 height = positive(argv[++i]); width = positive(argv[++i]);
+            }
+            else if (arg == "--projected") options.projected = true;
+            else if (arg == "--completion-mib" && i + 1 < argc)
+            {
+                const auto mib = static_cast<std::size_t>(positive(argv[++i]));
+                if (mib > std::numeric_limits<std::size_t>::max() / (1024 * 1024))
+                    throw std::invalid_argument("Completion budget is too large");
+                options.completion_table_bytes = mib * 1024 * 1024;
             }
             else if (arg == "--decode-tail" && i + 1 < argc)
             {
@@ -66,6 +75,8 @@ int main(int argc, char **argv)
         std::cout << "Decode tail rows: " << sieve.decode_tail_rows()
                   << ", decode table bytes: " << sieve.decode_table_bytes()
                   << ", huge-page advice: " << (sieve.huge_page_advice() ? "accepted" : "inactive") << std::endl;
+        if (options.projected)
+            std::cout << "Completion table bytes: " << sieve.completion_table_bytes() << std::endl;
         std::ofstream catalog;
         if (!catalog_path.empty())
         {
@@ -80,14 +91,21 @@ int main(int argc, char **argv)
             catalog.close();
             if (!catalog) throw std::runtime_error("Cannot finish catalog output");
         }
+        uint64_t opening_probes = 0;
         for (int h = single ? height : 1; h <= height; ++h)
             for (int w = single ? width : 1; w <= width; ++w)
             {
                 std::cout << "n=" << h << ", m=" << w << ": ";
                 for (auto p : sieve.opening_moves(h,w))
                     std::cout << '(' << p.first << ", " << p.second << ") ";
+                opening_probes += sieve.last_opening_probes();
                 std::cout << std::endl;
             }
+        std::cout << "Opening candidate probes: " << opening_probes << '\n';
+        if (options.projected)
+            std::cout << "Absorbed tails: " << sieve.absorbed_tails()
+                      << ", projected candidate probes: " << sieve.projected_candidate_probes()
+                      << ", catalog buffer bytes: " << sieve.catalog_buffer_bytes() << '\n';
         std::cout << "P positions: " << sieve.losing_count() << '\n';
         std::cout << "Elapsed: " << std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count() << " seconds\n";
     }

@@ -1,0 +1,255 @@
+{
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "reference_binary_sha256": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+  "solver_binary_sha256": "e74e79ab565127aa0b54c50b6940947697fa6456fad875979431127daa1e6911",
+  "build_description": "GCC 13.3, -O3 -DNDEBUG -march=native and LTO; reference C++17 pthread, both local modes C++20",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "workers": 1,
+  "scope": "process launch through exit including canonical raw P catalog output; full equality checks excluded",
+  "projected_extra_arguments": [
+    "--projected",
+    "--completion-mib",
+    "1024"
+  ],
+  "boards": [
+    {
+      "height": 8,
+      "width": 32,
+      "full_states": 76904685,
+      "completion_states": 15380937,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.35525263752788305,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.51e-07,\"discovery_seconds\":0.348412,\"solver_seconds\":0.353069}\n"
+          },
+          "default": {
+            "seconds": 0.19486972875893116,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.19238 seconds\n"
+          },
+          "projected": {
+            "seconds": 0.25417050439864397,
+            "max_rss_kib": 34992,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: inactive\nCompletion table bytes: 15380937\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nAbsorbed tails: 5740117, projected candidate probes: 44714231, catalog buffer bytes: 9088968\nP positions: 812330\nElapsed: 0.250984 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "default": {
+            "seconds": 0.19883703719824553,
+            "max_rss_kib": 13248,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.196156 seconds\n"
+          },
+          "projected": {
+            "seconds": 0.25357089191675186,
+            "max_rss_kib": 35152,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: inactive\nCompletion table bytes: 15380937\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nAbsorbed tails: 5740117, projected candidate probes: 44714231, catalog buffer bytes: 9088968\nP positions: 812330\nElapsed: 0.250775 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.34233360923826694,
+            "max_rss_kib": 12672,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.67e-07,\"discovery_seconds\":0.335875,\"solver_seconds\":0.339886}\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "projected": {
+            "seconds": 0.25286491215229034,
+            "max_rss_kib": 34968,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: inactive\nCompletion table bytes: 15380937\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nAbsorbed tails: 5740117, projected candidate probes: 44714231, catalog buffer bytes: 9088968\nP positions: 812330\nElapsed: 0.249867 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.3396986434236169,
+            "max_rss_kib": 12864,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":5.26e-07,\"discovery_seconds\":0.334532,\"solver_seconds\":0.337233}\n"
+          },
+          "default": {
+            "seconds": 0.2043336909264326,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.20196 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.34233360923826694,
+          "max_rss_kib": 12864
+        },
+        "default": {
+          "seconds": 0.19883703719824553,
+          "max_rss_kib": 13440
+        },
+        "projected": {
+          "seconds": 0.25357089191675186,
+          "max_rss_kib": 34992
+        }
+      }
+    },
+    {
+      "height": 10,
+      "width": 32,
+      "full_states": 1471442973,
+      "completion_states": 350343565,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 8.402488669380546,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.605e-06,\"discovery_seconds\":8.32919,\"solver_seconds\":8.39461}\n"
+          },
+          "default": {
+            "seconds": 4.87358337175101,
+            "max_rss_kib": 183696,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.87086 seconds\n"
+          },
+          "projected": {
+            "seconds": 6.188996061682701,
+            "max_rss_kib": 636672,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: accepted\nCompletion table bytes: 350343565\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nAbsorbed tails: 127842192, projected candidate probes: 892640898, catalog buffer bytes: 141195144\nP positions: 12079512\nElapsed: 6.17194 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        },
+        {
+          "default": {
+            "seconds": 4.82876378390938,
+            "max_rss_kib": 183504,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.82598 seconds\n"
+          },
+          "projected": {
+            "seconds": 6.183923495002091,
+            "max_rss_kib": 636628,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: accepted\nCompletion table bytes: 350343565\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nAbsorbed tails: 127842192, projected candidate probes: 892640898, catalog buffer bytes: 141195144\nP positions: 12079512\nElapsed: 6.16659 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.43738375697285,
+            "max_rss_kib": 182976,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.732e-06,\"discovery_seconds\":8.36249,\"solver_seconds\":8.42883}\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        },
+        {
+          "projected": {
+            "seconds": 6.224451574496925,
+            "max_rss_kib": 636788,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: accepted\nCompletion table bytes: 350343565\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nAbsorbed tails: 127842192, projected candidate probes: 892640898, catalog buffer bytes: 141195144\nP positions: 12079512\nElapsed: 6.20695 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.38315887004137,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":2.351e-06,\"discovery_seconds\":8.30167,\"solver_seconds\":8.37539}\n"
+          },
+          "default": {
+            "seconds": 4.896121989004314,
+            "max_rss_kib": 183292,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.89382 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 8.402488669380546,
+          "max_rss_kib": 183168
+        },
+        "default": {
+          "seconds": 4.87358337175101,
+          "max_rss_kib": 183504
+        },
+        "projected": {
+          "seconds": 6.188996061682701,
+          "max_rss_kib": 636672
+        }
+      }
+    },
+    {
+      "height": 12,
+      "width": 24,
+      "full_states": 1251677700,
+      "completion_states": 417225900,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 7.66598816588521,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":9.26e-07,\"discovery_seconds\":7.60214,\"solver_seconds\":7.65828}\n"
+          },
+          "default": {
+            "seconds": 4.585771340876818,
+            "max_rss_kib": 156644,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.5827 seconds\n"
+          },
+          "projected": {
+            "seconds": 6.113862155936658,
+            "max_rss_kib": 647656,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: accepted\nCompletion table bytes: 417225900\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nAbsorbed tails: 170947560, projected candidate probes: 717051544, catalog buffer bytes: 95518088\nP positions: 9478387\nElapsed: 6.09531 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        },
+        {
+          "default": {
+            "seconds": 4.604083686135709,
+            "max_rss_kib": 156648,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.60161 seconds\n"
+          },
+          "projected": {
+            "seconds": 6.11735319159925,
+            "max_rss_kib": 647968,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: accepted\nCompletion table bytes: 417225900\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nAbsorbed tails: 170947560, projected candidate probes: 717051544, catalog buffer bytes: 95518088\nP positions: 9478387\nElapsed: 6.09892 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.793899795971811,
+            "max_rss_kib": 155904,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.451e-06,\"discovery_seconds\":7.73011,\"solver_seconds\":7.78683}\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        },
+        {
+          "projected": {
+            "seconds": 6.180157517082989,
+            "max_rss_kib": 647896,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 0, decode table bytes: 0, huge-page advice: accepted\nCompletion table bytes: 417225900\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nAbsorbed tails: 170947560, projected candidate probes: 717051544, catalog buffer bytes: 95518088\nP positions: 9478387\nElapsed: 6.16131 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.7404031259939075,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.447e-06,\"discovery_seconds\":7.67576,\"solver_seconds\":7.73299}\n"
+          },
+          "default": {
+            "seconds": 4.653815104626119,
+            "max_rss_kib": 156644,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.65118 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 7.7404031259939075,
+          "max_rss_kib": 156288
+        },
+        "default": {
+          "seconds": 4.604083686135709,
+          "max_rss_kib": 156644
+        },
+        "projected": {
+          "seconds": 6.11735319159925,
+          "max_rss_kib": 647896
+        }
+      }
+    }
+  ],
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K"
+}

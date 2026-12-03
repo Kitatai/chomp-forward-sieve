@@ -1,4 +1,5 @@
 #include "search.hpp"
+#include "chomp_theorems.hpp"
 #include "memo_table.hpp"
 #include <vector>
 #include <algorithm>
@@ -21,6 +22,23 @@ std::pair<bool, bool> early_judgment(RowState &S)
         return {true, S.rows[0] > 2};
 
     if (S.rows[S.height - 1] == S.width || S.cols[S.rows[S.height - 1]] == 0)
+        return {true, true};
+
+    if (S.rows[1] <= 2)
+    {
+        unsigned twos = 0, ones = 0;
+        for (int row = 1; row < S.height; ++row)
+            if (S.rows[row] == 2) ++twos;
+            else ++ones;
+        return {true, S.width != two_column_tail_completion(twos,ones)};
+    }
+
+    // Completion theorem: P requires width <= 1 + area below row zero.
+    // Stop accumulating as soon as this necessary condition is satisfied.
+    int below = 0;
+    for (int row = 1; row < S.height && below < S.width - 1; ++row)
+        below += S.rows[row];
+    if (below < S.width - 1)
         return {true, true};
 
     return {false, true};

@@ -14,6 +14,8 @@ struct ForwardSieveOptions {
     std::size_t decode_table_bytes = 256 * 1024;
     bool cache_prefix = true;
     bool huge_pages = true;
+    bool projected = false;
+    std::size_t completion_table_bytes = 256 * 1024 * 1024;
 };
 
 // Experimental forward classification of every oriented Ferrers diagram.
@@ -31,6 +33,12 @@ public:
     unsigned decode_tail_rows() const { return tail_rows_; }
     std::size_t decode_table_bytes() const { return tail_decode_.size() * sizeof(uint32_t); }
     bool huge_page_advice() const { return huge_page_advice_; }
+    unsigned completion_value(const std::vector<int> &tail) const;
+    std::size_t completion_table_bytes() const { return completion_.size(); }
+    uint64_t absorbed_tails() const { return absorbed_tails_; }
+    uint64_t projected_candidate_probes() const { return projected_probes_; }
+    uint64_t last_opening_probes() const { return opening_probes_; }
+    std::size_t catalog_buffer_bytes() const { return catalog_buffer_bytes_; }
 private:
     int height_, width_;
     uint64_t states_, losing_ = 0;
@@ -42,9 +50,14 @@ private:
     uint64_t decode_base_ = 0, decode_limit_ = 0;
     std::vector<uint32_t> tail_decode_;
     bool huge_page_advice_ = false;
+    std::vector<uint8_t> completion_;
+    uint64_t absorbed_tails_ = 0, projected_probes_ = 0;
+    mutable uint64_t opening_probes_ = 0;
+    std::size_t catalog_buffer_bytes_ = 0;
     std::vector<std::vector<uint64_t>> terms_;
     std::vector<int> source_;
     std::unique_ptr<uint64_t, decltype(&std::free)> bitmap_{nullptr, &std::free};
+    void run_projected(std::ostream *catalog);
     void decode(uint64_t rank);
     void mark_range(uint64_t first, uint64_t last);
     uint64_t boundary_key() const;

@@ -177,6 +177,57 @@ python3 scripts/compare_forward.py \
 
 The script verifies the reference source SHA-256, alternates execution order, uses fresh temporary catalog files, checks full equality, and records wall time and GNU `/usr/bin/time` peak RSS. It needs Python 3 and GNU `time`; published reference binaries are not vendored. For performance work, the next candidates are profiling/ablation of decoding and marking, bounded-memory segmentation, and dependency-safe parallel replay, with correctness and matched-workload measurements retained.
 
+## Theorem-based pruning and completion research
+
+[Proofs and cited mathematical reductions](docs/completion-theorem.md) distinguish mathematical justification, finite testing and prior literature. Completion existence/uniqueness and the area bound have earlier general antecedents in Huddleston--Shurman's *Transfinite Chomp* (2002), Theorem 5.1 and Corollary 5.2; the three-row recurrence is in Brouwer et al. (2005). **This is not a claimed discovery of a new mathematical theorem.**
+
+The following proven rules are now used:
+
+- A P position of area A, width w and height h must satisfy `A >= 2*max(w,h)-1`. Violations return N immediately in recursive search; passing the test does not imply P.
+- For an actual position `(p,2^a,1^b)`, P is equivalent to `p=C(a,b)`, where C is `b+floor(3*(a+1)/2)` for even b and `b+1+min(floor(a/2),floor((b-1)/2))` for odd b. The proof reduces completion to the published finite two-wide Grundy formula. The recursive solver recognizes this infinite family arithmetically.
+- Nontrivial rectangular openings cannot win on the first row or first column. Winning bites form an antichain, so after finding a winning bite, later rows only need smaller columns. These rules prune `solve` and `opening_moves`; for 8x32 the checked opening candidates drop from the unpruned 255 to 56, with the same complete answers. This is an opening-query reduction, not a claimed reduction of bulk P enumeration time.
+
+### Optional projected sieve
+
+For every tail T, define `S(p,T)=(p,min(p,t1),...)`. There is a unique positive completion F(T). If clipping T to maximum s-1 gives completion below s, that value is inherited. The projected engine processes tails first, stops a top-length family after its P completion, and **omits inverse first-row propagation**. The proof also covers clipping/absorption and W+1 saturation; fixing an unclipped tail need not admit any P completion.
+
+```bash
+./build/chomp_forward --board 8 32 --projected
+./build/chomp_forward --board 10 32 --projected --completion-mib 512
+```
+
+This is a research mode, **off by default**. Its separate completion table is a byte per tail, with a default 256 MiB limit controlled by `--completion-mib`. The number of entries is `C(W+H-1,H-1)` rather than `C(W+H,H)` full diagrams, but it still retains the full N bitmap. Canonical catalog export additionally buffers keys by top length. Those costs make it use more RAM than the default despite the smaller completion domain. Completed projected queries read the completion table, because its bitmap intentionally omits first-row wins.
+
+### Matched comparison of the three modes
+
+Same i7-13700K/Linux, one worker, GCC 13.3, `-O3 -DNDEBUG -march=native` and LTO, identical full bitmap and canonical P catalog output. Three-repeat medians, execution order rotated, process startup/output included and byte-for-byte validation excluded. Reference remains pinned Forward V1; default and research modes share the same binary.
+
+| Board | chomp-fast | Default sieve | Projected research |
+|---|---:|---:|---:|
+|8x32|0.342 s|0.199 s|0.254 s|
+|10x32|8.402 s|4.874 s|6.189 s|
+|12x24|7.740 s|4.604 s|6.117 s|
+
+Median peak resident memory:
+
+| Board | chomp-fast | Default sieve | Projected research |
+|---|---:|---:|---:|
+|8x32|12.6 MiB|13.1 MiB|34.2 MiB|
+|10x32|178.9 MiB|179.2 MiB|621.8 MiB|
+|12x24|152.6 MiB|153.0 MiB|632.7 MiB|
+
+Every complete catalog matched for all three modes and all repetitions. [Raw samples and hashes](benchmarks/chomp-theorem-comparison.json). Projected mode is currently slower and uses more memory than the default, so it does not replace it. A direct backward-mex prototype was also slower and was not retained. A smaller mathematical parameter domain alone does not establish a faster search.
+
+Reproduce with the native builds described above:
+
+```bash
+python3 scripts/compare_theorem.py --reference /path/to/reference   --reference-source /path/to/reference.cpp --solver ./build/native/chomp_forward   --board 8x32 --board 10x32 --board 12x24 --repeats 3   --build-description 'GCC 13.3 native + LTO; reference C++17 pthread, local C++20'   --report comparison.json
+```
+
+Tests independently check every clipped completion family through 6x7, 7x8 and 3x42, exact default/projected catalog equality, completion bounds, the two-wide formula by independent mex through size parameter 128, memory-budget rejection, and pruned versus unpruned opening lists. All 256 rectangle answers through 8x32 also match the earlier unpruned implementation. Sanitizer checks passed.
+
+A plausible stronger bound was **rejected**, not implemented: `width <= 2*second_row+height-2` fails at the proved P position `(9,2,2,2,2,2)`. The proof document records that counterexample and the limits of the conclusions. No global new-theorem priority or new 10x42 run is claimed.
+
 ## Retained recursive solver
 
 `chomp_enum` uses memoized win/loss search, transpose normalization and Ferrers ranks. Compile-time limits default to 10x42. Change them with `CHOMP_N_GRID_SIZE` and `CHOMP_M_GRID_SIZE`.

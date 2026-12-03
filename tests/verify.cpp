@@ -3,6 +3,7 @@
 #include "search.hpp"
 #include "solve.hpp"
 #include "forward_sieve.hpp"
+#include "chomp_theorems.hpp"
 #include <algorithm>
 #include <bit>
 #include <sstream>
@@ -10,6 +11,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <numeric>
 #include <set>
 #include <stdexcept>
 #include <vector>
@@ -72,6 +74,8 @@ void check_shapes(Shape &s, int max_height, int max_width)
         auto [it, inserted] = ranked_shapes.emplace(make_key(b),canonical);
         require(inserted || it->second == canonical, "Different shapes share a rank");
         require(can_win(b) == brute(s), "Search differs from independent exhaustive solver");
+        if (!brute(s))
+            require(std::accumulate(s.begin(),s.end(),0) >= 2 * std::max<int>(s[0],s.size()) - 1, "Proved P-position area bound violated");
         if (forward_sieve)
             require(forward_sieve->winning(s) == brute(s), "Forward sieve differs from exhaustive solver");
     }
@@ -88,6 +92,26 @@ void check_forward_shapes(Shape &s, int height, int width, const ForwardSieve &s
         s.push_back(w); check_forward_shapes(s,height,width,sieve); s.pop_back();
     }
 }
+void check_completion_families(Shape &tail, int max_rows, int width, const ForwardSieve &sieve)
+{
+    const unsigned value = sieve.completion_value(tail);
+    const unsigned bound = 1 + std::accumulate(tail.begin(),tail.end(),0u);
+    require(value >= 1 && value <= std::min<unsigned>(width + 1,bound), "Completion bound failed");
+    for (int top = 1; top <= width; ++top)
+    {
+        Shape profile{top};
+        for (int row : tail) profile.push_back(std::min(row,top));
+        require(brute(profile) == (value != static_cast<unsigned>(top)), "Clipped completion family differs from oracle");
+    }
+    if (int(tail.size()) == max_rows) return;
+    for (int w = 1, cap = tail.empty() ? width : tail.back(); w <= cap; ++w)
+    {
+        tail.push_back(w);
+        check_completion_families(tail,max_rows,width,sieve);
+        tail.pop_back();
+    }
+}
+
 int main()
 {
     try {
@@ -148,6 +172,15 @@ int main()
             fallback.run();
             check_forward_shapes(s,N_GRID_SIZE,M_GRID_SIZE,fallback);
         }
+        ForwardSieveOptions projected_options;
+        projected_options.projected = true;
+        ForwardSieve projected(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024,projected_options);
+        std::ostringstream projected_catalog;
+        projected.run(&projected_catalog);
+        require(projected_catalog.str() == bytes, "Projected catalog differs");
+        require(projected.losing_count() == forward.losing_count(), "Projected P count differs");
+        check_forward_shapes(s,N_GRID_SIZE,M_GRID_SIZE,projected);
+        check_completion_families(s,N_GRID_SIZE - 1,M_GRID_SIZE,projected);
         for (int n = 1; n <= N_GRID_SIZE; ++n)
             for (int m = 1; m <= M_GRID_SIZE; ++m)
             {
@@ -162,7 +195,12 @@ int main()
                 }
                 auto result = solve(n,m);
                 require(std::set<std::pair<int,int>>(result.begin(),result.end()) == expected, "Winning moves differ");
+                auto projected_moves = projected.opening_moves(n,m);
+                require(std::set<std::pair<int,int>>(projected_moves.begin(),projected_moves.end()) == expected, "Projected opening moves differ");
                 auto forward_moves = forward.opening_moves(n,m);
+                require(forward.last_opening_probes() <= static_cast<uint64_t>((n - 1) * (m - 1)), "Boundary pruning was not applied");
+                for (auto a : expected) for (auto b : expected)
+                    if (a != b) require(!(a.first <= b.first && a.second <= b.second), "Winning moves fail the antichain property");
                 require(std::set<std::pair<int,int>>(forward_moves.begin(),forward_moves.end()) == expected, "Forward winning moves differ");
                 auto transpose = solve(m,n);
                 for (auto &p : transpose) std::swap(p.first,p.second);
@@ -192,6 +230,9 @@ int main()
             thin.run();
             require(thin.losing_count() == 1, "Thin-board P count differs");
             require(thin.opening_moves(bounds.first,bounds.second).size() == (bounds.first * bounds.second == 1 ? 0 : 1), "Thin-board opening count differs");
+            ForwardSieve projected_thin(bounds.first,bounds.second,1024,projected_options);
+            projected_thin.run();
+            require(projected_thin.losing_count() == 1, "Projected thin-board count differs");
         }
         {
             ForwardSieve failed_output(2,3,1024);
@@ -207,6 +248,39 @@ int main()
             ForwardSieve extra(bounds.first,bounds.second,1024 * 1024);
             extra.run();
             check_forward_shapes(s,bounds.first,bounds.second,extra);
+            ForwardSieve projected_extra(bounds.first,bounds.second,1024 * 1024,projected_options);
+            projected_extra.run();
+            check_forward_shapes(s,bounds.first,bounds.second,projected_extra);
+            check_completion_families(s,bounds.first - 1,bounds.second,projected_extra);
+        }
+        {
+            auto narrow = state({7,3,2});
+            auto verdict = early_judgment(narrow);
+            require(verdict.first && verdict.second, "Dominant-row theorem did not prune");
+            auto tiny_budget = projected_options;
+            tiny_budget.completion_table_bytes = 1;
+            bool budget_rejected = false;
+            try { ForwardSieve oversized(3,4,1024,tiny_budget); }
+            catch (const std::invalid_argument &) { budget_rejected = true; }
+            require(budget_rejected, "Completion memory budget ignored");
+        }
+        // An independently computed normal-play mex table, including the
+        // minimum-element move, validates the finite two-column formula.
+        {
+            constexpr unsigned limit = 128;
+            std::vector<std::vector<unsigned>> grundy(limit + 1,std::vector<unsigned>(limit + 1));
+            for (unsigned u = 0; u <= limit; ++u)
+                for (unsigned v = 0; v <= u; ++v)
+                {
+                    std::array<bool,2 * limit + 2> seen{};
+                    for (unsigned q = 0; q < u; ++q) seen[grundy[q][std::min(q,v)]] = true;
+                    for (unsigned q = 0; q < v; ++q) seen[grundy[u][q]] = true;
+                    unsigned mex = 0;
+                    while (seen[mex]) ++mex;
+                    grundy[u][v] = mex;
+                    require(two_column_tail_completion(v,u-v) == mex + 1, "Two-column closed form differs from independent mex");
+                }
+            require(!brute({9,2,2,2,2,2}), "Recorded counterexample is not P");
         }
         free_memo();
         std::cout << "All Ferrers shapes through 6x7, 7x8 and 3x42 match the independent solver; forward, dense, bounded, eviction, rank, transpose and persistence checks passed.\n";
