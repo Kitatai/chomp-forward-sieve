@@ -22,17 +22,20 @@ def main():
     p.add_argument('--repeats', type=int, default=3)
     p.add_argument('--report', required=True, type=Path)
     p.add_argument('--build-description', required=True)
+    p.add_argument('--compare-legacy', action='store_true', help='Compare reference/default/legacy absorption-disabled modes instead of projected mode')
     a = p.parse_args()
     if a.repeats < 1: p.error('repeats must be positive')
     if hashlib.sha256(a.reference_source.read_bytes()).hexdigest() != REFERENCE_SOURCE_SHA256:
         p.error('Reference source does not match pinned version')
+    third = 'legacy' if a.compare_legacy else 'projected'
+    extra = ['--no-absorption-mask'] if a.compare_legacy else ['--projected','--completion-mib','1024']
     report = {'reference_commit': REFERENCE_COMMIT,
               'reference_source_sha256': REFERENCE_SOURCE_SHA256,
               'reference_binary_sha256': hashlib.sha256(a.reference.read_bytes()).hexdigest(),
               'solver_binary_sha256': hashlib.sha256(a.solver.read_bytes()).hexdigest(),
               'build_description': a.build_description, 'platform': platform.platform(),
               'workers': 1, 'scope': 'process launch through exit including canonical raw P catalog output; full equality checks excluded',
-              'projected_extra_arguments': ['--projected','--completion-mib','1024'], 'boards': []}
+              'extra_mode': third, 'extra_arguments': extra, 'boards': []}
     with tempfile.TemporaryDirectory(prefix='chomp-theorem-compare-') as directory:
         tmp = Path(directory)
         for board in a.board:
@@ -42,13 +45,13 @@ def main():
             bits = 8*((count+63)//64)
             entry = {'height':h,'width':w,'full_states':count,
                      'completion_states':math.comb(h+w-1,h-1),'samples':[]}
-            roles = ['reference','default','projected']
+            roles = ['reference','default',third]
             for repeat in range(a.repeats):
                 paths = {name:tmp/f'{board}-{repeat}-{name}.bin' for name in roles}
                 ours = [str(a.solver.resolve()),'--board',str(h),str(w),'--bitmap-mib',str(max(1,(bits+1048575)//1048576))]
                 commands = {'reference':[str(a.reference.resolve()),str(w),str(h),'1',str(bits),str(paths['reference'])],
                             'default':[*ours,'--catalog',str(paths['default'])],
-                            'projected':[*ours,'--projected','--completion-mib','1024','--catalog',str(paths['projected'])]}
+                            third:[*ours,*extra,'--catalog',str(paths[third])]}
                 sample = {}
                 order = roles[repeat%3:]+roles[:repeat%3]
                 for name in order:
@@ -57,7 +60,7 @@ def main():
                     result = subprocess.run(['/usr/bin/time','-f','%M','-o',str(metric),*commands[name]],capture_output=True,text=True,check=True)
                     sample[name] = {'seconds':time.perf_counter()-start,'max_rss_kib':int(metric.read_text()),'stdout':result.stdout}
                 sample['catalog_sha256'] = equal_catalogs(paths['reference'],paths['default'])
-                assert equal_catalogs(paths['reference'],paths['projected']) == sample['catalog_sha256']
+                assert equal_catalogs(paths['reference'],paths[third]) == sample['catalog_sha256']
                 sample['p_positions'] = paths['reference'].stat().st_size//8
                 for path in paths.values(): path.unlink()
                 entry['samples'].append(sample)

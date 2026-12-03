@@ -1,0 +1,375 @@
+{
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "reference_binary_sha256": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+  "solver_binary_sha256": "7fa4c506a76651f1bceb44ee2350e517dd9ee5d549843c1d4a877ae04861eea8",
+  "build_description": "GCC 13.3 -O3 -DNDEBUG -march=native and LTO; reference C++17 pthread, same local C++20 binary default versus --no-absorption-mask",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "workers": 1,
+  "scope": "process launch through exit including canonical raw P catalog output; full equality checks excluded",
+  "extra_mode": "legacy",
+  "extra_arguments": [
+    "--no-absorption-mask"
+  ],
+  "boards": [
+    {
+      "height": 8,
+      "width": 32,
+      "full_states": 76904685,
+      "completion_states": 15380937,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.360247865319252,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":4.95e-07,\"discovery_seconds\":0.353588,\"solver_seconds\":0.358076}\n"
+          },
+          "default": {
+            "seconds": 0.16028590872883797,
+            "max_rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.158042 seconds\n"
+          },
+          "legacy": {
+            "seconds": 0.19870820175856352,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 0\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.196351 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "default": {
+            "seconds": 0.15921058226376772,
+            "max_rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.156945 seconds\n"
+          },
+          "legacy": {
+            "seconds": 0.1933686099946499,
+            "max_rss_kib": 13248,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 0\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.191057 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.3412268925458193,
+            "max_rss_kib": 12864,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":7.03e-07,\"discovery_seconds\":0.335326,\"solver_seconds\":0.339044}\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "legacy": {
+            "seconds": 0.19701025635004044,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 0\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.194817 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.35339618381112814,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.127e-06,\"discovery_seconds\":0.346875,\"solver_seconds\":0.351238}\n"
+          },
+          "default": {
+            "seconds": 0.16310433391481638,
+            "max_rss_kib": 14784,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.160633 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "reference": {
+            "seconds": 0.34428048226982355,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.29e-07,\"discovery_seconds\":0.337554,\"solver_seconds\":0.342127}\n"
+          },
+          "default": {
+            "seconds": 0.1620843345299363,
+            "max_rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.160076 seconds\n"
+          },
+          "legacy": {
+            "seconds": 0.19367887917906046,
+            "max_rss_kib": 13248,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 0\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.191198 seconds\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        },
+        {
+          "default": {
+            "seconds": 0.15907377004623413,
+            "max_rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.156354 seconds\n"
+          },
+          "legacy": {
+            "seconds": 0.19253884442150593,
+            "max_rss_kib": 13440,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 0\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.190453 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.34797624219208956,
+            "max_rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":8.13e-07,\"discovery_seconds\":0.341417,\"solver_seconds\":0.345889}\n"
+          },
+          "catalog_sha256": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be",
+          "p_positions": 812330
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.34797624219208956,
+          "max_rss_kib": 13056
+        },
+        "default": {
+          "seconds": 0.16028590872883797,
+          "max_rss_kib": 14976
+        },
+        "legacy": {
+          "seconds": 0.19367887917906046,
+          "max_rss_kib": 13440
+        }
+      }
+    },
+    {
+      "height": 10,
+      "width": 32,
+      "full_states": 1471442973,
+      "completion_states": 350343565,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 8.431497594341636,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.777e-06,\"discovery_seconds\":8.35576,\"solver_seconds\":8.42338}\n"
+          },
+          "default": {
+            "seconds": 3.546043884009123,
+            "max_rss_kib": 225764,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.54224 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.766800380311906,
+            "max_rss_kib": 183696,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.76413 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        },
+        {
+          "default": {
+            "seconds": 3.541238001547754,
+            "max_rss_kib": 225764,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.53749 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.818359795026481,
+            "max_rss_kib": 183500,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.81572 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.476134596392512,
+            "max_rss_kib": 182976,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.604e-06,\"discovery_seconds\":8.39788,\"solver_seconds\":8.46739}\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        },
+        {
+          "legacy": {
+            "seconds": 4.837609484791756,
+            "max_rss_kib": 183692,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.8351 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.38050808571279,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.333e-06,\"discovery_seconds\":8.30508,\"solver_seconds\":8.37227}\n"
+          },
+          "default": {
+            "seconds": 3.5069165248423815,
+            "max_rss_kib": 226148,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.50324 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        },
+        {
+          "reference": {
+            "seconds": 8.391710540279746,
+            "max_rss_kib": 182976,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.655e-06,\"discovery_seconds\":8.31602,\"solver_seconds\":8.38308}\n"
+          },
+          "default": {
+            "seconds": 3.5771794700995088,
+            "max_rss_kib": 225956,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.57341 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.858382446691394,
+            "max_rss_kib": 183504,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.85592 seconds\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        },
+        {
+          "default": {
+            "seconds": 3.6123870611190796,
+            "max_rss_kib": 225444,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 43792960\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 3.60898 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.852848584763706,
+            "max_rss_kib": 183504,
+            "stdout": "States: 1471442973, bitmap bytes: 183930376\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=10, m=32: (1, 5) \nOpening candidate probes: 59\nP positions: 12079512\nElapsed: 4.85035 seconds\n"
+          },
+          "reference": {
+            "seconds": 8.462480757385492,
+            "max_rss_kib": 183168,
+            "stdout": "{\"states\":1471442973,\"p_positions\":12079512,\"distinct_n\":1459363460,\"mark_attempts\":2664570365,\"segments\":1,\"workers\":1,\"bitmap_bytes\":183930376,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.356e-06,\"discovery_seconds\":8.38695,\"solver_seconds\":8.45407}\n"
+          },
+          "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+          "p_positions": 12079512
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 8.431497594341636,
+          "max_rss_kib": 183168
+        },
+        "default": {
+          "seconds": 3.546043884009123,
+          "max_rss_kib": 225764
+        },
+        "legacy": {
+          "seconds": 4.837609484791756,
+          "max_rss_kib": 183504
+        }
+      }
+    },
+    {
+      "height": 12,
+      "width": 24,
+      "full_states": 1251677700,
+      "completion_states": 417225900,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 7.769571276381612,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":8.76e-07,\"discovery_seconds\":7.70563,\"solver_seconds\":7.76177}\n"
+          },
+          "default": {
+            "seconds": 3.5214443961158395,
+            "max_rss_kib": 207056,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 52153248\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 3.51876 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.698054298758507,
+            "max_rss_kib": 156632,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.69582 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        },
+        {
+          "default": {
+            "seconds": 3.5500852884724736,
+            "max_rss_kib": 207196,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 52153248\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 3.54739 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.580132510513067,
+            "max_rss_kib": 156644,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.57756 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.746997617185116,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.806e-06,\"discovery_seconds\":7.68129,\"solver_seconds\":7.7399}\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        },
+        {
+          "legacy": {
+            "seconds": 4.638323497027159,
+            "max_rss_kib": 156500,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.63582 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.732895694673061,
+            "max_rss_kib": 156480,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.703e-06,\"discovery_seconds\":7.66657,\"solver_seconds\":7.72555}\n"
+          },
+          "default": {
+            "seconds": 3.555447288788855,
+            "max_rss_kib": 206988,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 52153248\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 3.55288 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        },
+        {
+          "reference": {
+            "seconds": 7.699046817608178,
+            "max_rss_kib": 156096,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.704e-06,\"discovery_seconds\":7.63612,\"solver_seconds\":7.69155}\n"
+          },
+          "default": {
+            "seconds": 3.511906683444977,
+            "max_rss_kib": 207060,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 52153248\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 3.50921 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.592919474467635,
+            "max_rss_kib": 156452,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.5903 seconds\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        },
+        {
+          "default": {
+            "seconds": 3.5095317577943206,
+            "max_rss_kib": 207244,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 52153248\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 3.50712 seconds\n"
+          },
+          "legacy": {
+            "seconds": 4.587045652791858,
+            "max_rss_kib": 156452,
+            "stdout": "States: 1251677700, bitmap bytes: 156459720\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: accepted\nAbsorption bitmap bytes: 0\nn=12, m=24: (7, 19) (8, 16) \nOpening candidate probes: 191\nP positions: 9478387\nElapsed: 4.58445 seconds\n"
+          },
+          "reference": {
+            "seconds": 7.762307601980865,
+            "max_rss_kib": 156288,
+            "stdout": "{\"states\":1251677700,\"p_positions\":9478387,\"distinct_n\":1242199312,\"mark_attempts\":2209252761,\"segments\":1,\"workers\":1,\"bitmap_bytes\":156459720,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":1.863e-06,\"discovery_seconds\":7.6907,\"solver_seconds\":7.75487}\n"
+          },
+          "catalog_sha256": "88b06229d4b5d7b4c0678f7e7f9ade93ca10c18c9ff81d6744259e5a76b6beda",
+          "p_positions": 9478387
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 7.746997617185116,
+          "max_rss_kib": 156288
+        },
+        "default": {
+          "seconds": 3.5214443961158395,
+          "max_rss_kib": 207060
+        },
+        "legacy": {
+          "seconds": 4.592919474467635,
+          "max_rss_kib": 156500
+        }
+      }
+    }
+  ],
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "decision": "Enable one-bit absorption by default; --no-absorption-mask retains the lower-memory legacy engine. Projected byte completions remain opt-in.",
+  "proof": "docs/absorption-mask.md",
+  "source_sha256": {
+    "src/forward_sieve.cpp": "906091d7771607241db753b7de9c39e5adc017552778aba9ef668cd42a74cdeb",
+    "include/forward_sieve.hpp": "72d48db9036dbc3e7848990e7ce1dd56ba108af93a8590dd5f2ffde4cfd32952",
+    "experiments/forward_main.cpp": "c37d300b7581bb7386049d8eb8868712ae1712348df803ab5b90028fb4689736"
+  }
+}

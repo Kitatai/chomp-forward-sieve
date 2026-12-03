@@ -1,0 +1,206 @@
+{
+  "scope": "exploratory screening, not final performance claim",
+  "build": "GCC 13.3 native + LTO, one worker, canonical P output; all catalogs matched",
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "8x32_five_repeats": {
+    "chomp-fast": [
+      {
+        "seconds": 0.35447065252810717,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.35317882988601923,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.3441753312945366,
+        "max_rss_kib": 12864
+      },
+      {
+        "seconds": 0.3480410994961858,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.3511285353451967,
+        "max_rss_kib": 13056
+      }
+    ],
+    "default": [
+      {
+        "seconds": 0.20556407421827316,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.20646331924945116,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.19696060195565224,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.19338744599372149,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.19658985268324614,
+        "max_rss_kib": 13248
+      }
+    ],
+    "guard": [
+      {
+        "seconds": 0.21916093491017818,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.2193965297192335,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.2183392709121108,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.22004432789981365,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.21959350910037756,
+        "max_rss_kib": 13248
+      }
+    ],
+    "summary": [
+      {
+        "seconds": 0.2520463624969125,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.2572533432394266,
+        "max_rss_kib": 13632
+      },
+      {
+        "seconds": 0.2570238811895251,
+        "max_rss_kib": 13632
+      },
+      {
+        "seconds": 0.24952207133173943,
+        "max_rss_kib": 13632
+      },
+      {
+        "seconds": 0.25387687608599663,
+        "max_rss_kib": 13632
+      }
+    ],
+    "bounds": [
+      {
+        "seconds": 0.32714326679706573,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.33266113325953484,
+        "max_rss_kib": 13632
+      },
+      {
+        "seconds": 0.3303374797105789,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.32814655639231205,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.32697583083063364,
+        "max_rss_kib": 13440
+      }
+    ],
+    "bounds-range": [
+      {
+        "seconds": 0.3395137619227171,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.3481438448652625,
+        "max_rss_kib": 13632
+      },
+      {
+        "seconds": 0.33550950326025486,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.3506913185119629,
+        "max_rss_kib": 13632
+      },
+      {
+        "seconds": 0.3388198669999838,
+        "max_rss_kib": 13440
+      }
+    ],
+    "singleword": [
+      {
+        "seconds": 0.28548039868474007,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.282533903606236,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.28137789014726877,
+        "max_rss_kib": 13440
+      },
+      {
+        "seconds": 0.2743681250140071,
+        "max_rss_kib": 13248
+      },
+      {
+        "seconds": 0.2860822957009077,
+        "max_rss_kib": 13440
+      }
+    ]
+  },
+  "10x32_single_repeat": {
+    "chomp-fast": [
+      {
+        "seconds": 8.363977919332683,
+        "max_rss_kib": 183168
+      }
+    ],
+    "default": [
+      {
+        "seconds": 4.8230303935706615,
+        "max_rss_kib": 183384
+      }
+    ],
+    "guard": [
+      {
+        "seconds": 5.709233904257417,
+        "max_rss_kib": 183552
+      }
+    ],
+    "summary": [
+      {
+        "seconds": 6.555448287166655,
+        "max_rss_kib": 186048
+      }
+    ],
+    "bounds": [
+      {
+        "seconds": 8.503744424320757,
+        "max_rss_kib": 186048
+      }
+    ],
+    "bounds-range": [
+      {
+        "seconds": 8.710007290355861,
+        "max_rss_kib": 186048
+      }
+    ],
+    "singleword": [
+      {
+        "seconds": 7.223523354157805,
+        "max_rss_kib": 183552
+      }
+    ]
+  },
+  "decision": "Discard all full-word guard/summary/rank-enclosure variants; retain no code from them in the default engine."
+}

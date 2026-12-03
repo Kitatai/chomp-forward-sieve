@@ -6,6 +6,38 @@ An experimental C++20 solver that classifies rectangular Chomp positions with a 
 
 The forward engine is a reimplementation informed directly by the documentation **and source** of [George Yancey's chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast). Its algorithm and several concrete design choices come from that work; see the detailed attribution below.
 
+## Latest default: one-bit absorption
+
+The completion research is now used in the default forward sieve. A one-bit tail mask records that a P completion has already been discovered, instead of keeping the projected engine's byte-valued completion table. Increasing first-row order makes those flags sufficient to suppress **all first-row inverse propagation**. Completed main-bitmap words are reused as P bits, so no second full bitmap is needed. [Proof of the sweep and representation invariants](docs/absorption-mask.md).
+
+GCC 13.3, native CPU optimization and LTO, one worker, same i7-13700K/Linux and identical canonical P catalog output. Five-repeat medians with rotated execution order; startup/output/coverage checks included, byte-for-byte validation excluded. Reference is the pinned chomp-fast Forward V1 below; new and legacy modes share one binary.
+
+| Board | chomp-fast | Legacy (`--no-absorption-mask`) | New default | Reference / new |
+|---|---:|---:|---:|---:|
+|8x32|0.348 s|0.194 s|0.160 s|2.17x|
+|10x32|8.431 s|4.838 s|3.546 s|2.38x|
+|12x24|7.747 s|4.593 s|3.521 s|2.20x|
+
+Median peak RSS:
+
+| Board | chomp-fast | Legacy | New default |
+|---|---:|---:|---:|
+|8x32|12.8 MiB|13.1 MiB|14.6 MiB|
+|10x32|178.9 MiB|179.2 MiB|220.5 MiB|
+|12x24|152.6 MiB|152.8 MiB|202.2 MiB|
+
+Every complete catalog matched in every repetition. [Raw results and binary hashes](benchmarks/chomp-absorption-comparison.json). This is a speed/memory tradeoff, not a memory saving against chomp-fast or the legacy engine. The auxiliary mask adds `8*(ceil(C(W+H-1,H-1)/64)+1)` bytes during the sweep and is freed afterward. The main bitmap budget excludes this additional mask and decoder tables.
+
+```bash
+./build/chomp_forward --board 8 32                       # new default
+./build/chomp_forward --board 8 32 --no-absorption-mask  # lower-memory legacy
+python3 scripts/compare_theorem.py --reference /path/to/reference   --reference-source /path/to/reference.cpp --solver ./build/native/chomp_forward   --board 8x32 --board 10x32 --board 12x24 --repeats 5 --compare-legacy   --build-description 'GCC 13.3 native + LTO; reference C++17 pthread, local C++20'   --report comparison.json
+```
+
+Tests cover both representations with every decoder configuration and independent exhaustive queries, including 2x61/61x2. Native and portable/sanitizer builds are checked. Full-word saturation summaries and rank-enclosure pruning were also screened but were slower, so no code from those variants was retained. [Rejected-variant screening](benchmarks/rejected-certificate-screening.json).
+
+The older tables below describe prior versions, before this absorption-mask default. No 10x42 run or parallel speedup is claimed.
+
 ## Build and run
 
 Requires CMake 3.15+, a C++20 compiler, and support for `unsigned __int128` (e.g. GCC or Clang).
@@ -42,7 +74,7 @@ Reference examined: [`georgeyanceyjr-hash/chomp-fast` at commit `5441d3ca283c250
 
 | Referenced design | Reference location | Use in this repository |
 |---|---|---|
-| Increasing-rank P discovery followed by forward N marking; cursor distinguishes unknown from P | `Sieve::run` | `ForwardSieve::run`; same algorithmic invariant |
+| Increasing-rank P discovery followed by forward N marking; cursor distinguishes unknown from P | `Sieve::run` | `run` / `run_absorbing`; same topological invariant, with additional proved absorption flags |
 | Row-profile combinatorial rank and precomputed per-row binomial terms | `Sieve` constructor, `term`, `Context::unrank` | `terms_`, `rank`, `decode`; binary-search decoding, bounded suffix lookup and prefix reuse are local implementation choices |
 | Generate predecessors by extending constant-length row plateaus | `Context::propagate`, `extend` | `propagate`, `extend`; this predecessor construction is based on the reference design |
 | Update only changed row contributions to rank | `Context::extend` | `value - old_term + new_term` in extension generation |
@@ -73,11 +105,11 @@ For a padded nonincreasing row profile `a[0..H-1]`, rank is
 rank(a) = sum(C(H - i - 1 + a[i], H - i), i = 0..H-1)
 ```
 
-Every legal move decreases rank. Scan nonempty positions in increasing rank. An unmarked position is losing (P): all earlier P positions have already marked every position that can reach them. Generate every larger position that can reach this new P position and mark it winning (N).
+Every legal move decreases rank. Scan nonempty positions in increasing rank. In the basic algorithm an unmarked position is losing (P): all earlier P positions have already marked every position that can reach them. Generate every larger position that can reach this new P position and mark it winning (N).
 
-A zero bit ahead of the scan cursor is unclassified; a zero bit already visited is P. Thus the bitmap plus cursor distinguish three states, using one bit per position. The empty board is excluded. Predecessors are generated by extending a constant-length plateau of the P row profile while preserving row order.
+Future main-bitmap words hold explicit N marks; the absorption mask supplies implicit first-row wins. In the default engine, a fully processed word is replaced by its P bits, so the sweep cursor determines which representation applies. With `--no-absorption-mask`, the legacy engine instead retains N bits and interprets processed zeros as P. Empty is excluded. Predecessors extend constant-length plateaus while preserving row order.
 
-The bitmap takes `8 * ceil(C(H+W,H)/64)` bytes, plus small row/binomial tables. It is not compatible with the recursive solver's memo files.
+The main bitmap takes `8 * ceil(C(H+W,H)/64)` bytes. The default additionally uses the one-bit tail mask described above and bounded decoder tables; the legacy mode omits the tail mask. It is not compatible with the recursive solver's memo files.
 
 ## Verification and measurements
 
@@ -85,7 +117,7 @@ Tests compare all diagrams through 6x7 against both the recursive solver and an 
 
 Performance results are reported with a chomp-fast baseline below. The recursive solver is retained as a correctness oracle and for comparisons with the original approach.
 
-## Cached decoding and current performance
+## Earlier cached-decoding baseline
 
 The next optimization round adds implementation choices developed here on top of the credited forward-sieve design:
 
@@ -227,6 +259,10 @@ python3 scripts/compare_theorem.py --reference /path/to/reference   --reference-
 Tests independently check every clipped completion family through 6x7, 7x8 and 3x42, exact default/projected catalog equality, completion bounds, the two-wide formula by independent mex through size parameter 128, memory-budget rejection, and pruned versus unpruned opening lists. All 256 rectangle answers through 8x32 also match the earlier unpruned implementation. Sanitizer checks passed.
 
 A plausible stronger bound was **rejected**, not implemented: `width <= 2*second_row+height-2` fails at the proved P position `(9,2,2,2,2,2)`. The proof document records that counterexample and the limits of the conclusions. No global new-theorem priority or new 10x42 run is claimed.
+
+## Additional hardware review
+
+[Low-level review and rejected micro-optimizations](docs/lowlevel-review.md) record the sub-agent findings and matched screens. [GPU offload assessment (Japanese)](docs/gpu-review.ja.md) describes an RTX 4070/CUDA environment and a possible CPU-discovery/GPU-future-marking pipeline. No GPU implementation or GPU speedup has been measured.
 
 ## Retained recursive solver
 

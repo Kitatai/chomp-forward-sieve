@@ -1,0 +1,221 @@
+{
+  "scope": "Exploratory screening of review candidates; no candidate adopted",
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "flags": "GCC 13.3 native/LTO, one worker, canonical P output; full catalog hashes equal",
+  "8x32_five_repeats": {
+    "chomp-fast": [
+      {
+        "seconds": 0.3465366894379258,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.35198894515633583,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.3436968429014087,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.34950917679816484,
+        "max_rss_kib": 13056
+      },
+      {
+        "seconds": 0.34906947799026966,
+        "max_rss_kib": 13056
+      }
+    ],
+    "before": [
+      {
+        "seconds": 0.1576525690034032,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.15739065688103437,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.1625328343361616,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.15760542266070843,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.15832167863845825,
+        "max_rss_kib": 14592
+      }
+    ],
+    "hoist": [
+      {
+        "seconds": 0.1634074579924345,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.15719611290842295,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.1567769991233945,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.15696556214243174,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.15603493992239237,
+        "max_rss_kib": 14976
+      }
+    ],
+    "noinline": [
+      {
+        "seconds": 0.16233410872519016,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16398524586111307,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.1680046170949936,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16982055827975273,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16239213291555643,
+        "max_rss_kib": 14976
+      }
+    ],
+    "simd": [
+      {
+        "seconds": 0.16339350957423449,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.1689697140827775,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16452987398952246,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16167023684829473,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.1566743440926075,
+        "max_rss_kib": 14976
+      }
+    ],
+    "hoist-noinline": [
+      {
+        "seconds": 0.1687944494187832,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16494352370500565,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16346347518265247,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16684543248265982,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16396924667060375,
+        "max_rss_kib": 14976
+      }
+    ],
+    "hoist-simd": [
+      {
+        "seconds": 0.1580583555623889,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16037133149802685,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16577061172574759,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16596851218491793,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.1679826807230711,
+        "max_rss_kib": 14976
+      }
+    ],
+    "all": [
+      {
+        "seconds": 0.16652913112193346,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.1643697014078498,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16847055964171886,
+        "max_rss_kib": 14784
+      },
+      {
+        "seconds": 0.16721452679485083,
+        "max_rss_kib": 14976
+      },
+      {
+        "seconds": 0.16309678461402655,
+        "max_rss_kib": 14976
+      }
+    ]
+  },
+  "10x32_single_repeat": {
+    "chomp-fast": [
+      {
+        "seconds": 8.365020203404129,
+        "max_rss_kib": 183168
+      }
+    ],
+    "before": [
+      {
+        "seconds": 3.518488814122975,
+        "max_rss_kib": 226148
+      }
+    ],
+    "hoist": [
+      {
+        "seconds": 3.5366869987919927,
+        "max_rss_kib": 225776
+      }
+    ],
+    "calloc": [
+      {
+        "seconds": 3.583895407617092,
+        "max_rss_kib": 225956
+      }
+    ],
+    "calloc-huge": [
+      {
+        "seconds": 3.578363709151745,
+        "max_rss_kib": 226148
+      }
+    ],
+    "hoist-calloc-huge": [
+      {
+        "seconds": 3.5367541462183,
+        "max_rss_kib": 225820
+      }
+    ]
+  }
+}

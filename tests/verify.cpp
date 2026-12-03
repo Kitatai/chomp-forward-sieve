@@ -154,10 +154,12 @@ int main()
         }
         for (unsigned tail = 0; tail <= 4; ++tail)
             for (bool cache_prefix : {false,true})
+                for (bool absorption : {false,true})
             {
                 ForwardSieveOptions options;
                 options.tail_rows = tail;
                 options.cache_prefix = cache_prefix;
+                options.absorption_mask = absorption;
                 ForwardSieve variant(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024,options);
                 std::ostringstream variant_catalog;
                 variant.run(&variant_catalog);
@@ -242,6 +244,12 @@ int main()
             try { failed_output.run(&broken); }
             catch (const std::runtime_error &) { rejected_output = true; }
             require(rejected_output, "Failed catalog output was ignored");
+        }
+        for (auto bounds : {std::pair{2,61}, std::pair{61,2}})
+        {
+            ForwardSieve boundary(bounds.first,bounds.second,1024 * 1024);
+            boundary.run();
+            check_forward_shapes(s,bounds.first,bounds.second,boundary);
         }
         for (auto bounds : {std::pair{3,42}, std::pair{7,8}})
         {

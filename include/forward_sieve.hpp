@@ -14,13 +14,15 @@ struct ForwardSieveOptions {
     std::size_t decode_table_bytes = 256 * 1024;
     bool cache_prefix = true;
     bool huge_pages = true;
+    bool absorption_mask = true;
     bool projected = false;
     std::size_t completion_table_bytes = 256 * 1024 * 1024;
 };
 
 // Experimental forward classification of every oriented Ferrers diagram.
-// A set bit means N (winning); an unset nonempty position becomes P when
-// visited in increasing rank. No recursive search or P catalog is needed.
+// Future main-bitmap bits mark N. The absorption engine replaces each completed
+// word by P bits; the legacy engine retains N bits. Queries select the correct
+// representation. Both preserve increasing-rank discovery without a P catalog.
 class ForwardSieve {
 public:
     ForwardSieve(int height, int width, std::size_t bitmap_budget, ForwardSieveOptions options = {});
@@ -33,6 +35,8 @@ public:
     unsigned decode_tail_rows() const { return tail_rows_; }
     std::size_t decode_table_bytes() const { return tail_decode_.size() * sizeof(uint32_t); }
     bool huge_page_advice() const { return huge_page_advice_; }
+    bool uses_absorption_mask() const { return absorption_enabled_; }
+    std::size_t absorption_mask_bytes() const { return absorption_bytes_; }
     unsigned completion_value(const std::vector<int> &tail) const;
     std::size_t completion_table_bytes() const { return completion_.size(); }
     uint64_t absorbed_tails() const { return absorbed_tails_; }
@@ -44,6 +48,9 @@ private:
     uint64_t states_, losing_ = 0;
     std::size_t bytes_;
     bool complete_ = false;
+    bool absorption_enabled_ = false;
+    std::size_t absorption_bytes_ = 0;
+    std::vector<uint64_t> completed_tails_;
     ForwardSieveOptions options_;
     unsigned tail_rows_ = 0;
     int tail_start_ = 0;
@@ -57,6 +64,11 @@ private:
     std::vector<std::vector<uint64_t>> terms_;
     std::vector<int> source_;
     std::unique_ptr<uint64_t, decltype(&std::free)> bitmap_{nullptr, &std::free};
+    void run_absorbing(std::ostream *catalog);
+    void record_completion(uint64_t rank);
+    void extend_completion(int row, int end, int minimum, int maximum, uint64_t rank);
+    void mark_completion_range(uint64_t first, uint64_t last);
+    uint64_t completion_word(uint64_t first_rank, uint64_t top_base) const;
     void run_projected(std::ostream *catalog);
     void decode(uint64_t rank);
     void mark_range(uint64_t first, uint64_t last);
