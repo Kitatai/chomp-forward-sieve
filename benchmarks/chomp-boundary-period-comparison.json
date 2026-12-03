@@ -1,0 +1,203 @@
+{
+  "build": "GCC13.3 Release -O3 -DNDEBUG -march=native -flto; C++20 ours, C++17 reference",
+  "workers": 1,
+  "repeats": 3,
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "before_commit": "e9982b5",
+  "after_commit": "bfa6634",
+  "boards": [
+    {
+      "h": 8,
+      "w": 24,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.06292481068521738,
+            "rss_kib": 4992,
+            "stdout": "{\"states\":10518300,\"p_positions\":144073,\"distinct_n\":10374226,\"mark_attempts\":18225299,\"segments\":1,\"workers\":1,\"bitmap_bytes\":1314792,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":4.66e-07,\"discovery_seconds\":0.0602959,\"solver_seconds\":0.0609815}\n"
+          },
+          "forward": {
+            "seconds": 0.029910633340477943,
+            "rss_kib": 5184,
+            "stdout": "States: 10518300, bitmap bytes: 1314792\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: inactive\nAbsorption bitmap bytes: 328712\nn=8, m=24: (4, 13) \nOpening candidate probes: 116\nP positions: 144073\nElapsed: 0.0282005 seconds\n"
+          },
+          "before": {
+            "seconds": 2.7198120271787047,
+            "rss_kib": 5952,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=24: (4, 13) \nElapsed: 2.71788 seconds\n"
+          },
+          "after": {
+            "seconds": 2.8596475310623646,
+            "rss_kib": 5568,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=24: (4, 13) \nElapsed: 2.85514 seconds\n"
+          },
+          "catalog_hash": "0612aa65199aa0372963cd80b8096ca4e36cf392e6bb082797b66d2b1d4486c8"
+        },
+        {
+          "forward": {
+            "seconds": 0.026231522671878338,
+            "rss_kib": 4800,
+            "stdout": "States: 10518300, bitmap bytes: 1314792\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: inactive\nAbsorption bitmap bytes: 328712\nn=8, m=24: (4, 13) \nOpening candidate probes: 116\nP positions: 144073\nElapsed: 0.0244792 seconds\n"
+          },
+          "before": {
+            "seconds": 2.7623666683211923,
+            "rss_kib": 5376,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=24: (4, 13) \nElapsed: 2.76048 seconds\n"
+          },
+          "after": {
+            "seconds": 2.9103435995057225,
+            "rss_kib": 5568,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=24: (4, 13) \nElapsed: 2.90798 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.05581006780266762,
+            "rss_kib": 4992,
+            "stdout": "{\"states\":10518300,\"p_positions\":144073,\"distinct_n\":10374226,\"mark_attempts\":18225299,\"segments\":1,\"workers\":1,\"bitmap_bytes\":1314792,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":4.91e-07,\"discovery_seconds\":0.0531555,\"solver_seconds\":0.0537953}\n"
+          },
+          "catalog_hash": "0612aa65199aa0372963cd80b8096ca4e36cf392e6bb082797b66d2b1d4486c8"
+        },
+        {
+          "before": {
+            "seconds": 2.7585512092337012,
+            "rss_kib": 5952,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=24: (4, 13) \nElapsed: 2.75653 seconds\n"
+          },
+          "after": {
+            "seconds": 2.901149862445891,
+            "rss_kib": 5952,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=24: (4, 13) \nElapsed: 2.89874 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.05499762296676636,
+            "rss_kib": 4992,
+            "stdout": "{\"states\":10518300,\"p_positions\":144073,\"distinct_n\":10374226,\"mark_attempts\":18225299,\"segments\":1,\"workers\":1,\"bitmap_bytes\":1314792,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":4.36e-07,\"discovery_seconds\":0.0520545,\"solver_seconds\":0.0526982}\n"
+          },
+          "forward": {
+            "seconds": 0.026341693475842476,
+            "rss_kib": 4992,
+            "stdout": "States: 10518300, bitmap bytes: 1314792\nDecode tail rows: 4, decode table bytes: 81900, huge-page advice: inactive\nAbsorption bitmap bytes: 328712\nn=8, m=24: (4, 13) \nOpening candidate probes: 116\nP positions: 144073\nElapsed: 0.0244554 seconds\n"
+          },
+          "catalog_hash": "0612aa65199aa0372963cd80b8096ca4e36cf392e6bb082797b66d2b1d4486c8"
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.05581006780266762,
+          "rss_kib": 4992
+        },
+        "forward": {
+          "seconds": 0.026341693475842476,
+          "rss_kib": 4992
+        },
+        "before": {
+          "seconds": 2.7585512092337012,
+          "rss_kib": 5952
+        },
+        "after": {
+          "seconds": 2.901149862445891,
+          "rss_kib": 5568
+        }
+      }
+    },
+    {
+      "h": 8,
+      "w": 32,
+      "samples": [
+        {
+          "reference": {
+            "seconds": 0.3559491131454706,
+            "rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.15e-07,\"discovery_seconds\":0.348811,\"solver_seconds\":0.353462}\n"
+          },
+          "forward": {
+            "seconds": 0.15694313868880272,
+            "rss_kib": 14784,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.154593 seconds\n"
+          },
+          "before": {
+            "seconds": 16.463038557209074,
+            "rss_kib": 19392,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=32: (1, 6) \nElapsed: 16.46 seconds\n"
+          },
+          "after": {
+            "seconds": 17.739236160181463,
+            "rss_kib": 19200,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=32: (1, 6) \nElapsed: 17.7363 seconds\n"
+          },
+          "catalog_hash": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be"
+        },
+        {
+          "forward": {
+            "seconds": 0.15810940600931644,
+            "rss_kib": 14976,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.15566 seconds\n"
+          },
+          "before": {
+            "seconds": 16.566078611649573,
+            "rss_kib": 19392,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=32: (1, 6) \nElapsed: 16.5632 seconds\n"
+          },
+          "after": {
+            "seconds": 17.342400471679866,
+            "rss_kib": 19200,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=32: (1, 6) \nElapsed: 17.3396 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.348789157345891,
+            "rss_kib": 13056,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":8.06e-07,\"discovery_seconds\":0.34246,\"solver_seconds\":0.346429}\n"
+          },
+          "catalog_hash": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be"
+        },
+        {
+          "before": {
+            "seconds": 16.416731413453817,
+            "rss_kib": 19392,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=32: (1, 6) \nElapsed: 16.414 seconds\n"
+          },
+          "after": {
+            "seconds": 17.251551744528115,
+            "rss_kib": 19584,
+            "stdout": "Memo mode: dense\nMemo budget: 19226172 bytes\nAllocated memo: 19226172 bytes\nn=8, m=32: (1, 6) \nElapsed: 17.2489 seconds\n"
+          },
+          "reference": {
+            "seconds": 0.34419060312211514,
+            "rss_kib": 12864,
+            "stdout": "{\"states\":76904685,\"p_positions\":812330,\"distinct_n\":76092354,\"mark_attempts\":135936269,\"segments\":1,\"workers\":1,\"bitmap_bytes\":9613088,\"source_capacity_bytes\":0,\"replay_visits\":0,\"unindexed_visits\":0,\"replay_seconds\":6.86e-07,\"discovery_seconds\":0.338794,\"solver_seconds\":0.341774}\n"
+          },
+          "forward": {
+            "seconds": 0.1621239809319377,
+            "rss_kib": 14784,
+            "stdout": "States: 76904685, bitmap bytes: 9613088\nDecode tail rows: 4, decode table bytes: 235620, huge-page advice: inactive\nAbsorption bitmap bytes: 1922632\nn=8, m=32: (1, 6) \nOpening candidate probes: 56\nP positions: 812330\nElapsed: 0.159836 seconds\n"
+          },
+          "catalog_hash": "9343fd80e727f5fa507b9f6d889e585b324e24810400666b53bc9e682e18e4be"
+        }
+      ],
+      "medians": {
+        "reference": {
+          "seconds": 0.348789157345891,
+          "rss_kib": 13056
+        },
+        "forward": {
+          "seconds": 0.15810940600931644,
+          "rss_kib": 14784
+        },
+        "before": {
+          "seconds": 16.463038557209074,
+          "rss_kib": 19392
+        },
+        "after": {
+          "seconds": 17.342400471679866,
+          "rss_kib": 19200
+        }
+      }
+    }
+  ],
+  "validation": "Full forward P catalogs identical each repetition; recursive before/after openings identical each repetition; 8x32 openings independently match chomp-fast full catalog.",
+  "scope": {
+    "reference_forward": "launch through exit including identical complete raw P catalogs",
+    "recursive": "launch through exit including all rectangle winning openings; dense memo cold each run, disk cache disabled; different workload from full catalog"
+  },
+  "cpu": "Intel Core i7-13700K",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6"
+}
