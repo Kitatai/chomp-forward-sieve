@@ -1,6 +1,8 @@
 #include "forward_sieve.hpp"
 #include <chrono>
 #include <iostream>
+#include <fstream>
+#include <filesystem>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -11,6 +13,7 @@ int main(int argc, char **argv)
     {
         int height = 0, width = 0;
         bool single = false;
+        std::string catalog_path;
         std::size_t budget = 256 * 1024 * 1024;
         auto positive = [](const char *s) {
             std::size_t end = 0;
@@ -23,8 +26,8 @@ int main(int argc, char **argv)
             const std::string arg = argv[i];
             if (arg == "--help")
             {
-                std::cout << "Usage: chomp_forward (--max H W | --board H W) [--bitmap-mib MiB]\n"
-                             "Experimental single-thread forward sieve; no disk cache or resume.\n"
+                std::cout << "Usage: chomp_forward (--max H W | --board H W) [--bitmap-mib MiB] [--catalog NEW_FILE]\n"
+                             "Single-thread forward sieve; optional raw little-endian P catalog; no resume.\n"
                              "The default bitmap budget is 256 MiB. Coordinates are zero-based.\n";
                 return 0;
             }
@@ -33,6 +36,8 @@ int main(int argc, char **argv)
                 single = arg == "--board";
                 height = positive(argv[++i]); width = positive(argv[++i]);
             }
+            else if (arg == "--catalog" && i + 1 < argc)
+                catalog_path = argv[++i];
             else if (arg == "--bitmap-mib" && i + 1 < argc)
             {
                 const auto mib = static_cast<std::size_t>(positive(argv[++i]));
@@ -45,7 +50,20 @@ int main(int argc, char **argv)
         const auto start = std::chrono::steady_clock::now();
         ForwardSieve sieve(height,width,budget);
         std::cout << "States: " << sieve.state_count() << ", bitmap bytes: " << sieve.bitmap_bytes() << std::endl;
-        sieve.run();
+        std::ofstream catalog;
+        if (!catalog_path.empty())
+        {
+            if (std::filesystem::exists(catalog_path))
+                throw std::invalid_argument("Catalog output already exists; use a new filename");
+            catalog.open(catalog_path, std::ios::binary);
+            if (!catalog) throw std::runtime_error("Cannot create catalog output");
+        }
+        sieve.run(catalog_path.empty() ? nullptr : &catalog);
+        if (!catalog_path.empty())
+        {
+            catalog.close();
+            if (!catalog) throw std::runtime_error("Cannot finish catalog output");
+        }
         for (int h = single ? height : 1; h <= height; ++h)
             for (int w = single ? width : 1; w <= width; ++w)
             {

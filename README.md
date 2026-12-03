@@ -4,7 +4,7 @@
 
 An experimental C++20 solver that classifies rectangular Chomp positions with a forward sieve. Derived from [Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search), with its Git history preserved. The improved recursive solver remains available for comparison and verification.
 
-The forward-marking idea was informed by [George Yancey's chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/main/README_FORWARD_V1.md). This repository independently implements it using row profiles and combinatorial ranks; no source code from chomp-fast was incorporated.
+The forward engine is a reimplementation informed directly by the documentation **and source** of [George Yancey's chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast). Its algorithm and several concrete design choices come from that work; see the detailed attribution below.
 
 ## Build and run
 
@@ -27,7 +27,43 @@ ctest --test-dir build --output-on-failure
 
 Coordinates are zero-based `(row, column)`; `(0,0)` is poisoned. Width and height are supplied at runtime. The default bitmap budget is 256 MiB; `--bitmap-mib MiB` raises or lowers it. Requests exceeding the budget are rejected before bitmap allocation. Height and width must be positive and sum to at most 63. Encoding limits do not guarantee a computation is practical.
 
-This is a single-thread prototype with a full bitmap. Checkpoints, resume, segmented bitmaps and P-position catalog export are not implemented. A 10x42 bitmap would need about 1.98 GB, but **10x42 has not been run with this implementation**.
+This is a single-thread prototype with a full bitmap. Checkpoints, resume and segmented bitmaps are not implemented. Optional `--catalog NEW_FILE` exports all nonempty P positions as headerless little-endian 64-bit boundary keys in combinatorial-rank order, matching the reference format. Existing output paths are rejected; partial output after interruption is not a checkpoint. A 10x42 bitmap would need about 1.98 GB, but **10x42 has not been run with this implementation**.
+
+## What comes from chomp-fast
+
+The forward engine was written here **after reading both the documentation and source** of George Yancey's `chomp-fast`, not merely its project description. The core forward-sieve algorithm and the following design choices are based on that work; this repository does not claim to have invented them. No source file from that repository is vendored here.
+
+Reference examined: [`georgeyanceyjr-hash/chomp-fast` at commit `5441d3ca283c250b4334b74b203be42690ac7892`](https://github.com/georgeyanceyjr-hash/chomp-fast/tree/5441d3ca283c250b4334b74b203be42690ac7892), specifically:
+
+- [Forward Sieve V1 documentation](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/README_FORWARD_V1.md).
+- [Forward Sieve V1 source](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/forward_sieve_v1.cpp), SHA-256 `bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6`.
+- [Timing scope and caveats](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/timing-forward-v1.md), [manifest](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/FORWARD_V1_MANIFEST.json).
+- [Earlier V12 documentation](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/README_V12.md) and [implementation notes](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/implementation-notes.md), inspected for rectangular traversal, lookup and restart context. The current engine follows Forward V1 rather than V12's membership-query solver.
+
+| Referenced design | Reference location | Use in this repository |
+|---|---|---|
+| Increasing-rank P discovery followed by forward N marking; cursor distinguishes unknown from P | `Sieve::run` | `ForwardSieve::run`; same algorithmic invariant |
+| Row-profile combinatorial rank and precomputed per-row binomial terms | `Sieve` constructor, `term`, `Context::unrank` | `terms_`, `rank`, `decode`; binary-search decoding is a local implementation choice |
+| Generate predecessors by extending constant-length row plateaus | `Context::propagate`, `extend` | `propagate`, `extend`; this predecessor construction is based on the reference design |
+| Update only changed row contributions to rank | `Context::extend` | `value - old_term + new_term` in extension generation |
+| Scan zero bits wordwise and observe marks created inside the current word | `Sieve::run` | `std::countr_zero` scan and refreshed bitmap reads |
+| Collapse a zero-row suffix to a contiguous rank interval; handle a final row as a range | `Context::extend`, `mark` | `extend`, `mark_range`; positive plateaus are not assumed contiguous |
+| Specialize one-row plateaus instead of recursing | `Context::propagate` | `propagate` direct marking loop |
+| Raw boundary-key P catalog and full-catalog verification | `Context::key`, catalog documentation and verifier workflow | Optional `--catalog` emits matching little-endian keys; comparison checks every byte |
+
+The inherited work from `chomp-memoized-search` remains substantial in the recursive baseline, board representation, Ferrers ranking, combinatorial helper, build and validation infrastructure. It should not be confused with authorship of the new forward-sieve algorithm. Local choices include a full bitmap without retained P sources, binary-search decoding, runtime bounds/budget checks, opening-move queries and verification against the retained solver.
+
+### Further lessons not yet implemented
+
+| Reference technique | Potential benefit | Correctness or resource constraint |
+|---|---|---|
+| Segmented bitmap and replay of earlier P sources | Bound bitmap size for larger boards | Retained P sources consume extra memory; bitmap size is not total RAM |
+| Bucket P sources by the final segment they can affect | Avoid useless replay and free expired sources | The maximum reachable rank must be exact or a conservative upper bound |
+| Rank bounds on extension branches | Skip branches outside the active segment | Discard only branches proven disjoint from that segment |
+| Parallel replay with atomic OR, then a join before discovery | Parallelize independent known-P marking | New P discovery within a segment remains ordered; naively parallelizing it can misclassify positions |
+| Separate computation, replay and catalog-validation timings | Identify bottlenecks and compare fairly | Match workers, bitmap policy, output and compiler flags; published cross-machine times are not controlled comparisons |
+
+The current reference Forward V1 speed build **does not support resume**. Its earlier V12 checkpoint machinery is a different implementation; it must not be presented as a feature already present here.
 
 ## Why one bit is enough
 
@@ -47,7 +83,7 @@ The bitmap takes `8 * ceil(C(H+W,H)/64)` bytes, plus small row/binomial tables. 
 
 Tests compare all diagrams through 6x7 against both the recursive solver and an independent exhaustive row-model solver. Every diagram through 7x8 and 3x42 is also checked independently. Tests cover opening moves, transposition, legacy ranks, hash collisions, bounded-cache eviction, persistence, truncated files, and thin boards. AddressSanitizer and UndefinedBehaviorSanitizer checks passed; LeakSanitizer was disabled because it is unsupported in the execution environment.
 
-One measurement on 2026-12-03, GCC 13.3, `-O3 -DNDEBUG`, one thread, no disk I/O, **both solvers configured for 8x32**, enumerating openings for all 256 rectangles:
+An initial prototype measurement on 2026-12-03, GCC 13.3, `-O3 -DNDEBUG`, one thread, no disk I/O, **both solvers configured for 8x32**, enumerating openings for all 256 rectangles:
 
 | Method | Wall time | Peak RSS |
 |---|---:|---:|
@@ -66,6 +102,39 @@ cmake --build build/compare -j
 /usr/bin/time -v ./build/compare/chomp_forward --max 8 32
 ```
 
+## Direct comparison with chomp-fast
+
+After implementing bulk range marking and catalog export, both solvers were run on the **same machine**, one worker each, with **the same full-bitmap size** and the **same raw P catalog output**. Source reference: Forward V1 at the pinned commit above. GCC 13.3 was used for both (`-O3 -DNDEBUG`, no `-march=native`; reference C++17 with `-pthread`, this solver C++20). Hardware: Intel Core i7-13700K, Linux x86-64.
+
+Five repetitions per board, alternating which solver runs first. Values below are median process-launch-through-exit times, including catalog output and coverage checks; catalog verification is excluded. **Every byte of every catalog was compared**, not just P counts or opening moves.
+
+| Board | chomp-fast Forward V1 | This solver | Reference time / our time | Nonempty P positions |
+|---|---:|---:|---:|---:|
+| 8x32 | 0.346 s | 0.243 s | 1.42x | 812,330 |
+| 10x32 | 8.441 s | 5.737 s | 1.47x | 12,079,512 |
+| 12x24 | 7.721 s | 5.251 s | 1.47x | 9,478,387 |
+
+Median peak RSS was essentially equal: approximately 12.6/12.9 MiB (reference/ours) at 8x32, 178.7/178.9 MiB at 10x32, and 152.6/152.6 MiB at 12x24. **This does not establish a memory advantage over chomp-fast.** The one-bit memory reduction is relative to the retained two-bit recursive baseline; chomp-fast also uses one-bit marking.
+
+[Raw samples, source/binary hashes, catalog hashes and machine information](benchmarks/chomp-fast-comparison.json). These results support a speed advantage on these three single-worker, full-bitmap cases. They do not establish superiority for all boards, under constrained RAM, against the reference's parallel segmented mode, or at 10x42. No 10x42 run was restarted. The reference's segmentation trades extra replay work and retained P-source memory for a smaller bitmap; our current full-bitmap engine cannot replace that capability.
+
+The matching catalogs validate the two implementations against each other; small-board independent exhaustive tests provide a separate check. The benchmark has not isolated which implementation choices account for the speed difference, so no per-optimization causal speedup is claimed.
+
+Reproduce after building this repository:
+
+```bash
+# Fetch only the pinned reference source into a temporary directory.
+bench_dir=$(mktemp -d)
+curl -fsSL https://raw.githubusercontent.com/georgeyanceyjr-hash/chomp-fast/5441d3ca283c250b4334b74b203be42690ac7892/forward_sieve_v1.cpp -o "$bench_dir/reference.cpp"
+g++ -O3 -DNDEBUG -pthread -std=c++17 "$bench_dir/reference.cpp" -o "$bench_dir/reference"
+python3 scripts/compare_forward.py \
+  --reference "$bench_dir/reference" --reference-source "$bench_dir/reference.cpp" \
+  --solver ./build/chomp_forward --board 8x32 --board 10x32 --board 12x24 \
+  --repeats 5 --report "$bench_dir/comparison.json"
+```
+
+The script verifies the reference source SHA-256, alternates execution order, uses fresh temporary catalog files, checks full equality, and records wall time and GNU `/usr/bin/time` peak RSS. It needs Python 3 and GNU `time`; published reference binaries are not vendored. For performance work, the next candidates are profiling/ablation of decoding and marking, bounded-memory segmentation, and dependency-safe parallel replay, with correctness and matched-workload measurements retained.
+
 ## Retained recursive solver
 
 `chomp_enum` uses memoized win/loss search, transpose normalization and Ferrers ranks. Compile-time limits default to 10x42. Change them with `CHOMP_N_GRID_SIZE` and `CHOMP_M_GRID_SIZE`.
@@ -82,7 +151,7 @@ Without `--no-cache`, dense mode loads and saves `memo_NxM.bin` in the working d
 ## Origins and license
 
 - Original code, history and MIT license: [Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search).
-- Forward-sieve algorithm inspiration: [georgeyanceyjr-hash/chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast).
+- Forward-sieve algorithm and concrete design reference (detailed above): [georgeyanceyjr-hash/chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast).
 - The original recursive board representation, ranking and test infrastructure remain alongside the new forward implementation. The forward engine is newly implemented; it does not use the recursive memo table or board class.
 
 See [LICENSE](LICENSE).

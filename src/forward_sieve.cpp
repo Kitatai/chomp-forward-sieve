@@ -1,8 +1,12 @@
+// Algorithm and predecessor/range-marking design reference: George Yancey's
+// chomp-fast, Forward Sieve V1 at 5441d3ca283c250b4334b74b203be42690ac7892.
+// See README.md: "What comes from chomp-fast" for specific source mappings.
 #include "forward_sieve.hpp"
 #include "memo_table.hpp"
 #include <algorithm>
 #include <bit>
 #include <limits>
+#include <ostream>
 #include <stdexcept>
 
 ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget)
@@ -19,9 +23,9 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget)
     bitmap_.reset(static_cast<uint64_t *>(std::calloc(words, sizeof(uint64_t))));
     if (!bitmap_) throw std::bad_alloc();
     source_.resize(height);
-    terms_.assign(height, std::vector<uint64_t>(width + 1));
+    terms_.assign(height, std::vector<uint64_t>(width + 2));
     for (int row = 0; row < height; ++row)
-        for (int length = 0; length <= width; ++length)
+        for (int length = 0; length <= width + 1; ++length)
             terms_[row][length] = static_cast<uint64_t>(n_choose_k(height - row - 1 + length, height - row));
 }
 
@@ -43,11 +47,55 @@ void ForwardSieve::decode(uint64_t value)
     }
 }
 
+void ForwardSieve::mark_range(uint64_t first, uint64_t last)
+{
+    const uint64_t a = first / 64, b = last / 64;
+    const uint64_t head = ~UINT64_C(0) << (first % 64);
+    const uint64_t tail = ~UINT64_C(0) >> (63 - last % 64);
+    auto *bits = bitmap_.get();
+    if (a == b) bits[a] |= head & tail;
+    else
+    {
+        bits[a] |= head;
+        std::fill(bits + a + 1, bits + b, ~UINT64_C(0));
+        bits[b] |= tail;
+    }
+}
+
+uint64_t ForwardSieve::boundary_key() const
+{
+    uint64_t result = 0;
+    int previous = 0;
+    for (int row = height_ - 1; row >= 0; --row)
+    {
+        const int length = source_[row];
+        if (!length) continue;
+        const int extra = length - previous;
+        result = ((result << extra) | ((UINT64_C(1) << extra) - 1)) << 1;
+        previous = length;
+    }
+    return result;
+}
+
 void ForwardSieve::extend(int row, int end, int minimum, int maximum, uint64_t value)
 {
     if (row == end)
     {
         bitmap_.get()[value / 64] |= UINT64_C(1) << (value % 64);
+        return;
+    }
+    // A suffix of zero rows is unrestricted after the first raised row.
+    // Its combinatorial ranks fill one interval (hockey-stick identity).
+    // A positive plateau does not generally form a contiguous interval.
+    if (end == height_ && source_[row] == 0)
+    {
+        mark_range(value + terms_[row][minimum], value + terms_[row][maximum + 1] - 1);
+        return;
+    }
+    if (row == height_ - 1)
+    {
+        const uint64_t base = value - terms_[row][source_[row]];
+        mark_range(base + minimum, base + maximum);
         return;
     }
     // Every predecessor differs only within one constant-length plateau of
@@ -66,13 +114,26 @@ void ForwardSieve::propagate(uint64_t value)
         if (source_[row] == ceiling) continue;
         int end = row + 1;
         while (end < height_ && source_[end] == source_[row]) ++end;
-        extend(row, end, source_[row] + 1, ceiling, value);
+        if (end == row + 1)
+        {
+            const uint64_t base = value - terms_[row][source_[row]];
+            for (int length = source_[row] + 1; length <= ceiling; ++length)
+            {
+                const uint64_t target = base + terms_[row][length];
+                bitmap_.get()[target / 64] |= UINT64_C(1) << (target % 64);
+            }
+        }
+        else extend(row, end, source_[row] + 1, ceiling, value);
     }
 }
 
-void ForwardSieve::run()
+void ForwardSieve::run(std::ostream *catalog)
 {
-    if (complete_) return;
+    if (complete_)
+    {
+        if (catalog) throw std::logic_error("Catalog export requires a fresh sieve");
+        return;
+    }
     const uint64_t words = (states_ + 63) / 64;
     for (uint64_t word = 0; word < words; ++word)
     {
@@ -86,6 +147,15 @@ void ForwardSieve::run()
             const uint64_t value = word * 64 + bit;
             decode(value);
             ++losing_;
+            if (catalog)
+            {
+                const uint64_t key = boundary_key();
+                char encoded[8];
+                for (unsigned byte = 0; byte < 8; ++byte)
+                    encoded[byte] = static_cast<char>((key >> (byte * 8)) & 255);
+                catalog->write(encoded, sizeof(encoded));
+                if (!*catalog) throw std::runtime_error("Cannot write P-position catalog");
+            }
             // Every predecessor has strictly larger rank. Changes to the
             // current word must be observed before choosing the next P.
             propagate(value);
@@ -93,6 +163,11 @@ void ForwardSieve::run()
             eligible &= ~UINT64_C(0) << (bit + 1);
         }
     }
+    uint64_t winning_count = 0;
+    for (uint64_t word = 0; word < words; ++word)
+        winning_count += std::popcount(bitmap_.get()[word]);
+    if (winning_count + losing_ + 1 != states_)
+        throw std::runtime_error("Forward sieve coverage check failed");
     complete_ = true;
 }
 

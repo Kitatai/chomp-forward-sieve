@@ -4,7 +4,7 @@
 
 Chompの局面を前方ふるいで分類するC++20の実験実装です。[Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search)からGit履歴を引き継いだ派生版です。改良済みの再帰探索も、比較・検証用に残しています。
 
-[George Yancey氏のchomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/main/README_FORWARD_V1.md)で説明されている前方印付けの考え方を参考に、行長と組合せ順位を使って独立に実装しました。相手のソースコードは取り込んでいません。
+[George Yancey氏のchomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast)の説明文とソースを直接参照して再実装しています。アルゴリズムと複数の具体的な設計は同氏の仕事に基づきます。下記に出所と対応箇所を詳しく記載します。
 
 ## ビルドと実行
 
@@ -29,8 +29,48 @@ ctest --test-dir build --output-on-failure
 ビットマップ上限は既定で256 MiB、`--bitmap-mib MiB`で変更できます。超える指定は割り当て前に拒否します。
 高さ・幅は正数、高さ＋幅は63以下です。表現可能であることと実用的に計算可能であることは別です。
 
-現在は単一スレッド・全面ビットマップの試作です。チェックポイント、再開、分割ビットマップ、必敗局面カタログ出力は未実装です。
+現在は単一スレッド・全面ビットマップの試作です。チェックポイント、再開、分割ビットマップは未実装です。
+`--catalog NEW_FILE`で全非空P局面を、参照版と同じヘッダなし・リトルエンディアン64ビットの境界キーとして組合せ順位順に出力できます。既存の出力先は拒否します。中断時の部分出力はチェックポイントではありません。
 10×42ならビットマップ本体は約1.98 GBですが、**この実装での10×42はまだ実行していません**。
+
+## chomp-fastから何を参考にしたか
+
+前方ふるいの実装にあたり、George Yancey氏の`chomp-fast`の**説明文とソースコードの両方を読んでいます**。単にプロジェクトの概要を見ただけではありません。
+前方ふるいの中核アルゴリズムと下記の設計は、その仕事を参考にしたものです。我々の新規発明とは主張しません。参照元のソースファイルをそのまま収録したものではありません。
+
+確認した版は [`5441d3ca283c250b4334b74b203be42690ac7892`](https://github.com/georgeyanceyjr-hash/chomp-fast/tree/5441d3ca283c250b4334b74b203be42690ac7892) です。
+
+- [Forward Sieve V1の説明](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/README_FORWARD_V1.md)
+- [Forward Sieve V1のソース](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/forward_sieve_v1.cpp)：SHA-256 `bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6`
+- [測定条件と留意点](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/timing-forward-v1.md)、[マニフェスト](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/FORWARD_V1_MANIFEST.json)
+- [以前のV12の説明](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/README_V12.md)、[実装上の考察](https://github.com/georgeyanceyjr-hash/chomp-fast/blob/5441d3ca283c250b4334b74b203be42690ac7892/implementation-notes.md)：長方形の走査、照合、再開の背景として参照しました。現在のエンジンはV12の集合照合方式ではなくForward V1方式です。
+
+|参考にした設計|参照元の箇所|こちらでの使用箇所|
+|---|---|---|
+|順位順にPを発見し、到達可能な大きい局面をNに印付けする。走査位置で未確定とPを区別|`Sieve::run`|`ForwardSieve::run`。同じアルゴリズム上の不変条件を使用|
+|行長の組合せ順位、行ごとの二項係数の事前計算|コンストラクタ、`term`、`Context::unrank`|`terms_`、`rank`、`decode`。復号の二分探索はこちらの実装上の選択|
+|同じ行長の区間を伸ばし、逆向きに局面を生成|`Context::propagate`、`extend`|`propagate`、`extend`。逆向き生成の構成も参照設計に基づく|
+|変更した行の寄与だけで順位を更新|`Context::extend`|`value - old_term + new_term`による差分更新|
+|ワード単位で0ビットを走査し、同一ワードへの新しい印付けも反映|`Sieve::run`|`std::countr_zero`とビットマップの再読み取り|
+|0行の接尾部を連続した順位区間にまとめ、最終行も区間として処理|`Context::extend`、`mark`|`extend`、`mark_range`。正の行長の区間を連続と仮定しない|
+|1行だけの区間は再帰せず直接印付け|`Context::propagate`|`propagate`の専用ループ|
+|境界ビット列によるPカタログと全件検証|`Context::key`、カタログ仕様・検証手順|`--catalog`で同じリトルエンディアンのキーを出力し、全バイトを比較|
+
+元の`chomp-memoized-search`からは再帰探索、盤面表現、Ferrers順位、組合せ数の補助関数、ビルド・検証基盤を引き継いでいます。
+それと、新しい前方ふるいのアルゴリズムの出所は分けて説明します。
+P集合を保持しない全面ビットマップ、復号の二分探索、実行時の寸法・容量検査、初手の照会、既存探索との照合は、こちらでの構成・実装上の選択です。
+
+### まだ取り込んでいない知見
+
+|参照元の工夫|期待できる効果|守る必要がある条件|
+|---|---|---|
+|分割ビットマップと、過去のPによる再印付け|大盤面でもビットマップ容量を制限|Pの保持メモリが別途必要で、ビットマップ容量だけが総RAMではない|
+|影響できる最後の区間ごとにPを分類し、期限切れを破棄|無駄な再印付けと保持メモリを削減|最大到達順位は正確、または安全な上界でなければならない|
+|拡張枝の最小・最大順位による枝刈り|対象区間と交わらない生成を省略|区間に入らないと証明できる枝だけを捨てる|
+|既知Pからの印付けをatomic ORで並列化し、合流後に新しいPを発見|既知Pによる処理を並列化|同一区間内のP発見には順序依存がある。単純な並列走査は誤分類を起こす|
+|計算・再印付け・カタログ検証の時間を分離|ボトルネックの特定、公平な性能比較|ワーカー数、ビットマップ方針、出力、コンパイラ条件をそろえる|
+
+参照元のForward V1高速版には**再開機能はありません**。以前のV12のチェックポイントは別実装であり、こちらに既にある機能として扱いません。
 
 ## 1ビットで分類できる理由
 
@@ -56,7 +96,7 @@ rank(a) = sum(C(H - i - 1 + a[i], H - i), i = 0..H-1)
 必勝初手、転置、旧ハッシュとの一致と衝突、容量制限キャッシュの追い出し、ファイル保存・読み込み・切り詰め検出、細長い盤面を検証しています。
 AddressSanitizerとUndefinedBehaviorSanitizerも通過しました。実行環境で非対応のためLeakSanitizerは無効にしています。
 
-2026-12-03、GCC 13.3、`-O3 -DNDEBUG`、単一スレッド、ディスク入出力なし、**双方8×32用の設定**で256長方形を比較した単回測定です。
+初期試作時の2026-12-03、GCC 13.3、`-O3 -DNDEBUG`、単一スレッド、ディスク入出力なし、**双方8×32用の設定**で256長方形を比較した単回測定です。
 
 |方式|時間|最大常駐メモリ|
 |---|---:|---:|
@@ -65,6 +105,35 @@ AddressSanitizerとUndefinedBehaviorSanitizerも通過しました。実行環�
 
 全256盤面の必勝手一覧が一致しています。10×42の倍率予測や、chomp-fastとの性能比較ではありません。
 比較を再現するビルド・実行コマンドは[英語README](README.md#verification-and-measurements)にあります。
+
+## chomp-fastとの直接比較
+
+範囲の一括印付けとカタログ出力を追加した後、**同じマシン、各1ワーカー、同じ全面ビットマップ容量、同じ生Pカタログ出力**で比較しました。
+参照版は上記コミットのForward V1です。両者GCC 13.3、`-O3 -DNDEBUG`、`-march=native`なし（参照版はC++17と`-pthread`、こちらはC++20）。CPUはIntel Core i7-13700K、Linux x86-64です。
+
+盤面ごとに実行順を交互に変えて5回測定した中央値です。プロセス起動から終了までを測り、カタログ書き出しと分類数の検査を含め、事後の照合時間は含めません。
+**必敗局面数だけでなく、全実行の全カタログを全バイト比較して一致を確認しました。**
+
+|盤面|chomp-fast Forward V1|こちら|参照版の時間÷こちらの時間|非空P局面数|
+|---|---:|---:|---:|---:|
+|8×32|0.346秒|0.243秒|1.42倍|812,330|
+|10×32|8.441秒|5.737秒|1.47倍|12,079,512|
+|12×24|7.721秒|5.251秒|1.47倍|9,478,387|
+
+最大常駐メモリの中央値はほぼ同等で、参照版／こちらの順に、8×32が約12.6／12.9 MiB、10×32が約178.7／178.9 MiB、12×24が約152.6／152.6 MiBでした。
+**chomp-fastより省メモリだという結果ではありません。** 1ビット化による削減は2ビットの再帰探索に対するもので、chomp-fastも1ビットの印付けを使います。
+
+[全測定値・ソースとバイナリのハッシュ・カタログハッシュ・環境情報](benchmarks/chomp-fast-comparison.json)を保存しています。
+この結果が示すのは、上記3条件での単一ワーカー・全面ビットマップの速度優位です。
+全盤面、メモリ制約下、参照版の並列・分割モード、10×42での優位は未確認です。10×42の実験は再開していません。
+参照版の分割処理には、再印付けとP保持のコストを払いながらビットマップを小さくする役割があります。現状の全面ビットマップ方式では、その機能を代替できません。
+
+カタログ一致は両実装の相互照合であり、小盤面の独立した全探索も別に実施しています。
+速度差の要因を分けた測定はまだないため、特定の最適化だけによる倍率とは主張しません。
+再現コマンドは[英語README](README.md#direct-comparison-with-chomp-fast)にあり、`scripts/compare_forward.py`で参照ソースのSHA-256検査、交互実行、新規一時カタログの全件照合、時間・最大RSSの記録を行います。
+Python 3とGNU `time`が必要です。参照元のバイナリは収録していません。
+
+次の性能改善候補は、復号・印付けのプロファイルと要因別測定、メモリ制約に対応する分割処理、依存順序を保った並列印付けです。正しさの検証と同一条件の比較を維持します。
 
 ## 残している再帰探索
 
@@ -87,7 +156,7 @@ AddressSanitizerとUndefinedBehaviorSanitizerも通過しました。実行環�
 ## 由来とライセンス
 
 - 元コード・履歴・MITライセンス：[Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search)
-- 前方ふるいの考え方の参照先：[georgeyanceyjr-hash/chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast)
+- 前方ふるいのアルゴリズムと具体的設計の参照先（対応は上記）：[georgeyanceyjr-hash/chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast)
 - 元の盤面表現・順位付け・検証基盤は、再帰探索とともに残しています。前方ふるいの中核は新規実装で、再帰探索のメモテーブルや盤面クラスは直接使いません。
 
 [LICENSE](LICENSE)を参照してください。

@@ -4,6 +4,8 @@
 #include "solve.hpp"
 #include "forward_sieve.hpp"
 #include <algorithm>
+#include <bit>
+#include <sstream>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -99,6 +101,33 @@ int main()
         uint64_t losing = 0;
         for (const auto &[shape, result] : reference) losing += !result;
         require(forward.losing_count() == losing, "Forward P-position count differs");
+        ForwardSieve exporting(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024);
+        std::ostringstream catalog;
+        exporting.run(&catalog);
+        const std::string bytes = catalog.str();
+        require(bytes.size() == losing * 8, "Catalog count differs");
+        std::set<Shape> catalog_shapes;
+        uint128_t previous_rank = 0;
+        for (std::size_t offset = 0; offset < bytes.size(); offset += 8)
+        {
+            uint64_t key = 0;
+            for (unsigned byte = 0; byte < 8; ++byte)
+                key |= uint64_t(static_cast<unsigned char>(bytes[offset + byte])) << (byte * 8);
+            require(key && !(key & 1), "Invalid catalog boundary encoding");
+            Shape decoded;
+            int columns = 0;
+            for (int bit = static_cast<int>(std::bit_width(key)) - 1; bit >= 0; --bit)
+                if ((key >> bit) & 1) ++columns;
+                else decoded.push_back(columns);
+            std::reverse(decoded.begin(),decoded.end());
+            require(!brute(decoded), "Catalog contains a winning position");
+            require(catalog_shapes.insert(decoded).second, "Duplicate catalog entry");
+            uint128_t current_rank = 0;
+            for (std::size_t row = 0; row < decoded.size(); ++row)
+                current_rank += n_choose_k(N_GRID_SIZE - row - 1 + decoded[row], N_GRID_SIZE - row);
+            require(current_rank > previous_rank, "Catalog is not ordered by rank");
+            previous_rank = current_rank;
+        }
         for (int n = 1; n <= N_GRID_SIZE; ++n)
             for (int m = 1; m <= M_GRID_SIZE; ++m)
             {
@@ -143,6 +172,15 @@ int main()
             thin.run();
             require(thin.losing_count() == 1, "Thin-board P count differs");
             require(thin.opening_moves(bounds.first,bounds.second).size() == (bounds.first * bounds.second == 1 ? 0 : 1), "Thin-board opening count differs");
+        }
+        {
+            ForwardSieve failed_output(2,3,1024);
+            std::ostringstream broken;
+            broken.setstate(std::ios::badbit);
+            bool rejected_output = false;
+            try { failed_output.run(&broken); }
+            catch (const std::runtime_error &) { rejected_output = true; }
+            require(rejected_output, "Failed catalog output was ignored");
         }
         for (auto bounds : {std::pair{3,42}, std::pair{7,8}})
         {
