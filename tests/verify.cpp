@@ -75,6 +75,9 @@ void check_shapes(Shape &s, int max_height, int max_width)
         const Shape canonical = std::min(s,transpose);
         auto [it, inserted] = ranked_shapes.emplace(make_key(b),canonical);
         require(inserted || it->second == canonical, "Different shapes share a rank");
+        const auto early = early_judgment(b);
+        require(!early.first || early.second == brute(s),
+                "Early theorem judgment differs from independent exhaustive solver");
         require(can_win(b) == brute(s), "Search differs from independent exhaustive solver");
         const int area = std::accumulate(s.begin(),s.end(),0);
         if (area == 2 * s[0] - 1)

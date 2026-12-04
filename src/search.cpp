@@ -42,6 +42,17 @@ std::pair<bool, bool> early_judgment(RowState &S)
             return {true, S.width != double_three_tail_completion(S.height - 3)};
     }
 
+    // A bite at (1,2) clips every lower row to at most two cells.
+    // If that known two-column completion is P, the current state is N.
+    // Column lengths give the counts without constructing or searching a child.
+    // Apply the same certificate after transposition; see docs/near-square-pruning.ja.md.
+    if (S.rows[1] > 2 &&
+        S.width == two_column_tail_completion(S.cols[1] - 1, S.height - S.cols[1]))
+        return {true, true};
+    if (S.cols[1] > 2 &&
+        S.height == two_column_tail_completion(S.rows[1] - 1, S.width - S.rows[1]))
+        return {true, true};
+
     // Completion theorem: P requires width <= 1 + area below row zero.
     // Stop once strictly above the boundary; equality needs the complete sum.
     int below = 0;
