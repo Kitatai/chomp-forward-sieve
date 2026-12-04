@@ -27,3 +27,14 @@ python3 scripts/render_design_previews.py \
   --sequence design/atlas-previews-20261205/sequence.snapshot.json \
   --output-dir design/atlas-previews-20261205
 ```
+
+## 全体表示の60×60版
+
+[PNG](porcelain-60x60-full.png) · [SVG](porcelain-60x60-full.svg)
+
+上下両側を表示し、記録のないマスは全て同じ灰色です。符号化の範囲を示す斜線や注記は付けていません。元の横長版とは別ファイルで、実験中の図は変更していません。現在の記録だけを使い、未記録マスの理論補完はしていません。
+
+```sh
+python3 scripts/render_square_preview.py \
+  --snapshot-dir design/atlas-previews-20261205 --size 60 --layouts full
+```
