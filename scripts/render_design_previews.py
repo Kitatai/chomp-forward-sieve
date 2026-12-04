@@ -33,12 +33,12 @@ def render(cells,theme,png,svg):
  t=dict(theme,zero=theme['loss'])
  with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','axes.unicode_minus':False}):
   fig=plt.figure(figsize=(14,9.4),facecolor=t['bg'])
-  fig.text(.065,.935,'Chomp',fontsize=20,color=t['ink'],weight='bold')
+  fig.text(.065,.935,'Winning openings in Chomp',fontsize=20,color=t['ink'],weight='bold')
   counts=Counter(c['category'] for c in cells)
-  legend=[('one','1'),('multiple','2'),('three','3'),('unknown','Unresolved'),('loss','Loss')]
-  if counts['many']:legend.insert(3,('many','4+'))
-  fig.text(.065,.866,'Winning moves',fontsize=10,color=t['ink'])
-  positions=[.25,.36,.47,.58,.77] if len(legend)==5 else [.23,.32,.41,.50,.62,.80]
+  legend=[('one','1 winning move'),('multiple','2 winning moves'),('three','3 winning moves'),('unknown','Unresolved'),('loss','1×1: losing')]
+  if counts['many']:legend.insert(3,('many','4+ winning moves'))
+  fig.text(.065,.898,'Number of winning first moves by board size',fontsize=10,color=t['muted'])
+  positions=[.065,.25,.45,.65,.84] if len(legend)==5 else [.065,.22,.38,.54,.70,.85]
   for x,(cat,label) in zip(positions,legend):
    fig.add_artist(Rectangle((x,.864),.013,.014,transform=fig.transFigure,facecolor=t[cat],edgecolor=t['muted'] if cat=='loss' else 'none',linewidth=.5))
    fig.text(x+.021,.866,label,fontsize=10,color=t['ink'])
@@ -60,7 +60,7 @@ def render(cells,theme,png,svg):
   ax.set_xlabel('Width',color=t['muted'],fontsize=9,labelpad=10)
   ax.set_ylabel('Height',color=t['muted'],fontsize=9,labelpad=10)
   for spine in ax.spines.values():spine.set_visible(False)
-  fig.text(.965,.03,'P1–P9 Priority   ·   □ Running',ha='right',fontsize=8,color=t['muted'])
+  fig.text(.965,.03,'P1–P9: search priority   ·   outlined: running',ha='right',fontsize=8,color=t['muted'])
   fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg']);plt.close(fig)
   svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
 
