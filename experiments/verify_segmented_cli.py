@@ -20,6 +20,7 @@ def openings(text):
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument('--workers',type=int,default=1)
     p.add_argument('--segmented',required=True,type=Path)
     p.add_argument('--solver',required=True,type=Path)
     p.add_argument('--reference',type=Path)
@@ -53,6 +54,7 @@ def main():
             for c,b in configurations:
                 catalog=root/'segmented.bin'
                 cmd=[str(a.segmented.resolve()),'--max',str(h),str(w),'--checkpoint',str(c),'--scratch-dir',str(root),'--catalog',str(catalog)]
+                if a.workers!=1:cmd+=['--workers',str(a.workers),'--replay-batch-keys','1']
                 if b is not None:cmd+=['--chunk-bits',str(b)]
                 # A chunk can use padding bits of the checkpoint work allocation.
                 import math
@@ -65,7 +67,7 @@ def main():
                 assert arena==2*(capacity//8)
                 catalog.unlink()
                 assert not list(root.glob('chomp-replay-*'))
-                checks.append(dict(height=h,width=w,checkpoint=c,chunk_bits=b,arena_bytes=arena,catalog_sha256=hashlib.sha256(raw).hexdigest(),all_openings_match=True))
+                checks.append(dict(workers=a.workers,replay_batch_keys=1 if a.workers!=1 else None,height=h,width=w,checkpoint=c,chunk_bits=b,arena_bytes=arena,catalog_sha256=hashlib.sha256(raw).hexdigest(),all_openings_match=True))
         for args in [['--memory-bytes','1'],['--scratch-dir',str(root/'missing')]]:
             failed=subprocess.run([str(a.segmented.resolve()),'--max','3','4','--checkpoint','2',*args],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             assert failed.returncode!=0

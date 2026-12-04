@@ -6,6 +6,10 @@ An experimental C++20 solver that classifies rectangular Chomp positions with a 
 
 The forward engine is a reimplementation informed directly by the documentation **and source** of [George Yancey's chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast). Its algorithm and several concrete design choices come from that work; see the detailed attribution below.
 
+## Parallel replay evaluation: not adopted
+
+A 4/8-worker replay prototype passed exact P-catalog/opening checks, ASan/UBSan, and ThreadSanitizer. On 16×17, three-run medians were 5.839s for the deployed single-worker solver, 5.853s for the 8-worker prototype, and 6.276s for pinned chomp-fast with 8-worker segmented replay. Replay itself improved about 2.18×, but additional serial cost eliminated the overall gain. The default remains unchanged; research code is isolated in `chomp_parallel_research`. [Conditions, correctness, and complete comparisons](docs/parallel-replay.ja.md). The original frozen-binary survey has resumed.
+
 ## Experimental fixed-checkpoint segmentation
 
 The new `chomp_segmented` keeps completion flags through width C, segments later blocks, and replays all later P sources from a bounded temporary file. It uses exact classification without sampling or approximate position matching. For 21×22 with C=20, its principal-array allocation is **34.46 GB**, versus 67.28 GB for the deferred default. That target has not been run; speed and RSS superiority, including against chomp-fast, remain unmeasured.
