@@ -323,3 +323,5 @@ The survey is supervised by the enabled user service `chomp-survey-autopilot.ser
 Research: [Durfee-bounded closed subspaces (Japanese)](docs/durfee-pruning.ja.md) gives a proof and experimental exact oracle for varied intermediate positions; it is not enabled in the default solver and does not solve the full 20×21 board.
 
 The recursive solver optionally accepts `--durfee D` to construct an exact closed-subspace table before search (disabled by default). [Construction-inclusive measurements and chomp-fast comparison](docs/durfee-integration-benchmark.ja.md) show mixed results: a modest gain on 13×14 and regressions on smaller cases; table memory is additional to `--cache-mib`.
+
+Research extension: [Rectangular closed subspaces](docs/durfee-rectangle-extension.ja.md) generalize the square bound and support combining different shape families. [Larger-board measurements](docs/durfee-large-benchmark.ja.md) did not confirm a D4 gain with 1 GiB cache, so automatic adoption was deferred; `--durfee D` remains optional.

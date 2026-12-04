@@ -1,0 +1,48 @@
+{
+  "scope": "Single-run exploratory higher-D screen; not a repeated benchmark; reference comparisons are in docs/durfee-large-benchmark.ja.md",
+  "samples": [
+    {
+      "h": 13,
+      "w": 15,
+      "D": 5,
+      "cache_mib": 1024,
+      "seconds": 13.032344244420528,
+      "rss_kib": 1052928,
+      "stdout": "Memo mode: bounded\nMemo budget: 1073741824 bytes\nAllocated memo: 1073741824 bytes\nDurfee D: 5\nDurfee table bytes: 622424\nDurfee build seconds: 2.01804\nn=13, m=15: (3, 4) \nDurfee hits: 47315049\nElapsed: 12.9901 seconds\n"
+    },
+    {
+      "h": 13,
+      "w": 15,
+      "D": 6,
+      "cache_mib": 1024,
+      "seconds": 13.764633645303547,
+      "rss_kib": 1054080,
+      "stdout": "Memo mode: bounded\nMemo budget: 1073741824 bytes\nAllocated memo: 1073741824 bytes\nDurfee D: 6\nDurfee table bytes: 1695992\nDurfee build seconds: 6.66586\nn=13, m=15: (3, 4) \nDurfee hits: 47564946\nElapsed: 13.7222 seconds\n"
+    },
+    {
+      "h": 14,
+      "w": 15,
+      "D": 5,
+      "cache_mib": 1024,
+      "seconds": 25.872502866201103,
+      "rss_kib": 1053312,
+      "stdout": "Memo mode: bounded\nMemo budget: 1073741824 bytes\nAllocated memo: 1073741824 bytes\nDurfee D: 5\nDurfee table bytes: 944224\nDurfee build seconds: 2.98085\nn=14, m=15: (2, 6) \nDurfee hits: 80525629\nElapsed: 25.8341 seconds\n"
+    },
+    {
+      "h": 14,
+      "w": 15,
+      "D": 6,
+      "cache_mib": 1024,
+      "seconds": 26.774750920943916,
+      "rss_kib": 1055232,
+      "stdout": "Memo mode: bounded\nMemo budget: 1073741824 bytes\nAllocated memo: 1073741824 bytes\nDurfee D: 6\nDurfee table bytes: 2822976\nDurfee build seconds: 10.4893\nn=14, m=15: (2, 6) \nDurfee hits: 90285495\nElapsed: 26.7365 seconds\n"
+    },
+    {
+      "h": 15,
+      "w": 16,
+      "D": 6,
+      "cache_mib": 1024,
+      "timeout": 150
+    }
+  ]
+}

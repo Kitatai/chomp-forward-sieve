@@ -86,3 +86,5 @@ python3 experiments/verify_durfee_oracle.py build/native/chomp_durfee_research \
 再帰探索がd≤Dへ入ったときに即判定する機能を実装し、構築費込みで計測した。改善は盤面・Dによって分かれるため、任意指定とした。上記リンクに全結果とchomp-fast比較を記録した。
 
 これは全局面の勝敗を表す解析的な公式ではない。しかし、「多様な形の、証明された閉じた部分空間だけを小さく完全に解く」という点で、初期長方形の定理だけに依存しない研究方向となる。
+
+後続研究：[長方形への拡張と族の併用](durfee-rectangle-extension.ja.md)。[大盤面の再測定](durfee-large-benchmark.ja.md)では1GiBキャッシュでD4の改善を確認できず、自動適用は採用しなかった。

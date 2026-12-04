@@ -30,11 +30,14 @@ int main(int argc, char **argv)
             if (arg == "--help")
             {
                 std::cout << "Usage: chomp_enum [--yes] [--board N M | --max N M]\n"
-                             "                  [--no-cache] [--cache-mib MiB] [--durfee D]\n"
+                             "                  [--no-cache] [--cache-mib MiB] [--durfee D | --no-durfee]\n"
                              "--no-cache disables disk persistence. --cache-mib selects a bounded\n"
-                             "in-memory cache (no disk persistence); the default uses the dense table.\n";
+                             "in-memory cache (no disk persistence); the default uses the dense table.\n"
+                             "--durfee builds an exact oracle before search (off by default).\n"
+                             "--no-durfee explicitly disables it.\n";
                 return 0;
             }
+            else if (arg == "--no-durfee") durfee_limit = 0;
             else if (arg == "--durfee" && i + 1 < argc) durfee_limit = positive(argv[++i]);
             else if (arg == "--yes") yes = true;
             else if (arg == "--no-cache") persist = false;
@@ -73,6 +76,7 @@ int main(int argc, char **argv)
         if (durfee_limit) {
             const auto began = std::chrono::steady_clock::now();
             configure_durfee(std::min(n_max,m_max),std::max(n_max,m_max),durfee_limit);
+            std::cout << "Durfee D: " << durfee_limit << '\n';
             std::cout << "Durfee table bytes: " << durfee_table_bytes() << '\n';
             std::cout << "Durfee build seconds: " << std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count() << '\n';
         }

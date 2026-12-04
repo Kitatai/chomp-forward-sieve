@@ -21,6 +21,7 @@ for h,w in [(11,12),(12,13),(13,14)]:
    cat=D/f'catalog-{h}-{w}-{name}.bin';rss=D/'time.txt';cat.unlink(missing_ok=True)
    if name.startswith('recursive_'):
     depth=int(name.rsplit('_',1)[1]);args=['--yes','--board',str(h),str(w),'--cache-mib','64']
+    if not depth:args+=['--no-durfee']
     if depth:args+=['--durfee',str(depth)]
    elif name=='forward':args=['--board',str(h),str(w),'--bitmap-mib','256','--catalog',str(cat)]
    else:args=[str(w),str(h),'1',str(256*1024**2),str(cat)]

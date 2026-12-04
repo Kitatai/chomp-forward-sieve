@@ -1,0 +1,92 @@
+{
+  "scope": "Exact combinatorial counts, not large-board winner enumeration or speed measurements",
+  "small_formula_DP_and_brute_agreement_cases": 62,
+  "height": 20,
+  "width": 21,
+  "families": [
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          5,
+          5
+        ]
+      ],
+      "nonempty_states": 30553845
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          4,
+          6
+        ]
+      ],
+      "nonempty_states": 26798001
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          6,
+          4
+        ]
+      ],
+      "nonempty_states": 28844529
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          5,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "nonempty_states": 61391301
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          5,
+          6
+        ]
+      ],
+      "nonempty_states": 105670725
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          6,
+          5
+        ]
+      ],
+      "nonempty_states": 109426569
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "nonempty_states": 165764229
+    },
+    {
+      "forbidden_rectangle_families_union": [
+        [
+          6,
+          6
+        ]
+      ],
+      "nonempty_states": 346044741
+    }
+  ]
+}

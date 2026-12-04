@@ -1,0 +1,109 @@
+{
+  "checks": [
+    {
+      "height": 6,
+      "width": 7,
+      "D": 3,
+      "R": 0,
+      "nonempty_states": 1057,
+      "P_positions": 67,
+      "child_probes": 6651,
+      "table_bytes": 136,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "D": 2,
+      "R": 1,
+      "nonempty_states": 657,
+      "P_positions": 54,
+      "child_probes": 3841,
+      "table_bytes": 88,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "D": 2,
+      "R": 2,
+      "nonempty_states": 1007,
+      "P_positions": 65,
+      "child_probes": 6490,
+      "table_bytes": 128,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "D": 0,
+      "R": 1,
+      "nonempty_states": 6,
+      "P_positions": 1,
+      "child_probes": 5,
+      "table_bytes": 8,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "D": 0,
+      "R": 7,
+      "nonempty_states": 1715,
+      "P_positions": 88,
+      "child_probes": 13873,
+      "table_bytes": 216,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 7,
+      "width": 6,
+      "D": 3,
+      "R": 1,
+      "nonempty_states": 1407,
+      "P_positions": 78,
+      "child_probes": 9914,
+      "table_bytes": 176,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 7,
+      "width": 6,
+      "D": 4,
+      "R": 0,
+      "nonempty_states": 1582,
+      "P_positions": 84,
+      "child_probes": 11546,
+      "table_bytes": 200,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    },
+    {
+      "height": 8,
+      "width": 9,
+      "D": 3,
+      "R": 1,
+      "nonempty_states": 9704,
+      "P_positions": 350,
+      "child_probes": 83892,
+      "table_bytes": 1216,
+      "independent_all_in_class_PN_agreement": true,
+      "rank_bijection": true,
+      "chomp_fast_agreement": true
+    }
+  ],
+  "independent_PN_cached_states": 10162
+}

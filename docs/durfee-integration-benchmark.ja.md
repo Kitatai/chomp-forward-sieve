@@ -63,3 +63,5 @@ python3 experiments/benchmark_durfee.py \
 ```
 
 `/tmp/catalog-openings`は`experiments/catalog_openings.cpp`から構築する。Durfee表は各CLI実行で構築し、永続化しない。最大勝敗表512MiBの制限があり、その容量は再帰キャッシュとは別枠。自動探索は今回も停止のまま、専用バイナリは更新していない。
+
+追加測定：[1GiBキャッシュでの大盤面比較と採用判断](durfee-large-benchmark.ja.md)。この記録の64MiBでの改善を、大容量キャッシュ・大盤面の効果へそのまま外挿しない。
