@@ -164,6 +164,14 @@ int main()
         Shape s;
         init_memo();
         check_shapes(s,N_GRID_SIZE,M_GRID_SIZE);
+        for (int d : {2,3,4,5,6}) {
+            configure_durfee(N_GRID_SIZE,M_GRID_SIZE,d);
+            check_shapes(s,N_GRID_SIZE,M_GRID_SIZE);
+            require(durfee_table_bytes()>0 && durfee_table_hits()>0,
+                    "Durfee table was not used by integrated search");
+        }
+        configure_durfee(0,0,0);
+        require(durfee_table_bytes()==0,"Durfee disable did not release table");
         CoreFamilySolver core_oracle(N_GRID_SIZE,M_GRID_SIZE,1024*1024);
         core_oracle.run();
         for (const auto &[shape,result] : reference)

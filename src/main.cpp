@@ -2,6 +2,7 @@
 #include "ferrers_key.hpp"
 #include "memo_table.hpp"
 #include "solve.hpp"
+#include "search.hpp"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
@@ -14,7 +15,7 @@ int main(int argc, char **argv)
     try
     {
         bool yes = false, persist = true, single = false;
-        int n_max = N_SEARCH_MAX, m_max = M_SEARCH_MAX;
+        int n_max = N_SEARCH_MAX, m_max = M_SEARCH_MAX, durfee_limit = 0;
         std::size_t budget = 0;
         auto positive = [](const char *arg) {
             std::size_t end = 0;
@@ -29,11 +30,12 @@ int main(int argc, char **argv)
             if (arg == "--help")
             {
                 std::cout << "Usage: chomp_enum [--yes] [--board N M | --max N M]\n"
-                             "                  [--no-cache] [--cache-mib MiB]\n"
+                             "                  [--no-cache] [--cache-mib MiB] [--durfee D]\n"
                              "--no-cache disables disk persistence. --cache-mib selects a bounded\n"
                              "in-memory cache (no disk persistence); the default uses the dense table.\n";
                 return 0;
             }
+            else if (arg == "--durfee" && i + 1 < argc) durfee_limit = positive(argv[++i]);
             else if (arg == "--yes") yes = true;
             else if (arg == "--no-cache") persist = false;
             else if ((arg == "--board" || arg == "--max") && i + 2 < argc)
@@ -68,6 +70,12 @@ int main(int argc, char **argv)
         init_memo(budget);
         std::cout << "Allocated memo: " << allocated_memo_bytes() << " bytes\n";
         if (persist) load_memo(memo_filename());
+        if (durfee_limit) {
+            const auto began = std::chrono::steady_clock::now();
+            configure_durfee(std::min(n_max,m_max),std::max(n_max,m_max),durfee_limit);
+            std::cout << "Durfee table bytes: " << durfee_table_bytes() << '\n';
+            std::cout << "Durfee build seconds: " << std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count() << '\n';
+        }
         for (int n = single ? n_max : 1; n <= n_max; ++n)
             for (int m = single ? m_max : 1; m <= m_max; ++m)
             {
@@ -76,6 +84,7 @@ int main(int argc, char **argv)
                 for (auto &p : ws) std::cout << '(' << p.first << ", " << p.second << ") ";
                 std::cout << std::endl;
             }
+        if (durfee_limit) std::cout << "Durfee hits: " << durfee_table_hits() << '\n';
         if (persist) save_memo(memo_filename());
         const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         std::cout << "Elapsed: " << seconds << " seconds\n";

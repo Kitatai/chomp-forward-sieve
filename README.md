@@ -321,3 +321,5 @@ The survey is supervised by the enabled user service `chomp-survey-autopilot.ser
 [Four-row proof research](docs/four-row-proof-progress.ja.md): an exact finite check through n=1000, a proved common-child reply bound, and explicit counterexamples to overstrong proof generalizations. Unbounded four-row opening uniqueness remains unproved here.
 
 Research: [Durfee-bounded closed subspaces (Japanese)](docs/durfee-pruning.ja.md) gives a proof and experimental exact oracle for varied intermediate positions; it is not enabled in the default solver and does not solve the full 20×21 board.
+
+The recursive solver optionally accepts `--durfee D` to construct an exact closed-subspace table before search (disabled by default). [Construction-inclusive measurements and chomp-fast comparison](docs/durfee-integration-benchmark.ja.md) show mixed results: a modest gain on 13×14 and regressions on smaller cases; table memory is additional to `--cache-mib`.

@@ -4,6 +4,24 @@
 #include <vector>
 #include <algorithm>
 #include <array>
+#include <memory>
+#include "durfee_oracle.hpp"
+
+namespace {
+std::unique_ptr<chomp::DurfeeOracle> durfee;
+uint64_t durfee_hits = 0;
+}
+void configure_durfee(int height, int width, int max_durfee)
+{
+    durfee.reset(); durfee_hits = 0;
+    if (!max_durfee) return;
+    auto table = std::make_unique<chomp::DurfeeOracle>(height,width,max_durfee);
+    table->run();
+    durfee = std::move(table);
+}
+std::size_t durfee_table_bytes() { return durfee ? durfee->bits.size()*8 : 0; }
+uint64_t durfee_table_hits() { return durfee_hits; }
+
 
 std::pair<bool, bool> early_judgment(RowState &S)
 {
@@ -23,6 +41,13 @@ std::pair<bool, bool> early_judgment(RowState &S)
 
     if (S.rows[S.height - 1] == S.width || S.cols[S.rows[S.height - 1]] == 0)
         return {true, true};
+
+    bool oracle_result;
+    if (durfee && durfee->query(S.rows,S.cols,S.height,S.width,oracle_result))
+    {
+        ++durfee_hits;
+        return {true, oracle_result};
+    }
 
     if (S.rows[1] <= 2)
     {
