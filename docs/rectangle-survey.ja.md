@@ -80,3 +80,7 @@ OSサービス自身も優先順位と結果の変更をREADME用の画像へ同
 確認：`systemctl --user status chomp-survey-autopilot.service`。停止するときは先に `touch runs/rectangles-20261203/STOP`、続いて `systemctl --user stop chomp-survey-autopilot.service`。STOPは既存のサービス外の探索にも停止を伝えます。明示停止後はSTOPを消すまで計算を再開しません。
 
 現在の予算はサービスの`--job-seconds 1800 --memory-gib 40 --recursive-cache-mib 40960`と`MemoryMax=45000000000`に明記しています。上記の15分・32GiBの記述は以前の実験段階の記録です。本変更は実験予算の変更であり、chomp-fastとの新たな性能比較測定ではありません。
+
+## 2026-12-04：streaming方式への更新（停止中）
+
+[ブロック単位の領域再利用](streaming-forward.ja.md)をCLIと計画側へ反映しました。主作業領域＋吸収マスク＋小さい集約領域で見積もり、旧方式は`run_chomp_campaign.py --retain-positions`で選択できます。方式・バイナリ別に試行履歴を区別するため、再開時は旧方式の時間切れを再試行できます。サービス全体45GB、1件30分、1コア、PC用8GiB確保は維持します。自動探索は停止のまま、20×21は未実行です。

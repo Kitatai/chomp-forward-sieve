@@ -1,0 +1,153 @@
+{
+  "small_allocator_checks": [
+    {
+      "height": 1,
+      "width": 1,
+      "mode": "default",
+      "main_bytes": 0,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 1,
+      "mode": "streaming",
+      "main_bytes": 0,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 1,
+      "mode": "retained",
+      "main_bytes": 8,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 7,
+      "mode": "default",
+      "main_bytes": 8,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 7,
+      "mode": "streaming",
+      "main_bytes": 8,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 7,
+      "mode": "retained",
+      "main_bytes": 8,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 1,
+      "mode": "default",
+      "main_bytes": 0,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 1,
+      "mode": "streaming",
+      "main_bytes": 0,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 1,
+      "mode": "retained",
+      "main_bytes": 8,
+      "mask_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "mode": "default",
+      "main_bytes": 64,
+      "mask_bytes": 112,
+      "all_openings_match": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "mode": "streaming",
+      "main_bytes": 64,
+      "mask_bytes": 112,
+      "all_openings_match": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "mode": "retained",
+      "main_bytes": 216,
+      "mask_bytes": 112,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 8,
+      "mode": "default",
+      "main_bytes": 216,
+      "mask_bytes": 384,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 8,
+      "mode": "streaming",
+      "main_bytes": 216,
+      "mask_bytes": 384,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 8,
+      "mode": "retained",
+      "main_bytes": 808,
+      "mask_bytes": 384,
+      "all_openings_match": true
+    },
+    {
+      "height": 61,
+      "width": 2,
+      "mode": "default",
+      "main_bytes": 8,
+      "mask_bytes": 248,
+      "all_openings_match": true
+    },
+    {
+      "height": 61,
+      "width": 2,
+      "mode": "streaming",
+      "main_bytes": 8,
+      "mask_bytes": 248,
+      "all_openings_match": true
+    },
+    {
+      "height": 61,
+      "width": 2,
+      "mode": "retained",
+      "main_bytes": 248,
+      "mask_bytes": 248,
+      "all_openings_match": true
+    }
+  ],
+  "20x21_estimate_only": {
+    "streaming_peak_bytes": 25027085376,
+    "retained_peak_bytes": 50051680368
+  },
+  "20x21_was_not_run": true
+}

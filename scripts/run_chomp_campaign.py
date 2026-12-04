@@ -10,8 +10,13 @@ def atomic(path,data):
     tmp=path.with_suffix(path.suffix+'.tmp');tmp.write_text(json.dumps(data,indent=2)+'\n');tmp.replace(path)
 def bitmap_bytes(h,w):
     return 8*((math.comb(h+w,h)+63)//64)
-def peak_bytes(h,w):
-    return bitmap_bytes(h,w)+8*((math.comb(h+w-1,h-1)+63)//64)+8+256*1024
+def working_bitmap_bytes(h,w,streaming=True):
+    if not streaming:return bitmap_bytes(h,w)
+    return 8*((math.comb(h+w-2,h-1)+63)//64) if w>1 else 0
+def peak_bytes(h,w,streaming=True):
+    auxiliary=8*((math.comb(h+w-1,h-1)+63)//64)+8
+    # Decoder plus a conservative allowance for opening summaries and output.
+    return working_bitmap_bytes(h,w,streaming)+auxiliary+256*1024+(1024*1024+64*1024 if streaming else 0)
 
 def parse_results(path,h,w):
     found={}
@@ -36,11 +41,15 @@ def main():
     p.add_argument('--memory-gib',type=float,default=8);p.add_argument('--workers',type=int,default=2)
     p.add_argument('--quick-first',action='store_true',help='Uncovered rectangles in ascending state count, excluding overlapping active bounds')
     p.add_argument('--extra-results',type=Path)
+    p.add_argument('--retain-positions',action='store_true',help='Use the original full retained-position bitmap instead of streaming')
     p.add_argument('--retry-timeouts',action='store_true',help='Retry earlier timeouts, for example with one worker')
     p.add_argument('--unbounded',action='store_true',help='No global deadline; stop when the feasible queue finishes or STOP is written')
     p.add_argument('--plotter',type=Path);p.add_argument('--reference',type=Path);p.add_argument('--reference-source',type=Path)
     args=p.parse_args()
     if min(args.seconds,args.job_seconds,args.memory_gib,args.workers)<=0:p.error('Budgets must be positive')
+    streaming=not args.retain_positions
+    estimate_peak=lambda h,w:peak_bytes(h,w,streaming)
+    work_bytes=lambda h,w:working_bitmap_bytes(h,w,streaming)
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True);solver=args.solver.resolve()
     control_path=out/'control.json'
     def refresh_limit():
@@ -69,8 +78,8 @@ def main():
         while (h,w) in blocked and w>=h:
             w-=1;reason='smaller width after earlier timeout'
         if w<h:return
-        if (h,w) in planned or peak_bytes(h,w)>memory or h+w>63:return
-        planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':peak_bytes(h,w)})
+        if (h,w) in planned or estimate_peak(h,w)>memory or h+w>63:return
+        planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':work_bytes(h,w),'full_bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':estimate_peak(h,w),'forward_mode':'streaming' if streaming else 'retained'})
     if args.quick_first:
         for h in range(4,32):
             for w in range(h,64-h):
@@ -82,10 +91,11 @@ def main():
         for h,w in [(10,42),(12,28),(14,24),(16,22),(18,18)]:add(h,w,'coverage milestone')
         frontier=[]
         for h in range(10,32):
-            valid=[w for w in range(h,64-h) if peak_bytes(h,w)<=memory]
+            valid=[w for w in range(h,64-h) if estimate_peak(h,w)<=memory]
             if valid:frontier.append((h,max(valid)))
         for h,w in sorted(frontier,reverse=True):add(h,w,'memory-bounded frontier')
     metadata={'started_at':utc(),'budget_seconds':None if args.unbounded else args.seconds,'per_job_limit_seconds':args.job_seconds,'workers':args.workers,'per_job_bitmap_cap_gib':args.memory_gib,'solver':str(solver),'solver_sha256':hashlib.sha256(solver.read_bytes()).hexdigest(),'pid':os.getpid(),'reference_comparison':'benchmark.json; separate serial matched catalog task, not concurrent survey job timing','priority':'ascending state count; incomparable concurrent jobs' if args.quick_first else 'original boundary order','coordinates':'zero-based; (0,0) poison','transpose':'exact symmetry, marked as derived; no guessed cells'}
+    metadata['forward_mode']='streaming' if streaming else 'retained'
     metadata['unbounded']=args.unbounded
     metadata['campaign_started_at']=previous_manifest.get('campaign_started_at',previous_manifest.get('started_at',metadata['started_at']))
     metadata['campaign_budget_seconds']=None if args.unbounded else previous_manifest.get('campaign_budget_seconds',previous_manifest.get('budget_seconds',args.seconds))
@@ -157,9 +167,9 @@ def main():
                 h,w=job['height'],job['width']
                 # Retain at least 8GiB MemAvailable for the desktop and other tasks.
                 available=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
-                if available<peak_bytes(h,w)+8*1024**3:break
+                if available<estimate_peak(h,w)+8*1024**3:break
                 path=out/f'{h}x{w}.stdout';log=path.open('w');rss=out/f'{h}x{w}.rss'
-                cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--bitmap-mib',str(max(1,(bitmap_bytes(h,w)+1048575)//1048576))]
+                cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--bitmap-mib',str(max(1,(work_bytes(h,w)+1048575)//1048576)),'--streaming' if streaming else '--retain-positions']
                 proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
                 job['state']='running';job['started_at']=utc();job['command']=cmd
                 active.append({'proc':proc,'job':job,'log':log,'path':path,'start':time.monotonic()})

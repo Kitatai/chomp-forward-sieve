@@ -1,0 +1,163 @@
+{
+  "date_utc": "2026-12-04T06:58:55Z",
+  "cpu": "Intel Core i7-13700K",
+  "logical_cpu": 2,
+  "workers": 1,
+  "repetitions": 3,
+  "source_commit": "cfc20dfdd8ffc3b4fd673eeda175d2f74f72bab2",
+  "scope": "process launch-to-exit including allocation, all enumeration and full raw P catalog output; validation excluded",
+  "build": "GCC13.3 -O3 -DNDEBUG -march=native LTO; ours C++20, chomp-fast C++17",
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "binary_sha256": {
+    "before": "7fa4c506a76651f1bceb44ee2350e517dd9ee5d549843c1d4a877ae04861eea8",
+    "retained": "7722c204cf7c89c730e939dbc84f05f81a715326d0461dd167e2173100f4a573",
+    "streaming": "7722c204cf7c89c730e939dbc84f05f81a715326d0461dd167e2173100f4a573",
+    "chomp_fast": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4"
+  },
+  "background_survey": "stopped; STOP persists; no 20x21 search",
+  "scope_note": "Ours additionally output every subrectangle opening with --max; reference catalog is identical. All modes output every P position. Ours additionally output the target rectangle opening; reference opening extraction is checked outside timing. Streaming retains requested openings, not arbitrary position-query history.",
+  "boards": [
+    {
+      "height": 10,
+      "width": 32,
+      "states": 1471442973,
+      "samples": {
+        "before": [
+          {
+            "seconds": 3.5584481274709105,
+            "max_rss_kib": 226172,
+            "user_seconds": 3.5,
+            "system_seconds": 0.05,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          },
+          {
+            "seconds": 3.5615353267639875,
+            "max_rss_kib": 226172,
+            "user_seconds": 3.5,
+            "system_seconds": 0.05,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          },
+          {
+            "seconds": 3.564038752578199,
+            "max_rss_kib": 226172,
+            "user_seconds": 3.49,
+            "system_seconds": 0.06,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          }
+        ],
+        "retained": [
+          {
+            "seconds": 3.7723679710179567,
+            "max_rss_kib": 226176,
+            "user_seconds": 3.72,
+            "system_seconds": 0.04,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          },
+          {
+            "seconds": 3.5721790455281734,
+            "max_rss_kib": 226176,
+            "user_seconds": 3.49,
+            "system_seconds": 0.07,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          },
+          {
+            "seconds": 3.739229849539697,
+            "max_rss_kib": 226176,
+            "user_seconds": 3.68,
+            "system_seconds": 0.05,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          }
+        ],
+        "streaming": [
+          {
+            "seconds": 3.3704566778615117,
+            "max_rss_kib": 80008,
+            "user_seconds": 3.33,
+            "system_seconds": 0.03,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          },
+          {
+            "seconds": 3.3336809696629643,
+            "max_rss_kib": 80008,
+            "user_seconds": 3.3,
+            "system_seconds": 0.03,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          },
+          {
+            "seconds": 3.3711718125268817,
+            "max_rss_kib": 80004,
+            "user_seconds": 3.33,
+            "system_seconds": 0.03,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08",
+            "absorption_bytes": 43792960
+          }
+        ],
+        "chomp_fast": [
+          {
+            "seconds": 8.499943174421787,
+            "max_rss_kib": 183168,
+            "user_seconds": 8.42,
+            "system_seconds": 0.07,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08"
+          },
+          {
+            "seconds": 8.502108975313604,
+            "max_rss_kib": 183168,
+            "user_seconds": 8.41,
+            "system_seconds": 0.07,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08"
+          },
+          {
+            "seconds": 8.538829440250993,
+            "max_rss_kib": 183168,
+            "user_seconds": 8.46,
+            "system_seconds": 0.06,
+            "catalog_sha256": "28039852ee88e986434ebc53ca513b5369a8c9ab11d4627242dd6d663d88bb08"
+          }
+        ]
+      },
+      "P_positions": 12079512,
+      "moves": [
+        [
+          1,
+          5
+        ]
+      ],
+      "summary": {
+        "before": {
+          "median_seconds": 3.5615353267639875,
+          "min_seconds": 3.5584481274709105,
+          "max_seconds": 3.564038752578199,
+          "median_max_rss_kib": 226172
+        },
+        "retained": {
+          "median_seconds": 3.739229849539697,
+          "min_seconds": 3.5721790455281734,
+          "max_seconds": 3.7723679710179567,
+          "median_max_rss_kib": 226176
+        },
+        "streaming": {
+          "median_seconds": 3.3704566778615117,
+          "min_seconds": 3.3336809696629643,
+          "max_seconds": 3.3711718125268817,
+          "median_max_rss_kib": 80008
+        },
+        "chomp_fast": {
+          "median_seconds": 8.502108975313604,
+          "min_seconds": 8.499943174421787,
+          "max_seconds": 8.538829440250993,
+          "median_max_rss_kib": 183168
+        }
+      }
+    }
+  ]
+}

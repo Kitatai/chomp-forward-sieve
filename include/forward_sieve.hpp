@@ -24,7 +24,8 @@ struct ForwardSieveOptions {
 // Experimental forward classification of every oriented Ferrers diagram.
 // Future main-bitmap bits mark N. The absorption engine replaces each completed
 // word by P bits; the legacy engine retains N bits. Queries select the correct
-// representation. Both preserve increasing-rank discovery without a P catalog.
+// representation. Streaming keeps only the current top-row N block and
+// opening summaries, and can still export every P. All preserve rank order.
 class ForwardSieve {
 public:
     ForwardSieve(int height, int width, std::size_t bitmap_budget, ForwardSieveOptions options = {});

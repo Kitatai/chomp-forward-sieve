@@ -6,7 +6,23 @@ An experimental C++20 solver that classifies rectangular Chomp positions with a 
 
 The forward engine is a reimplementation informed directly by the documentation **and source** of [George Yancey's chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast). Its algorithm and several concrete design choices come from that work; see the detailed attribution below.
 
-## Latest default: one-bit absorption
+## Latest CLI default: block-streaming absorption
+
+The CLI reuses work storage per top-row length and borrows the absorption mask for the final block. All winning openings and the complete P catalog are preserved. Use `--retain-positions` for the original stored-position mode; the C++ library still defaults to retained storage.
+
+One worker, GCC13.3 native/LTO, complete P catalog output included, five rotated-order repetitions. Cells show time / median peak RSS.
+
+|Board|Previous|Streaming|chomp-fast|
+|---|---:|---:|---:|
+|10×32|3.575s / 220.9MiB|3.349s / 78.1MiB|8.471s / 178.9MiB|
+|12×24|3.546s / 202.5MiB|3.381s / 87.5MiB|7.782s / 152.8MiB|
+|16×17|4.371s / 210.1MiB|4.199s / 106.9MiB|7.967s / 142.7MiB|
+
+Every complete catalog matched byte-for-byte. Time fell by about 4–6% and peak RSS by 49–65% against the previous solver. The principal-array estimate for 20×21 falls from about 50.05 to 25.03 GB; that target has not been run. [Proof](docs/streaming-forward.ja.md), [measurements and pinned chomp-fast comparison](docs/streaming-forward-benchmark.ja.md).
+
+## Retained absorption mode (previous CLI default)
+
+The following tables record the historical retained-position engine, before streaming.
 
 The completion research is now used in the default forward sieve. A one-bit tail mask records that a P completion has already been discovered, instead of keeping the projected engine's byte-valued completion table. Increasing first-row order makes those flags sufficient to suppress **all first-row inverse propagation**. Completed main-bitmap words are reused as P bits, so no second full bitmap is needed. [Proof of the sweep and representation invariants](docs/absorption-mask.md).
 
@@ -29,8 +45,8 @@ Median peak RSS:
 Every complete catalog matched in every repetition. [Raw results and binary hashes](benchmarks/chomp-absorption-comparison.json). This is a speed/memory tradeoff, not a memory saving against chomp-fast or the legacy engine. The auxiliary mask adds `8*(ceil(C(W+H-1,H-1)/64)+1)` bytes during the sweep and is freed afterward. The main bitmap budget excludes this additional mask and decoder tables.
 
 ```bash
-./build/chomp_forward --board 8 32                       # new default
-./build/chomp_forward --board 8 32 --no-absorption-mask  # lower-memory legacy
+./build/chomp_forward --board 8 32                       # streaming default
+./build/chomp_forward --board 8 32 --no-absorption-mask  # legacy retained bitmap
 python3 scripts/compare_theorem.py --reference /path/to/reference   --reference-source /path/to/reference.cpp --solver ./build/native/chomp_forward   --board 8x32 --board 10x32 --board 12x24 --repeats 5 --compare-legacy   --build-description 'GCC 13.3 native + LTO; reference C++17 pthread, local C++20'   --report comparison.json
 ```
 
