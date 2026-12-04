@@ -4,6 +4,8 @@
 
 [Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search)のGit履歴を引き継いだ、Chompの勝敗を厳密に計算するC++20実装です。前方ふるいはGeorge Yancey氏の[chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast)の説明とソースを直接参照しています。[出所と対応箇所](docs/attribution.md)。
 
+本リポジトリは個人のプロジェクトです。実装や研究結果の検証を行っていますが、コード・数学的な議論・説明・報告結果に誤りが含まれる可能性があり、正確性を保証するものではありません。誤りを発見された場合は、ぜひご報告ください。
+
 ## ビルドと実行
 
 CMake 3.15以上、C++20と`unsigned __int128`に対応したGCCまたはClangが必要です。ディスクを使う実験版はLinux/POSIX環境を前提にします。研究検証・実験管理にはPython 3、図の生成にはMatplotlibも使います。

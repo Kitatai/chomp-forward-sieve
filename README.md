@@ -4,6 +4,8 @@
 
 An exact C++20 Chomp solver derived from [Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search), with its Git history retained. The forward sieve directly draws on George Yancey's [chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast) documentation and source. [Detailed attribution](docs/attribution.md).
 
+This is a personal project. Although the implementation and research results are checked, the code, mathematical arguments, documentation, and reported results may contain errors, and their accuracy is not guaranteed. Please report any errors you find.
+
 ## Build and run
 
 Requires CMake 3.15+, a C++20 compiler supporting `unsigned __int128` (GCC or Clang), and Linux/POSIX facilities for the disk-backed experiments. Python 3 is used for research checks and experiment tools; plotting also requires Matplotlib.
