@@ -4,13 +4,13 @@ Description=Automatic Chomp rectangle survey until STOP
 [Service]
 Type=simple
 WorkingDirectory=/home/kitatai/project/chomp-forward-sieve
-ExecStart=/usr/bin/python3 -u /home/kitatai/project/chomp-forward-sieve/scripts/auto_chomp_campaign.py --campaign /home/kitatai/project/chomp-forward-sieve/runs/rectangles-20261203 --forward /home/kitatai/project/chomp-forward-sieve/build/native/chomp_forward --recursive /home/kitatai/project/chomp-forward-sieve/build/survey-recursive/chomp_enum --destination /home/kitatai/project/chomp-forward-sieve/results/rectangles-20261203 --image /home/kitatai/project/chomp-forward-sieve/images/chomp_winning_moves_wide.png
+ExecStart=/usr/bin/python3 -u /home/kitatai/project/chomp-forward-sieve/scripts/auto_chomp_campaign.py --campaign /home/kitatai/project/chomp-forward-sieve/runs/rectangles-20261203 --forward /home/kitatai/project/chomp-forward-sieve/build/native/chomp_forward --recursive /home/kitatai/project/chomp-forward-sieve/build/survey-recursive/chomp_enum --job-seconds 1800 --memory-gib 40 --recursive-cache-mib 40960 --destination /home/kitatai/project/chomp-forward-sieve/results/rectangles-20261203 --image /home/kitatai/project/chomp-forward-sieve/images/chomp_winning_moves_wide.png
 Environment=PATH=/usr/bin:/usr/bin:/bin
 Restart=on-failure
 RestartSec=15
 Nice=10
 CPUQuota=100%
-MemoryMax=40G
+MemoryMax=45000000000
 OOMPolicy=stop
 KillMode=control-group
 TimeoutStopSec=20

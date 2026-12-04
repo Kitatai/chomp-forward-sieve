@@ -7,7 +7,12 @@ from run_chomp_campaign import atomic,peak_bytes
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--campaign',required=True,type=Path);p.add_argument('--forward',required=True,type=Path);p.add_argument('--recursive',required=True,type=Path)
 p.add_argument('--destination',required=True,type=Path);p.add_argument('--image',required=True,type=Path)
-a=p.parse_args();out=a.campaign.resolve();out.mkdir(parents=True,exist_ok=True);scripts=Path(__file__).resolve().parent
+p.add_argument('--job-seconds',type=int,default=1800)
+p.add_argument('--memory-gib',type=float,default=40)
+p.add_argument('--recursive-cache-mib',type=int,default=40960)
+a=p.parse_args()
+if min(a.job_seconds,a.memory_gib,a.recursive_cache_mib)<=0:p.error('Budgets must be positive')
+out=a.campaign.resolve();out.mkdir(parents=True,exist_ok=True);scripts=Path(__file__).resolve().parent
 lock=(out/'autopilot.lock').open('w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
 STOP=out/'STOP';attempt_path=out/'autopilot-attempts.jsonl'
 forward=a.forward.resolve();recursive=a.recursive.resolve()
@@ -18,7 +23,7 @@ def read(name,default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 def record(mode,**extra):
-    atomic(out/'autopilot.json',{'updated_at':stamp(),'pid':os.getpid(),'mode':mode,'stop_file':str(STOP),'global_deadline':None,'display_height':32,'display_width':62,'bulk_bitmap_cap_gib':32,'recursive_cache_mib':1024,**extra})
+    atomic(out/'autopilot.json',{'updated_at':stamp(),'pid':os.getpid(),'mode':mode,'stop_file':str(STOP),'global_deadline':None,'display_height':32,'display_width':62,'bulk_bitmap_cap_gib':a.memory_gib,'recursive_cache_mib':a.recursive_cache_mib,'per_job_limit_seconds':a.job_seconds,**extra})
 
 def available():
     return next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
@@ -103,22 +108,21 @@ def log_attempt(entry):
 
 def bulk_pass():
     _,boards=known()
-    feasible=[(h,w) for h in range(4,32) for w in range(h,64-h) if (h,w) not in boards and peak_bytes(h,w)<=32*1024**3]
+    feasible=[(h,w) for h in range(4,32) for w in range(h,64-h) if (h,w) not in boards and peak_bytes(h,w)<=a.memory_gib*1024**3]
     if not feasible:return False
-    previous=[x for x in attempts() if x.get('engine')=='forward-pass']
-    # Increasing limits allow earlier interrupted frontiers to make progress,
-    # without endlessly repeating an identical maximum-duration attempt.
-    limits=[900,1800,3600];used={x['limit_seconds'] for x in previous}
-    limit=next((t for t in limits if t not in used),None)
+    previous=[x for x in attempts() if x.get('engine')=='forward-pass' and x.get('memory_gib',32)==a.memory_gib]
+    # Budget changes reopen timed-out frontiers; completed boards stay preserved.
+    used={x['limit_seconds'] for x in previous}
+    limit=a.job_seconds if not any(t>=a.job_seconds for t in used) else None
     if limit is None:return False
     if available()<peak_bytes(*min(feasible,key=lambda v:math.comb(sum(v),v[0])))+8*1024**3:
         record('waiting_for_memory');time.sleep(30);return True
     atomic(out/'control.json',{'job_seconds':limit,'note':'OS autopilot; no total deadline'})
     record('forward_pass',limit_seconds=limit,pending_feasible=len(feasible),next_candidates=[{'height':h,'width':w} for h,w in sorted(feasible,key=lambda v:math.comb(sum(v),v[0]))[:9]])
-    cmd=['python3','-u',str(scripts/'run_chomp_campaign.py'),'--solver',str(forward),'--output',str(out),'--unbounded','--job-seconds',str(limit),'--memory-gib','32','--workers','1','--quick-first','--retry-timeouts','--plotter',str(scripts/'plot_chomp_campaign.py')]
+    cmd=['python3','-u',str(scripts/'run_chomp_campaign.py'),'--solver',str(forward),'--output',str(out),'--unbounded','--job-seconds',str(limit),'--memory-gib',str(a.memory_gib),'--workers','1','--quick-first','--retry-timeouts','--plotter',str(scripts/'plot_chomp_campaign.py')]
     if (out/'quick-probes.json').exists():cmd+=['--extra-results',str(out/'quick-probes.json')]
     state,elapsed=execute(cmd,out/'autopilot-forward.log')
-    log_attempt({'engine':'forward-pass','state':state,'limit_seconds':limit,'elapsed_seconds':elapsed})
+    log_attempt({'engine':'forward-pass','state':state,'memory_gib':a.memory_gib,'limit_seconds':limit,'elapsed_seconds':elapsed})
     refresh();return True
 
 def sparse_step():
@@ -129,15 +133,15 @@ def sparse_step():
     for h in range(4,33):
         for w in range(h,63):
             if (h,w) in boards:continue
-            prior=last.get((h,w));duration=300 if prior is None else min(3600,prior['limit_seconds']*2)
-            if prior and prior['limit_seconds']>=3600:continue
-            options.append((0 if prior is None else 1+int(math.log2(max(1,prior['limit_seconds']//300))),math.comb(h+w,h),h,w,duration))
+            prior=last.get((h,w))
+            if prior and prior['limit_seconds']>=a.job_seconds and prior.get('cache_mib',1024)>=a.recursive_cache_mib:continue
+            options.append((0,math.comb(h+w,h),h,w,a.job_seconds))
     if not options:return False
     _,_,h,w,limit=min(options)
-    if available()<10*1024**3:record('waiting_for_memory');time.sleep(30);return True
+    if available()<a.recursive_cache_mib*1024**2+8*1024**3:record('waiting_for_memory');time.sleep(30);return True
     record('recursive_board',height=h,width=w,limit_seconds=limit,confirmed_boards=len(boards),next_candidates=[{'height':x[2],'width':x[3]} for x in sorted(options)[:9]])
     log_path=out/f'autopilot-recursive-{h}x{w}.stdout';log_path.unlink(missing_ok=True)
-    state,elapsed=execute(['nice','-n','10',str(recursive),'--yes','--board',str(h),str(w),'--cache-mib','1024'],log_path,limit,(h,w,len(boards)))
+    state,elapsed=execute(['nice','-n','10',str(recursive),'--yes','--board',str(h),str(w),'--cache-mib',str(a.recursive_cache_mib)],log_path,limit,(h,w,len(boards)))
     if state=='done':
         lines=[line for line in log_path.read_text().splitlines() if line.startswith(f'n={h}, m={w}:')]
         if len(lines)!=1:raise RuntimeError('Missing complete recursive opening answer')
@@ -148,10 +152,10 @@ def sparse_step():
         for hh,ww,mm,trans in [(h,w,moves,False),(w,h,sorted([[c,r] for r,c in moves]),True)]:
             previous=boards.get((hh,ww))
             if previous and previous['moves']!=mm:raise RuntimeError('Conflicting opening results')
-            boards[hh,ww]={'height':hh,'width':ww,'moves':mm,'source_job':f'autopilot-recursive-{h}x{w}','derived_transpose':trans,'engine':'bounded recursive','binary_sha256':hashes[str(recursive)],'cache_mib':1024}
+            boards[hh,ww]={'height':hh,'width':ww,'moves':mm,'source_job':f'autopilot-recursive-{h}x{w}','derived_transpose':trans,'engine':'bounded recursive','binary_sha256':hashes[str(recursive)],'cache_mib':a.recursive_cache_mib}
         data['boards']=sorted(boards.values(),key=lambda b:(b['height'],b['width']));data['updated_at']=stamp();atomic(out/'results.json',data)
         atomic(out/'status.json',{'state':'running','updated_at':stamp(),'budget_seconds':None,'remaining_seconds':None,'confirmed_boards':len(boards),'active':[],'jobs':[],'controller':'OS autopilot'})
-    log_attempt({'engine':'recursive','height':h,'width':w,'state':state,'limit_seconds':limit,'elapsed_seconds':elapsed})
+    log_attempt({'engine':'recursive','height':h,'width':w,'cache_mib':a.recursive_cache_mib,'state':state,'limit_seconds':limit,'elapsed_seconds':elapsed})
     if state=='done':refresh()
     return True
 
