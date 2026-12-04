@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "height": 6,
+      "width": 7,
+      "max_durfee": 6,
+      "all_in_class_profiles_checked": 1715,
+      "rank_bijection": true,
+      "independent_PN_agreement": true,
+      "chomp_fast_catalog_agreement": true
+    },
+    {
+      "height": 8,
+      "width": 9,
+      "max_durfee": 2,
+      "all_in_class_profiles_checked": 1080,
+      "rank_bijection": true,
+      "independent_PN_agreement": true,
+      "chomp_fast_catalog_agreement": true
+    },
+    {
+      "height": 8,
+      "width": 9,
+      "max_durfee": 3,
+      "all_in_class_profiles_checked": 5784,
+      "rank_bijection": true,
+      "independent_PN_agreement": true,
+      "chomp_fast_catalog_agreement": true
+    }
+  ],
+  "independent_PN_cached_states": 6442
+}

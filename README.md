@@ -319,3 +319,5 @@ A bounded one-hour survey uses the default forward engine, records complete winn
 The survey is supervised by the enabled user service `chomp-survey-autopilot.service`, independently of model responses. Gray cells show current priorities `P1`–`P9`; `*` marks an active target. These overlays never count as solved results. The service also synchronizes published figures as priorities/results change. [Operation and stopping instructions](docs/rectangle-survey.ja.md).
 
 [Four-row proof research](docs/four-row-proof-progress.ja.md): an exact finite check through n=1000, a proved common-child reply bound, and explicit counterexamples to overstrong proof generalizations. Unbounded four-row opening uniqueness remains unproved here.
+
+Research: [Durfee-bounded closed subspaces (Japanese)](docs/durfee-pruning.ja.md) gives a proof and experimental exact oracle for varied intermediate positions; it is not enabled in the default solver and does not solve the full 20×21 board.
