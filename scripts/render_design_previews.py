@@ -12,9 +12,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from plot_chomp_campaign import normalize,annotate_priorities
 
 THEMES={
- 'porcelain':dict(name='A / PORCELAIN',description='柔らかな青緑と、少数のアクセント。余白を生かした案。',bg='#FAF8F3',ink='#263D40',muted='#687A79',one='#B7D6CF',multiple='#D79963',three='#81639C',many='#A94E55',unknown='#E5E5E0',loss='#FFFFFF',grid='#FAF8F3',on_accent='#FFFFFF',priority='#334D50'),
- 'blueprint':dict(name='B / BLUEPRINT',description='青の濃淡で整理。2手・3手の場所を明確に読む案。',bg='#F7FAFD',ink='#20374E',muted='#6C7E90',one='#C8DEEF',multiple='#3574AF',three='#9B617C',many='#B74E4B',unknown='#E8EDF1',loss='#FFFFFF',grid='#F7FAFD',on_accent='#FFFFFF',priority='#29445E'),
- 'midnight':dict(name='C / MIDNIGHT',description='暗い背景に、金とラベンダー。画面で眺めるための案。',bg='#111C29',ink='#E8EFF4',muted='#94A6B6',one='#355B6C',multiple='#E0B16B',three='#B1A0E4',many='#DF857F',unknown='#26323F',loss='#F0F1ED',grid='#111C29',on_accent='#172432',priority='#D7E5F0')}
+ 'porcelain':dict(name='A / PORCELAIN',description='Muted teal, amber and plum. A quieter view of the search landscape.',bg='#FAF8F3',ink='#263D40',muted='#687A79',one='#B7D6CF',multiple='#D79963',three='#81639C',many='#A94E55',unknown='#E5E5E0',loss='#FFFFFF',grid='#FAF8F3',on_accent='#FFFFFF',priority='#334D50'),
+ 'blueprint':dict(name='B / BLUEPRINT',description='A blue palette with clear accents for multiple winning openings.',bg='#F7FAFD',ink='#20374E',muted='#6C7E90',one='#C8DEEF',multiple='#3574AF',three='#9B617C',many='#B74E4B',unknown='#E8EDF1',loss='#FFFFFF',grid='#F7FAFD',on_accent='#FFFFFF',priority='#29445E'),
+ 'midnight':dict(name='C / MIDNIGHT',description='Gold and lavender on a dark canvas. Designed for viewing on screen.',bg='#111C29',ink='#E8EFF4',muted='#94A6B6',one='#355B6C',multiple='#E0B16B',three='#B1A0E4',many='#DF857F',unknown='#26323F',loss='#F0F1ED',grid='#111C29',on_accent='#172432',priority='#D7E5F0')}
 
 
 def accent_ink(hex_color):
@@ -31,20 +31,20 @@ def accent_ink(hex_color):
 
 def render(cells,theme,png,svg):
  t=dict(theme,zero=theme['loss'])
- with plt.rc_context({'font.family':'Noto Sans CJK JP','svg.fonttype':'none','axes.unicode_minus':False}):
+ with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','axes.unicode_minus':False}):
   fig=plt.figure(figsize=(14,9),facecolor=t['bg'])
   fig.text(.065,.957,'CHOMP   /   VISUAL STUDY',fontsize=8,color=t['muted'],weight='medium')
-  fig.text(.065,.905,'勝ち初手の分布',fontsize=23,color=t['ink'],weight='bold')
+  fig.text(.065,.905,'Winning openings in Chomp',fontsize=23,color=t['ink'],weight='bold')
   fig.text(.935,.917,t['name'],ha='right',fontsize=12,color=t['ink'],weight='bold')
   fig.text(.065,.862,t['description'],fontsize=10,color=t['muted'])
   counts=Counter(c['category'] for c in cells)
-  legend=[('one','1手'),('multiple','2手'),('three','3手'),('unknown','未探索'),('loss','1×1：負け')]
-  if counts['many']:legend.insert(3,('many','4手以上'))
+  legend=[('one','1 winning move'),('multiple','2 winning moves'),('three','3 winning moves'),('unknown','Unresolved'),('loss','1×1: losing')]
+  if counts['many']:legend.insert(3,('many','4+ winning moves'))
   for i,(cat,label) in enumerate(legend):
    x=.065+i*.18
    fig.add_artist(Rectangle((x,.803),.013,.014,transform=fig.transFigure,facecolor=t[cat],edgecolor=t['muted'] if cat=='loss' else 'none',linewidth=.5))
    fig.text(x+.02,.804,label,fontsize=10,color=t['ink'])
-   fig.text(x+.02,.781,f"{counts[cat]:,} マス",fontsize=7.5,color=t['muted'])
+   fig.text(x+.02,.781,f"{counts[cat]:,} boards",fontsize=7.5,color=t['muted'])
   ax=fig.add_axes([.065,.178,.87,.555],facecolor=t['bg'])
   ax.set_xlim(.5,62.5);ax.set_ylim(32.5,.5);ax.set_aspect('equal')
   for c in cells:
@@ -60,14 +60,14 @@ def render(cells,theme,png,svg):
   ticks=[1,5,10,15,20,25,30,35,40,45,50,55,60,62]
   ax.set_xticks(ticks);ax.set_yticks([1,5,10,15,20,25,30,32])
   ax.tick_params(axis='both',length=0,pad=7,labelsize=8,colors=t['muted'])
-  ax.set_xlabel('幅  w',color=t['muted'],fontsize=9,labelpad=10)
-  ax.set_ylabel('高さ  h',color=t['muted'],fontsize=9,labelpad=10)
+  ax.set_xlabel('Width  w',color=t['muted'],fontsize=9,labelpad=10)
+  ax.set_ylabel('Height  h',color=t['muted'],fontsize=9,labelpad=10)
   for spine in ax.spines.values():spine.set_visible(False)
   fig.add_artist(plt.Line2D([.065,.935],[.125,.125],transform=fig.transFigure,color=t['unknown'],linewidth=1))
-  fig.text(.065,.091,'数字は勝ち初手の個数。1手の数字と転置記号は省略し、分布を優先。',fontsize=8,color=t['muted'])
-  fig.text(.065,.064,'P1–P9：探索の優先順位。枠付きは実行中。灰色は結果が未確定のまま。',fontsize=8,color=t['muted'])
+  fig.text(.065,.091,'Numbers = winning moves. Single-move labels and transpose marks omitted.',fontsize=8,color=t['muted'])
+  fig.text(.065,.064,'P1–P9 = priority; outlined = running; gray = unresolved.',fontsize=8,color=t['muted'])
   fig.text(.935,.091,'DESIGN PREVIEW',ha='right',fontsize=8,color=t['muted'],weight='bold')
-  fig.text(.935,.064,'実験中の図とは別の固定スナップショット',ha='right',fontsize=8,color=t['muted'])
+  fig.text(.935,.064,'Fixed snapshot / separate from the live experiment',ha='right',fontsize=8,color=t['muted'])
   fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg']);plt.close(fig)
   svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
 

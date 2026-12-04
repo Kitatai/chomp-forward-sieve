@@ -72,7 +72,7 @@
   "themes": {
     "porcelain": {
       "name": "A / PORCELAIN",
-      "description": "柔らかな青緑と、少数のアクセント。余白を生かした案。",
+      "description": "Muted teal, amber and plum. A quieter view of the search landscape.",
       "bg": "#FAF8F3",
       "ink": "#263D40",
       "muted": "#687A79",
@@ -88,7 +88,7 @@
     },
     "blueprint": {
       "name": "B / BLUEPRINT",
-      "description": "青の濃淡で整理。2手・3手の場所を明確に読む案。",
+      "description": "A blue palette with clear accents for multiple winning openings.",
       "bg": "#F7FAFD",
       "ink": "#20374E",
       "muted": "#6C7E90",
@@ -104,7 +104,7 @@
     },
     "midnight": {
       "name": "C / MIDNIGHT",
-      "description": "暗い背景に、金とラベンダー。画面で眺めるための案。",
+      "description": "Gold and lavender on a dark canvas. Designed for viewing on screen.",
       "bg": "#111C29",
       "ink": "#E8EFF4",
       "muted": "#94A6B6",
