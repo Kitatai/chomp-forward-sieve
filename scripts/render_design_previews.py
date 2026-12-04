@@ -33,11 +33,10 @@ def render(cells,theme,png,svg):
  t=dict(theme,zero=theme['loss'])
  with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','axes.unicode_minus':False}):
   fig=plt.figure(figsize=(14,9.4),facecolor=t['bg'])
-  fig.text(.065,.935,'Winning openings in Chomp',fontsize=20,color=t['ink'],weight='bold')
+  fig.text(.065,.925,'Number of Winning First Moves by Chomp Board Size',fontsize=17,color=t['ink'],weight='bold')
   counts=Counter(c['category'] for c in cells)
   legend=[('one','1 winning move'),('multiple','2 winning moves'),('three','3 winning moves'),('unknown','Unresolved'),('loss','1×1: losing')]
   if counts['many']:legend.insert(3,('many','4+ winning moves'))
-  fig.text(.065,.898,'Number of winning first moves by board size',fontsize=10,color=t['muted'])
   positions=[.065,.25,.45,.65,.84] if len(legend)==5 else [.065,.22,.38,.54,.70,.85]
   for x,(cat,label) in zip(positions,legend):
    fig.add_artist(Rectangle((x,.864),.013,.014,transform=fig.transFigure,facecolor=t[cat],edgecolor=t['muted'] if cat=='loss' else 'none',linewidth=.5))
