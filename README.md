@@ -6,7 +6,15 @@ An experimental C++20 solver that classifies rectangular Chomp positions with a 
 
 The forward engine is a reimplementation informed directly by the documentation **and source** of [George Yancey's chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast). Its algorithm and several concrete design choices come from that work; see the detailed attribution below.
 
-## Latest CLI default: block-streaming absorption
+## Experimental fixed-checkpoint segmentation
+
+The new `chomp_segmented` keeps completion flags through width C, segments later blocks, and replays all later P sources from a bounded temporary file. It uses exact classification without sampling or approximate position matching. For 21×22 with C=20, its principal-array allocation is **34.46 GB**, versus 67.28 GB for the deferred default. That target has not been run; speed and RSS superiority, including against chomp-fast, remain unmeasured.
+
+The C++ implementation passed 100 configurations checking complete P catalogs and every subrectangle opening, with ASan/UBSan checks. Complete catalogs also match pinned chomp-fast on ten supported boards. [Design, correctness proof, attribution, and resource limits](docs/checkpoint-segmentation.ja.md). A dedicated sequence runs 19×22, then 20×22 and 21×22 on one core under a 45 GB OS memory cap, without time limits. It then advances through other unsolved memory-feasible candidates in state-count order. Only successful exact results update the atlas; failures stop the queue. The experimental engine is not the CLI default.
+
+The default engine now also grows completion flags lazily and shares their arena with work storage. Its 20×21 principal arrays require 17.23 GB; that experiment completed. The following table records the earlier streaming variant, before deferred arena sharing.
+
+## Block-streaming absorption: earlier measurements
 
 The CLI reuses work storage per top-row length and borrows the absorption mask for the final block. All winning openings and the complete P catalog are preserved. Use `--retain-positions` for the original stored-position mode; the C++ library still defaults to retained storage.
 
@@ -18,7 +26,7 @@ One worker, GCC13.3 native/LTO, complete P catalog output included, five rotated
 |12×24|3.546s / 202.5MiB|3.381s / 87.5MiB|7.782s / 152.8MiB|
 |16×17|4.371s / 210.1MiB|4.199s / 106.9MiB|7.967s / 142.7MiB|
 
-Every complete catalog matched byte-for-byte. Time fell by about 4–6% and peak RSS by 49–65% against the previous solver. The principal-array estimate for 20×21 falls from about 50.05 to 25.03 GB; that target has not been run. [Proof](docs/streaming-forward.ja.md), [measurements and pinned chomp-fast comparison](docs/streaming-forward-benchmark.ja.md).
+Every complete catalog matched byte-for-byte. Time fell by about 4–6% and peak RSS by 49–65% against the previous solver. At that stage, the principal-array estimate for 20×21 fell from about 50.05 to 25.03 GB. [Proof](docs/streaming-forward.ja.md), [measurements and pinned chomp-fast comparison](docs/streaming-forward-benchmark.ja.md).
 
 ## Retained absorption mode (previous CLI default)
 

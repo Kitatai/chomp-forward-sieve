@@ -1,0 +1,28 @@
+{
+  "board": [
+    20,
+    21
+  ],
+  "engine": "streaming-deferred",
+  "workers": 1,
+  "scope": "all 420 rectangle opening lists; no P catalog output",
+  "solver_sha256": "685e068b2530249786570f539d294c3c816c5736885114d2dc27ecd8707cd082",
+  "compiler": "GCC13.3 Release -O3 -DNDEBUG -march=native LTO C++20",
+  "repetitions": 1,
+  "benchmark_comparison": false,
+  "chomp_fast_same_board": "not measured",
+  "major_array_bytes": 17230816112,
+  "max_rss_kib": 16829380,
+  "wall_seconds_including_wrapper": 1478.6810137508437,
+  "child_elapsed_seconds": 1478.61,
+  "P_count": 1138440317,
+  "winning_moves_zero_based": [
+    [
+      8,
+      8
+    ]
+  ],
+  "full_catalog_verified_on_this_board": false,
+  "overlap_check": "all existing overlapping rectangle answers checked before result import",
+  "state": "done"
+}

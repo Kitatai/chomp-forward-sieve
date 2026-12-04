@@ -13,10 +13,12 @@ def bitmap_bytes(h,w):
 def working_bitmap_bytes(h,w,streaming=True):
     if not streaming:return bitmap_bytes(h,w)
     return 8*((math.comb(h+w-2,h-1)+63)//64) if w>1 else 0
-def peak_bytes(h,w,streaming=True):
+def peak_bytes(h,w,streaming=True,deferred=True):
     auxiliary=8*((math.comb(h+w-1,h-1)+63)//64)+8
     # Decoder plus a conservative allowance for opening summaries and output.
-    return working_bitmap_bytes(h,w,streaming)+auxiliary+256*1024+(1024*1024+64*1024 if streaming else 0)
+    work=working_bitmap_bytes(h,w,streaming)
+    major=max(auxiliary,2*work) if streaming and deferred else work+auxiliary
+    return major+256*1024+(1024*1024+64*1024 if streaming else 0)
 
 def parse_results(path,h,w):
     found={}
@@ -37,22 +39,35 @@ def parse_results(path,h,w):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--solver',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--no-job-time-limit',action='store_true',help='Disable per-job timeout and ignore control.json time limits')
     p.add_argument('--seconds',type=int,default=3600);p.add_argument('--job-seconds',type=int,default=300)
     p.add_argument('--memory-gib',type=float,default=8);p.add_argument('--workers',type=int,default=2)
     p.add_argument('--quick-first',action='store_true',help='Uncovered rectangles in ascending state count, excluding overlapping active bounds')
     p.add_argument('--extra-results',type=Path)
+    p.add_argument('--only',help='Run only this HxW rectangle')
+    p.add_argument('--stop-file',type=Path,help='Separate stop marker for a dedicated job')
+    p.add_argument('--solver-arg',action='append',default=[])
+    p.add_argument('--checkpoint',type=int,help='Experimental segmented binary: fixed checkpoint width; requires --only')
+    p.add_argument('--eager-absorption',action='store_true',help='Use separate streaming work and eagerly expanded mask')
     p.add_argument('--retain-positions',action='store_true',help='Use the original full retained-position bitmap instead of streaming')
     p.add_argument('--retry-timeouts',action='store_true',help='Retry earlier timeouts, for example with one worker')
     p.add_argument('--unbounded',action='store_true',help='No global deadline; stop when the feasible queue finishes or STOP is written')
     p.add_argument('--plotter',type=Path);p.add_argument('--reference',type=Path);p.add_argument('--reference-source',type=Path)
     args=p.parse_args()
     if min(args.seconds,args.job_seconds,args.memory_gib,args.workers)<=0:p.error('Budgets must be positive')
+    if args.no_job_time_limit:args.job_seconds=None
     streaming=not args.retain_positions
-    estimate_peak=lambda h,w:peak_bytes(h,w,streaming)
-    work_bytes=lambda h,w:working_bitmap_bytes(h,w,streaming)
+    deferred=streaming and not args.eager_absorption
+    forward_mode='streaming-deferred' if deferred else 'streaming-eager' if streaming else 'retained'
+    if args.checkpoint is not None and (not args.only or args.checkpoint<1):p.error('--checkpoint requires --only and a positive width')
+    forward_mode=f'checkpoint-segmented-{args.checkpoint}' if args.checkpoint else forward_mode
+    work_bytes=lambda h,w:8*((math.comb(h-1+args.checkpoint,h-1)+63)//64) if args.checkpoint else working_bitmap_bytes(h,w,streaming)
+    estimate_peak=lambda h,w:2*work_bytes(h,w)+64*1024*1024 if args.checkpoint else peak_bytes(h,w,streaming,deferred)
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True);solver=args.solver.resolve()
+    stop_file=args.stop_file.resolve() if args.stop_file else out/'STOP'
     control_path=out/'control.json'
     def refresh_limit():
+        if args.no_job_time_limit:return
         if control_path.exists():
             limit=json.loads(control_path.read_text()).get('job_seconds',args.job_seconds)
             if type(limit) is not int or limit<=0:raise ValueError('Invalid per-job time limit')
@@ -79,8 +94,14 @@ def main():
             w-=1;reason='smaller width after earlier timeout'
         if w<h:return
         if (h,w) in planned or estimate_peak(h,w)>memory or h+w>63:return
-        planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':work_bytes(h,w),'full_bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':estimate_peak(h,w),'forward_mode':'streaming' if streaming else 'retained'})
-    if args.quick_first:
+        planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':work_bytes(h,w),'full_bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':estimate_peak(h,w),'forward_mode':forward_mode})
+    if args.only:
+        h,w=map(int,args.only.lower().split('x'))
+        if h<1 or w<h or h+w>63:p.error('Invalid dedicated HxW rectangle')
+        if args.checkpoint and args.checkpoint>=w:p.error('Checkpoint must be smaller than width')
+        add(h,w,'explicit dedicated rectangle')
+        if not jobs:p.error('Dedicated rectangle exceeds memory budget or is blocked; use --retry-timeouts when appropriate')
+    elif args.quick_first:
         for h in range(4,32):
             for w in range(h,64-h):
                 if (h,w) not in boards:add(h,w,'quick first: ascending full-state count')
@@ -95,7 +116,7 @@ def main():
             if valid:frontier.append((h,max(valid)))
         for h,w in sorted(frontier,reverse=True):add(h,w,'memory-bounded frontier')
     metadata={'started_at':utc(),'budget_seconds':None if args.unbounded else args.seconds,'per_job_limit_seconds':args.job_seconds,'workers':args.workers,'per_job_bitmap_cap_gib':args.memory_gib,'solver':str(solver),'solver_sha256':hashlib.sha256(solver.read_bytes()).hexdigest(),'pid':os.getpid(),'reference_comparison':'benchmark.json; separate serial matched catalog task, not concurrent survey job timing','priority':'ascending state count; incomparable concurrent jobs' if args.quick_first else 'original boundary order','coordinates':'zero-based; (0,0) poison','transpose':'exact symmetry, marked as derived; no guessed cells'}
-    metadata['forward_mode']='streaming' if streaming else 'retained'
+    metadata['forward_mode']=forward_mode
     metadata['unbounded']=args.unbounded
     metadata['campaign_started_at']=previous_manifest.get('campaign_started_at',previous_manifest.get('started_at',metadata['started_at']))
     metadata['campaign_budget_seconds']=None if args.unbounded else previous_manifest.get('campaign_budget_seconds',previous_manifest.get('budget_seconds',args.seconds))
@@ -120,7 +141,7 @@ def main():
             try:subprocess.run(cmd,stdout=log,stderr=log,timeout=min(180,max(1,deadline-time.monotonic())),check=True)
             except Exception as e:log.write(str(e)+'\n')
     try:
-        while time.monotonic()<deadline and not (out/'STOP').exists():
+        while time.monotonic()<deadline and not stop_file.exists():
             refresh_limit()
             if metadata['per_job_limit_seconds']!=args.job_seconds:
                 metadata['per_job_limit_seconds']=args.job_seconds
@@ -128,7 +149,7 @@ def main():
             now=time.monotonic()
             for item in list(active):
                 proc=item['proc'];job=item['job'];code=proc.poll()
-                if code is None and now-item['start']>=args.job_seconds:
+                if code is None and args.job_seconds is not None and now-item['start']>=args.job_seconds:
                     os.killpg(proc.pid,signal.SIGTERM);job['state']='timeout'
                     try:proc.wait(timeout=3)
                     except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
@@ -169,7 +190,10 @@ def main():
                 available=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
                 if available<estimate_peak(h,w)+8*1024**3:break
                 path=out/f'{h}x{w}.stdout';log=path.open('w');rss=out/f'{h}x{w}.rss'
-                cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--bitmap-mib',str(max(1,(work_bytes(h,w)+1048575)//1048576)),'--streaming' if streaming else '--retain-positions']
+                cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--bitmap-mib',str(max(1,(work_bytes(h,w)+1048575)//1048576)),'--streaming' if streaming else '--retain-positions',*(['--deferred-absorption' if deferred else '--eager-absorption'] if streaming else []),*args.solver_arg]
+                if args.checkpoint:
+                    scratch=out/'scratch';scratch.mkdir(exist_ok=True)
+                    cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--checkpoint',str(args.checkpoint),'--memory-bytes',str(memory),'--scratch-dir',str(scratch),*args.solver_arg]
                 proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
                 job['state']='running';job['started_at']=utc();job['command']=cmd
                 active.append({'proc':proc,'job':job,'log':log,'path':path,'start':time.monotonic()})
@@ -185,6 +209,6 @@ def main():
                 except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
             item['log'].close();item['job']['state']='interrupted';item['job']['elapsed_seconds']=time.monotonic()-item['start']
         active.clear()
-        final='stopped' if (out/'STOP').exists() else 'budget_expired' if time.monotonic()>=deadline else 'complete'
+        final='stopped' if stop_file.exists() else 'budget_expired' if time.monotonic()>=deadline else 'complete'
         persist(final);print(utc(),final,'confirmed boards',len(boards),flush=True)
 if __name__=='__main__':main()

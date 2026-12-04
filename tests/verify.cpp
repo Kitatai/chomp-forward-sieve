@@ -234,12 +234,15 @@ int main()
                             std::pair{62,1},std::pair{1,1}}) {
             ForwardSieve expected(bounds.first,bounds.second,16*1024*1024);
             std::ostringstream original; expected.run(&original);
-            for (unsigned tail : {0u,4u}) {
+            for (unsigned tail : {0u,4u}) for (bool deferred : {false,true}) {
                 ForwardSieveOptions streaming; streaming.streaming=true; streaming.tail_rows=tail;
+                streaming.deferred_absorption=deferred;
                 ForwardSieve compact(bounds.first,bounds.second,16*1024*1024,streaming);
                 std::ostringstream actual; compact.run(&actual);
                 require(actual.str()==original.str(),"Streaming changed complete P catalog");
                 require(compact.losing_count()==expected.losing_count(),"Streaming P count differs");
+                require(compact.peak_bitmap_bytes() <= uint64_t(compact.bitmap_bytes())+compact.absorption_mask_bytes(),
+                        "Shared bitmap arena exceeded the separate-view capacity");
                 for(int h=1;h<=bounds.first;++h)for(int w=1;w<=bounds.second;++w)
                     require(compact.opening_moves(h,w)==expected.opening_moves(h,w),
                             "Streaming missed or added a winning opening");

@@ -6,6 +6,7 @@
       "mode": "default",
       "main_bytes": 0,
       "mask_bytes": 16,
+      "arena_bytes": 16,
       "all_openings_match": true
     },
     {
@@ -14,6 +15,16 @@
       "mode": "streaming",
       "main_bytes": 0,
       "mask_bytes": 16,
+      "arena_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 1,
+      "mode": "eager",
+      "main_bytes": 0,
+      "mask_bytes": 16,
+      "arena_bytes": 16,
       "all_openings_match": true
     },
     {
@@ -22,6 +33,7 @@
       "mode": "retained",
       "main_bytes": 8,
       "mask_bytes": 16,
+      "arena_bytes": 24,
       "all_openings_match": true
     },
     {
@@ -30,6 +42,7 @@
       "mode": "default",
       "main_bytes": 8,
       "mask_bytes": 16,
+      "arena_bytes": 16,
       "all_openings_match": true
     },
     {
@@ -38,6 +51,16 @@
       "mode": "streaming",
       "main_bytes": 8,
       "mask_bytes": 16,
+      "arena_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 1,
+      "width": 7,
+      "mode": "eager",
+      "main_bytes": 8,
+      "mask_bytes": 16,
+      "arena_bytes": 24,
       "all_openings_match": true
     },
     {
@@ -46,6 +69,7 @@
       "mode": "retained",
       "main_bytes": 8,
       "mask_bytes": 16,
+      "arena_bytes": 24,
       "all_openings_match": true
     },
     {
@@ -54,6 +78,7 @@
       "mode": "default",
       "main_bytes": 0,
       "mask_bytes": 16,
+      "arena_bytes": 16,
       "all_openings_match": true
     },
     {
@@ -62,6 +87,16 @@
       "mode": "streaming",
       "main_bytes": 0,
       "mask_bytes": 16,
+      "arena_bytes": 16,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 1,
+      "mode": "eager",
+      "main_bytes": 0,
+      "mask_bytes": 16,
+      "arena_bytes": 16,
       "all_openings_match": true
     },
     {
@@ -70,6 +105,7 @@
       "mode": "retained",
       "main_bytes": 8,
       "mask_bytes": 16,
+      "arena_bytes": 24,
       "all_openings_match": true
     },
     {
@@ -78,6 +114,7 @@
       "mode": "default",
       "main_bytes": 64,
       "mask_bytes": 112,
+      "arena_bytes": 128,
       "all_openings_match": true
     },
     {
@@ -86,6 +123,16 @@
       "mode": "streaming",
       "main_bytes": 64,
       "mask_bytes": 112,
+      "arena_bytes": 128,
+      "all_openings_match": true
+    },
+    {
+      "height": 6,
+      "width": 7,
+      "mode": "eager",
+      "main_bytes": 64,
+      "mask_bytes": 112,
+      "arena_bytes": 176,
       "all_openings_match": true
     },
     {
@@ -94,6 +141,7 @@
       "mode": "retained",
       "main_bytes": 216,
       "mask_bytes": 112,
+      "arena_bytes": 328,
       "all_openings_match": true
     },
     {
@@ -102,6 +150,7 @@
       "mode": "default",
       "main_bytes": 216,
       "mask_bytes": 384,
+      "arena_bytes": 432,
       "all_openings_match": true
     },
     {
@@ -110,6 +159,16 @@
       "mode": "streaming",
       "main_bytes": 216,
       "mask_bytes": 384,
+      "arena_bytes": 432,
+      "all_openings_match": true
+    },
+    {
+      "height": 7,
+      "width": 8,
+      "mode": "eager",
+      "main_bytes": 216,
+      "mask_bytes": 384,
+      "arena_bytes": 600,
       "all_openings_match": true
     },
     {
@@ -118,6 +177,7 @@
       "mode": "retained",
       "main_bytes": 808,
       "mask_bytes": 384,
+      "arena_bytes": 1192,
       "all_openings_match": true
     },
     {
@@ -126,6 +186,7 @@
       "mode": "default",
       "main_bytes": 8,
       "mask_bytes": 248,
+      "arena_bytes": 248,
       "all_openings_match": true
     },
     {
@@ -134,6 +195,16 @@
       "mode": "streaming",
       "main_bytes": 8,
       "mask_bytes": 248,
+      "arena_bytes": 248,
+      "all_openings_match": true
+    },
+    {
+      "height": 61,
+      "width": 2,
+      "mode": "eager",
+      "main_bytes": 8,
+      "mask_bytes": 248,
+      "arena_bytes": 256,
       "all_openings_match": true
     },
     {
@@ -142,11 +213,12 @@
       "mode": "retained",
       "main_bytes": 248,
       "mask_bytes": 248,
+      "arena_bytes": 496,
       "all_openings_match": true
     }
   ],
   "20x21_estimate_only": {
-    "streaming_peak_bytes": 25027085376,
+    "streaming_peak_bytes": 17232192368,
     "retained_peak_bytes": 50051680368
   },
   "20x21_was_not_run": true

@@ -17,6 +17,9 @@ struct ForwardSieveOptions {
     bool absorption_mask = true;
     bool projected = false;
     bool streaming = false;
+    bool deferred_absorption = true;
+    bool retain_checkpoint = false; // Internal experimental segmented-prefix mode.
+    std::ostream *progress = nullptr;
     int opening_height = 0, opening_width = 0; // Zero means all rectangles.
     std::size_t completion_table_bytes = 256 * 1024 * 1024;
 };
@@ -40,6 +43,8 @@ public:
     bool huge_page_advice() const { return huge_page_advice_; }
     bool uses_absorption_mask() const { return absorption_enabled_; }
     std::size_t absorption_mask_bytes() const { return absorption_bytes_; }
+    bool uses_deferred_absorption() const { return options_.streaming && options_.deferred_absorption; }
+    uint64_t peak_bitmap_bytes() const { return arena_bytes_ ? arena_bytes_ : uint64_t(bytes_)+absorption_bytes_; }
     unsigned completion_value(const std::vector<int> &tail) const;
     std::size_t completion_table_bytes() const { return completion_.size(); }
     uint64_t absorbed_tails() const { return absorbed_tails_; }
@@ -47,12 +52,14 @@ public:
     uint64_t last_opening_probes() const { return opening_probes_; }
     std::size_t catalog_buffer_bytes() const { return catalog_buffer_bytes_; }
 private:
+    friend class SegmentedForwardSieve;
     int height_, width_;
     uint64_t states_, losing_ = 0;
     std::size_t bytes_;
     bool complete_ = false;
     bool absorption_enabled_ = false;
-    std::size_t absorption_bytes_ = 0;
+    std::size_t absorption_bytes_ = 0, arena_bytes_ = 0;
+    uint64_t *completion_marks_ = nullptr; // View: separately owned mask or shared arena.
     std::unique_ptr<uint64_t, decltype(&std::free)> completed_tails_{nullptr, &std::free};
     ForwardSieveOptions options_;
     unsigned tail_rows_ = 0;
@@ -71,6 +78,8 @@ private:
     std::vector<std::vector<std::pair<int,int>>> streamed_openings_;
     void run_streaming(std::ostream *catalog);
     void capture_opening();
+    void grow_completion_mask(int top, uint64_t count);
+    void copy_completion_bits(uint64_t source, uint64_t target, uint64_t count);
     void run_absorbing(std::ostream *catalog);
     void record_completion(uint64_t rank);
     void extend_completion(int row, int end, int minimum, int maximum, uint64_t rank);

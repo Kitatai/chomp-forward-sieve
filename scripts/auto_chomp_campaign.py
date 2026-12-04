@@ -23,7 +23,7 @@ def read(name,default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 def record(mode,**extra):
-    atomic(out/'autopilot.json',{'updated_at':stamp(),'pid':os.getpid(),'mode':mode,'stop_file':str(STOP),'global_deadline':None,'display_height':32,'display_width':62,'forward_mode':'streaming','bulk_bitmap_cap_gib':a.memory_gib,'recursive_cache_mib':a.recursive_cache_mib,'per_job_limit_seconds':a.job_seconds,**extra})
+    atomic(out/'autopilot.json',{'updated_at':stamp(),'pid':os.getpid(),'mode':mode,'stop_file':str(STOP),'global_deadline':None,'display_height':32,'display_width':62,'forward_mode':'streaming-deferred','bulk_bitmap_cap_gib':a.memory_gib,'recursive_cache_mib':a.recursive_cache_mib,'per_job_limit_seconds':a.job_seconds,**extra})
 
 def available():
     return next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
@@ -110,7 +110,7 @@ def bulk_pass():
     _,boards=known()
     feasible=[(h,w) for h in range(4,32) for w in range(h,64-h) if (h,w) not in boards and peak_bytes(h,w)<=a.memory_gib*1024**3]
     if not feasible:return False
-    previous=[x for x in attempts() if x.get('engine')=='forward-pass' and x.get('memory_gib',32)==a.memory_gib and x.get('forward_mode')=='streaming' and x.get('binary_sha256')==hashes[str(forward)]]
+    previous=[x for x in attempts() if x.get('engine')=='forward-pass' and x.get('memory_gib',32)==a.memory_gib and x.get('forward_mode')=='streaming-deferred' and x.get('binary_sha256')==hashes[str(forward)]]
     # Budget changes reopen timed-out frontiers; completed boards stay preserved.
     used={x['limit_seconds'] for x in previous}
     limit=a.job_seconds if not any(t>=a.job_seconds for t in used) else None
@@ -122,7 +122,7 @@ def bulk_pass():
     cmd=['python3','-u',str(scripts/'run_chomp_campaign.py'),'--solver',str(forward),'--output',str(out),'--unbounded','--job-seconds',str(limit),'--memory-gib',str(a.memory_gib),'--workers','1','--quick-first','--retry-timeouts','--plotter',str(scripts/'plot_chomp_campaign.py')]
     if (out/'quick-probes.json').exists():cmd+=['--extra-results',str(out/'quick-probes.json')]
     state,elapsed=execute(cmd,out/'autopilot-forward.log')
-    log_attempt({'engine':'forward-pass','forward_mode':'streaming','binary_sha256':hashes[str(forward)],'state':state,'memory_gib':a.memory_gib,'limit_seconds':limit,'elapsed_seconds':elapsed})
+    log_attempt({'engine':'forward-pass','forward_mode':'streaming-deferred','binary_sha256':hashes[str(forward)],'state':state,'memory_gib':a.memory_gib,'limit_seconds':limit,'elapsed_seconds':elapsed})
     refresh();return True
 
 def sparse_step():

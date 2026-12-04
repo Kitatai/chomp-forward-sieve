@@ -28,6 +28,8 @@ add_executable(chomp_core experiments/core_main.cpp)
 target_link_libraries(chomp_core core_family)
 add_executable(chomp_forward experiments/forward_main.cpp)
 target_link_libraries(chomp_forward forward_sieve)
+add_executable(chomp_segmented experiments/segmented_forward.cpp)
+target_link_libraries(chomp_segmented forward_sieve)
 
 foreach(target ferrers_key memo_table row_state search solve chomp_enum forward_sieve chomp_forward)
     target_compile_definitions(${target} PRIVATE
@@ -44,6 +46,12 @@ if(BUILD_TESTING)
         src/row_state.cpp src/search.cpp src/solve.cpp src/forward_sieve.cpp src/core_family.cpp)
     target_compile_definitions(chomp_verify PRIVATE CHOMP_N_GRID_SIZE=6 CHOMP_M_GRID_SIZE=7)
     add_test(NAME exhaustive_verification COMMAND chomp_verify)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME segmented_exactness COMMAND ${Python3_EXECUTABLE}
+            ${PROJECT_SOURCE_DIR}/experiments/verify_segmented_cli.py
+            --segmented $<TARGET_FILE:chomp_segmented> --solver $<TARGET_FILE:chomp_forward>)
+    endif()
     add_test(NAME rectangle_research_order COMMAND chomp_rectangle_research 6 7 2 1 ${CMAKE_CURRENT_BINARY_DIR}/rectangle-research-small.json)
     add_test(NAME durfee_research_order COMMAND chomp_durfee_research 6 7 3 ${CMAKE_CURRENT_BINARY_DIR}/durfee-research-small.json)
     add_test(NAME four_row_research_oracle COMMAND chomp_four_research 20 ${CMAKE_CURRENT_BINARY_DIR}/four-row-research-20.json)

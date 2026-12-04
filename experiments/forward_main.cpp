@@ -30,6 +30,7 @@ int main(int argc, char **argv)
                 std::cout << "Usage: chomp_forward (--max H W | --board H W) [--bitmap-mib MiB] [--catalog NEW_FILE]\n"
                              "                     [--decode-tail 0..4] [--no-prefix-cache] [--no-huge-pages] [--no-absorption-mask]\n"
                              "                     [--streaming | --retain-positions | --projected] [--completion-mib MiB]\n"
+                             "                     [--deferred-absorption | --eager-absorption] [--progress]\n"
                              "Single-thread forward sieve; streaming by default; optional raw P catalog; no resume.\n"
                              "The work-bitmap budget is 256 MiB; absorption storage is additional.\n"
                              "Use --retain-positions for the full bitmap, --no-absorption-mask for legacy. Coordinates are zero-based.\n";
@@ -40,6 +41,9 @@ int main(int argc, char **argv)
                 single = arg == "--board";
                 height = positive(argv[++i]); width = positive(argv[++i]);
             }
+            else if (arg == "--progress") options.progress=&std::cerr;
+            else if (arg == "--eager-absorption") options.deferred_absorption=false;
+            else if (arg == "--deferred-absorption") options.deferred_absorption=true;
             else if (arg == "--streaming") {options.streaming = true;explicit_mode=true;}
             else if (arg == "--retain-positions") {options.streaming = false;explicit_mode=true;}
             else if (arg == "--no-absorption-mask") options.absorption_mask = false;
@@ -84,6 +88,7 @@ int main(int argc, char **argv)
                   << ", decode table bytes: " << sieve.decode_table_bytes()
                   << ", huge-page advice: " << (sieve.huge_page_advice() ? "accepted" : "inactive") << std::endl;
         std::cout << "Absorption bitmap bytes: " << sieve.absorption_mask_bytes() << std::endl;
+        std::cout << "Peak bitmap arena bytes: " << sieve.peak_bitmap_bytes() << std::endl;
         if (options.projected)
             std::cout << "Completion table bytes: " << sieve.completion_table_bytes() << std::endl;
         std::ofstream catalog;
