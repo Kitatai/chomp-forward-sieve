@@ -44,7 +44,7 @@ def render(cells,theme,png,svg):
    x=.065+i*.18
    fig.add_artist(Rectangle((x,.803),.013,.014,transform=fig.transFigure,facecolor=t[cat],edgecolor=t['muted'] if cat=='loss' else 'none',linewidth=.5))
    fig.text(x+.02,.804,label,fontsize=10,color=t['ink'])
-   fig.text(x+.02,.781,f"{counts[cat]:,} boards",fontsize=7.5,color=t['muted'])
+   fig.text(x+.02,.781,f"{counts[cat]:,} {'board' if counts[cat]==1 else 'boards'}",fontsize=7.5,color=t['muted'])
   ax=fig.add_axes([.065,.178,.87,.555],facecolor=t['bg'])
   ax.set_xlim(.5,62.5);ax.set_ylim(32.5,.5);ax.set_aspect('equal')
   for c in cells:
