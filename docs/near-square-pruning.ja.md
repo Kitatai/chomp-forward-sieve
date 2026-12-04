@@ -54,7 +54,7 @@ cmake --build build/native --target chomp_verify chomp_enum
 /usr/bin/ctest --test-dir build/native --output-on-failure
 ```
 
-[有限検証集計](../results/research/near-square-projection-check.json)。chomp-fastとの同条件ベンチマークは未実施であり、本変更について速度・メモリの優位は主張しない。
+[有限検証集計](../results/research/near-square-projection-check.json)。後続の[速度測定](projection-benchmark.ja.md)では再帰版の短縮は中央値約0.13〜2.14%で、大幅高速化は確認できなかった。chomp-fastと既定全局面版も並べ、処理範囲を区別して記録した。
 
 ## 初期盤面そのものを省略するための課題
 
