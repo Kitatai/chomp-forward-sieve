@@ -4,6 +4,7 @@
 #include "forward_sieve.hpp"
 #include "memo_table.hpp"
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <limits>
 #include <ostream>
@@ -23,14 +24,27 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, For
     const uint64_t completion_count = static_cast<uint64_t>(n_choose_k(height + width - 1,height - 1));
     if (options_.projected && completion_count > options_.completion_table_bytes)
         throw std::invalid_argument("Projected completion table exceeds its separate memory budget");
+    if (options_.opening_height < 0 || options_.opening_width < 0 ||
+        options_.opening_height > height || options_.opening_width > width ||
+        bool(options_.opening_height) != bool(options_.opening_width))
+        throw std::invalid_argument("Invalid opening capture bounds");
+    if (options_.streaming && (!options_.absorption_mask || options_.projected))
+        throw std::invalid_argument("Streaming requires absorption mode");
     states_ = static_cast<uint64_t>(n_choose_k(height + width, height));
-    const uint64_t words = (states_ + 63) / 64;
+    const uint64_t working_states = options_.streaming
+        ? (width > 1 ? static_cast<uint64_t>(n_choose_k(height+width-2,height-1)) : 0)
+        : states_;
+    const uint64_t words = (working_states + 63) / 64;
     if (words > std::numeric_limits<std::size_t>::max() / sizeof(uint64_t) ||
         words > bitmap_budget / sizeof(uint64_t))
         throw std::invalid_argument("Forward bitmap exceeds the requested memory budget");
     bytes_ = static_cast<std::size_t>(words) * sizeof(uint64_t);
-    bitmap_.reset(static_cast<uint64_t *>(std::calloc(words, sizeof(uint64_t))));
-    if (!bitmap_) throw std::bad_alloc();
+    if (words) {
+        bitmap_.reset(static_cast<uint64_t *>(std::calloc(words, sizeof(uint64_t))));
+        if (!bitmap_) throw std::bad_alloc();
+    }
+    marks_ = bitmap_.get();
+    if (options_.streaming) streamed_openings_.resize((height+1)*(width+1));
     absorption_enabled_ = options_.absorption_mask && !options_.projected;
     if (absorption_enabled_)
     {
@@ -38,22 +52,25 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, For
         if (words > std::numeric_limits<std::size_t>::max() / sizeof(uint64_t))
             throw std::invalid_argument("Absorption bitmap exceeds the address space");
         absorption_bytes_ = static_cast<std::size_t>(words) * sizeof(uint64_t);
-        completed_tails_.resize(static_cast<std::size_t>(words));
+        completed_tails_.reset(static_cast<uint64_t*>(std::calloc(static_cast<std::size_t>(words),sizeof(uint64_t))));
+        if (!completed_tails_) throw std::bad_alloc();
     }
 #ifdef __linux__
     // Advice only: the kernel may decline huge pages. Align inward so no
     // page outside the calloc allocation is affected; zero-page laziness stays.
-    if (options_.huge_pages && bytes_ >= 32 * 1024 * 1024)
+    if (options_.huge_pages)
     {
         const long page = sysconf(_SC_PAGESIZE);
-        if (page > 0)
-        {
-            const uintptr_t mask = static_cast<uintptr_t>(page) - 1;
-            const uintptr_t begin = (reinterpret_cast<uintptr_t>(bitmap_.get()) + mask) & ~mask;
-            const uintptr_t end = (reinterpret_cast<uintptr_t>(bitmap_.get()) + bytes_) & ~mask;
-            if (end > begin)
-                huge_page_advice_ = madvise(reinterpret_cast<void *>(begin), end - begin, MADV_HUGEPAGE) == 0;
-        }
+        auto advise = [page](uint64_t *memory,std::size_t bytes) {
+            if (page <= 0 || bytes < 32*1024*1024) return false;
+            const uintptr_t mask = static_cast<uintptr_t>(page)-1;
+            const uintptr_t begin = (reinterpret_cast<uintptr_t>(memory)+mask)&~mask;
+            const uintptr_t end = (reinterpret_cast<uintptr_t>(memory)+bytes)&~mask;
+            return end > begin && madvise(reinterpret_cast<void*>(begin),end-begin,MADV_HUGEPAGE)==0;
+        };
+        huge_page_advice_ = advise(bitmap_.get(),bytes_);
+        if (options_.streaming && absorption_enabled_)
+            huge_page_advice_ = advise(completed_tails_.get(),absorption_bytes_) || huge_page_advice_;
     }
 #endif
     source_.resize(height);
@@ -144,7 +161,7 @@ void ForwardSieve::mark_range(uint64_t first, uint64_t last)
     const uint64_t a = first / 64, b = last / 64;
     const uint64_t head = ~UINT64_C(0) << (first % 64);
     const uint64_t tail = ~UINT64_C(0) >> (63 - last % 64);
-    auto *bits = bitmap_.get();
+    auto *bits = marks_;
     if (a == b) bits[a] |= head & tail;
     else
     {
@@ -173,7 +190,7 @@ void ForwardSieve::extend(int row, int end, int minimum, int maximum, uint64_t v
 {
     if (row == end)
     {
-        bitmap_.get()[value / 64] |= UINT64_C(1) << (value % 64);
+        marks_[value / 64] |= UINT64_C(1) << (value % 64);
         return;
     }
     // A suffix of zero rows is unrestricted after the first raised row.
@@ -214,7 +231,7 @@ void ForwardSieve::propagate(uint64_t value)
             for (int length = source_[row] + 1; length <= ceiling; ++length)
             {
                 const uint64_t target = base + terms_[row][length];
-                bitmap_.get()[target / 64] |= UINT64_C(1) << (target % 64);
+                marks_[target / 64] |= UINT64_C(1) << (target % 64);
             }
         }
         else extend(row, end, source_[row] + 1, ceiling, value);
@@ -233,6 +250,11 @@ void ForwardSieve::run(std::ostream *catalog)
         run_projected(catalog);
         return;
     }
+    if (options_.streaming)
+    {
+        run_streaming(catalog);
+        return;
+    }
     if (absorption_enabled_)
     {
         run_absorbing(catalog);
@@ -245,7 +267,7 @@ void ForwardSieve::run(std::ostream *catalog)
         if (word == 0) eligible &= ~UINT64_C(1); // The empty board is not playable.
         if (word == words - 1 && states_ % 64)
             eligible &= (UINT64_C(1) << (states_ % 64)) - 1;
-        while (uint64_t candidates = eligible & ~bitmap_.get()[word])
+        while (uint64_t candidates = eligible & ~marks_[word])
         {
             const unsigned bit = std::countr_zero(candidates);
             const uint64_t value = word * 64 + bit;
@@ -269,7 +291,7 @@ void ForwardSieve::run(std::ostream *catalog)
     }
     uint64_t winning_count = 0;
     for (uint64_t word = 0; word < words; ++word)
-        winning_count += std::popcount(bitmap_.get()[word]);
+        winning_count += std::popcount(marks_[word]);
     if (winning_count + losing_ + 1 != states_)
         throw std::runtime_error("Forward sieve coverage check failed");
     complete_ = true;
@@ -282,12 +304,12 @@ void ForwardSieve::mark_completion_range(uint64_t first, uint64_t last)
     const uint64_t a = first / 64, b = last / 64;
     const uint64_t head = ~UINT64_C(0) << (first % 64);
     const uint64_t tail = ~UINT64_C(0) >> (63 - last % 64);
-    if (a == b) completed_tails_[a] |= head & tail;
+    if (a == b) completed_tails_.get()[a] |= head & tail;
     else
     {
-        completed_tails_[a] |= head;
-        std::fill(completed_tails_.begin() + a + 1,completed_tails_.begin() + b,~UINT64_C(0));
-        completed_tails_[b] |= tail;
+        completed_tails_.get()[a] |= head;
+        std::fill(completed_tails_.get() + a + 1,completed_tails_.get() + b,~UINT64_C(0));
+        completed_tails_.get()[b] |= tail;
     }
 }
 
@@ -295,7 +317,7 @@ void ForwardSieve::extend_completion(int row, int end, int minimum, int maximum,
 {
     if (row == end)
     {
-        completed_tails_[value / 64] |= UINT64_C(1) << (value % 64);
+        completed_tails_.get()[value / 64] |= UINT64_C(1) << (value % 64);
         return;
     }
     const uint64_t base = value - terms_[row][source_[row]];
@@ -315,18 +337,18 @@ void ForwardSieve::record_completion(uint64_t value)
     int end = 1;
     while (end < height_ && source_[end] == top) ++end;
     if (end == 1)
-        completed_tails_[tail_rank / 64] |= UINT64_C(1) << (tail_rank % 64);
+        completed_tails_.get()[tail_rank / 64] |= UINT64_C(1) << (tail_rank % 64);
     else extend_completion(1,end,top,width_,tail_rank);
 }
 
 uint64_t ForwardSieve::completion_word(uint64_t first_rank, uint64_t top_base) const
 {
     if (first_rank < top_base)
-        return completed_tails_[0] << (top_base - first_rank);
+        return completed_tails_.get()[0] << (top_base - first_rank);
     const uint64_t offset = first_rank - top_base, word = offset / 64;
     const unsigned shift = offset % 64;
-    uint64_t result = completed_tails_[word] >> shift;
-    if (shift) result |= completed_tails_[word + 1] << (64 - shift);
+    uint64_t result = completed_tails_.get()[word] >> shift;
+    if (shift) result |= completed_tails_.get()[word + 1] << (64 - shift);
     return result;
 }
 
@@ -353,7 +375,7 @@ void ForwardSieve::run_absorbing(std::ostream *catalog)
             uint64_t eligible = (~UINT64_C(0) << (begin - first)) & (~UINT64_C(0) >> (64 - (end - first)));
             while (eligible)
             {
-                const uint64_t known = eligible & (bitmap_.get()[word] | completion_word(first,base));
+                const uint64_t known = eligible & (marks_[word] | completion_word(first,base));
                 winning_count += std::popcount(known);
                 eligible &= ~known;
                 if (!eligible) break;
@@ -381,16 +403,105 @@ void ForwardSieve::run_absorbing(std::ostream *catalog)
         }
         // No later inverse move reaches this word: ranks strictly increase.
         // Retain its P bits in place instead of allocating another full bitmap.
-        bitmap_.get()[word] = p_bits;
+        marks_[word] = p_bits;
     }
     if (winning_count + losing_ + 1 != states_) throw std::runtime_error("Coverage failed");
     uint64_t check = 0;
-    for (uint64_t word = 0; word < words; ++word) check += std::popcount(bitmap_.get()[word]);
+    for (uint64_t word = 0; word < words; ++word) check += std::popcount(marks_[word]);
     if (check != losing_) throw std::runtime_error("P bitmap count failed");
     // Numeric completion values are never stored. The flag bitmap is needed
     // only while sweeping; post-run queries use the finished P bitmap.
-    std::vector<uint64_t>().swap(completed_tails_);
+    completed_tails_.reset();
     complete_ = true;
+}
+
+// Tail inverse moves leave row zero unchanged. Thus all ordinary marks stay
+// within the current top-length block. No completed P bitmap is needed for
+// catalog output and rectangle opening queries; only their summaries survive.
+void ForwardSieve::capture_opening()
+{
+    if (options_.opening_width && source_[0] != options_.opening_width) return;
+    if (options_.opening_height &&
+        (!source_[options_.opening_height-1] ||
+         (options_.opening_height < height_ && source_[options_.opening_height]))) return;
+    int split = 1;
+    while (split < height_ && source_[split] == source_[0]) ++split;
+    if (split == height_ || !source_[split]) return;
+    const int column = source_[split];
+    int h = split + 1;
+    while (h < height_ && source_[h] == column) ++h;
+    if (h < height_ && source_[h]) return;
+    streamed_openings_[h*(width_+1)+source_[0]].emplace_back(split,column);
+}
+
+void ForwardSieve::run_streaming(std::ostream *catalog)
+{
+    uint64_t winning_count = 0, previous_words = 0;
+    std::array<char,64*1024> output;
+    std::size_t output_used=0;
+    catalog_buffer_bytes_=catalog ? output.size() : 0;
+    auto flush_output = [&] {
+        if (!output_used) return;
+        catalog->write(output.data(),static_cast<std::streamsize>(output_used));
+        if (!*catalog) throw std::runtime_error("Cannot write P-position catalog");
+        output_used=0;
+    };
+    for (int top=1; top<=width_; ++top)
+    {
+        const uint64_t base = terms_[0][top];
+        const uint64_t limit = top == width_ ? states_ : terms_[0][top+1];
+        const uint64_t count = limit-base, words = (count+63)/64;
+        const bool final = top == width_;
+        if (final)
+        {
+            // No later completion queries exist. The flags already certify N
+            // at the last top length, so use their storage as the N work map.
+            bitmap_.reset();
+            marks_ = completed_tails_.get();
+        }
+        else {
+            // Newly grown suffix words are still zero from lazy calloc.
+            std::fill_n(marks_,previous_words,UINT64_C(0));
+            previous_words=words;
+        }
+        {
+            for (uint64_t word=0; word<words; ++word)
+            {
+                const uint64_t first=word*64;
+                uint64_t eligible = ~UINT64_C(0);
+                if (count-first<64) eligible >>= 64-(count-first);
+                // In this block newly completed valid tails are exactly the
+                // consumed P itself. Future aliases lie beyond this block.
+                const uint64_t absorbed = final ? 0 : completed_tails_.get()[word];
+                while (eligible)
+                {
+                    const uint64_t known=eligible&(marks_[word]|absorbed);
+                    winning_count+=std::popcount(known);eligible&=~known;
+                    if (!eligible) break;
+                    const unsigned bit=std::countr_zero(eligible);
+                    const uint64_t value=base+first+bit;
+                    eligible &= ~(UINT64_C(1)<<bit);
+                    decode(value);++losing_;
+                    capture_opening();
+                    if (catalog) {
+                        const uint64_t key=boundary_key();
+                        for(unsigned byte=0;byte<8;++byte) output[output_used+byte]=static_cast<char>((key>>(byte*8))&255);
+                        output_used+=8;
+                        if(output_used==output.size()) flush_output();
+                    }
+                    if (!final) record_completion(value);
+                    // Tail-only propagation accepts the block-local rank;
+                    // its binomial terms are independent of the first row.
+                    propagate(first+bit);
+                }
+            }
+        }
+        if(final) marks_ = nullptr;
+    }
+    flush_output();
+    if(winning_count+losing_+1!=states_) throw std::runtime_error("Streaming coverage failed");
+    completed_tails_.reset();
+    complete_=true;
 }
 
 // Proof and recurrence: docs/completion-theorem.md. This changes processing
@@ -425,7 +536,7 @@ void ForwardSieve::run_projected(std::ostream *catalog)
         {
             ++projected_probes_;
             const uint64_t position = terms_[0][p] + index;
-            if (!((bitmap_.get()[position / 64] >> (position % 64)) & 1)) break;
+            if (!((marks_[position / 64] >> (position % 64)) & 1)) break;
         }
         completion_[index] = static_cast<uint8_t>(p);
         if (p <= width_)
@@ -497,13 +608,14 @@ uint64_t ForwardSieve::rank(const std::vector<int> &rows) const
 bool ForwardSieve::winning(const std::vector<int> &rows) const
 {
     if (!complete_) throw std::logic_error("Run the sieve before querying positions");
+    if (options_.streaming) throw std::logic_error("Streaming mode retains opening answers, not arbitrary positions");
     const uint64_t value = rank(rows);
     if (options_.projected)
     {
         const uint64_t tail_rank = value - terms_[0][rows[0]];
         return completion_[tail_rank] != rows[0];
     }
-    const bool bit = (bitmap_.get()[value / 64] >> (value % 64)) & 1;
+    const bool bit = (marks_[value / 64] >> (value % 64)) & 1;
     return absorption_enabled_ ? !bit : bit;
 }
 
@@ -512,10 +624,18 @@ std::vector<std::pair<int,int>> ForwardSieve::opening_moves(int height, int widt
     if (!complete_) throw std::logic_error("Run the sieve before querying positions");
     if (height < 1 || width < 1 || height > height_ || width > width_)
         throw std::invalid_argument("Rectangle exceeds sieve bounds");
+    if (options_.streaming && options_.opening_height &&
+        (height != options_.opening_height || width != options_.opening_width))
+        throw std::logic_error("Streaming retained only the requested opening");
     opening_probes_ = 0;
     if (height == 1 && width == 1) return {};
     if (height == 1) return {{0,1}};
     if (width == 1) return {{1,0}};
+    if (options_.streaming) {
+        auto moves = streamed_openings_[height*(width_+1)+width];
+        std::sort(moves.begin(),moves.end());
+        return moves;
+    }
     std::vector<std::pair<int,int>> moves;
     std::vector<int> rows(height, width);
     int column_limit = width;

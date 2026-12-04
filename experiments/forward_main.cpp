@@ -29,7 +29,7 @@ int main(int argc, char **argv)
             {
                 std::cout << "Usage: chomp_forward (--max H W | --board H W) [--bitmap-mib MiB] [--catalog NEW_FILE]\n"
                              "                     [--decode-tail 0..4] [--no-prefix-cache] [--no-huge-pages] [--no-absorption-mask]\n"
-                             "                     [--projected] [--completion-mib MiB]\n"
+                             "                     [--streaming | --retain-positions | --projected] [--completion-mib MiB]\n"
                              "Single-thread forward sieve; optional raw little-endian P catalog; no resume.\n"
                              "The main bitmap budget is 256 MiB; the default absorption mask is additional.\n"
                              "Use --no-absorption-mask for the lower-memory legacy engine. Coordinates are zero-based.\n";
@@ -40,6 +40,8 @@ int main(int argc, char **argv)
                 single = arg == "--board";
                 height = positive(argv[++i]); width = positive(argv[++i]);
             }
+            else if (arg == "--streaming") options.streaming = true;
+            else if (arg == "--retain-positions") options.streaming = false;
             else if (arg == "--no-absorption-mask") options.absorption_mask = false;
             else if (arg == "--projected") options.projected = true;
             else if (arg == "--completion-mib" && i + 1 < argc)
@@ -70,6 +72,9 @@ int main(int argc, char **argv)
                 budget = mib * 1024 * 1024;
             }
             else throw std::invalid_argument("Unknown or incomplete option: " + arg);
+        }
+        if (options.streaming && single) {
+            options.opening_height=height; options.opening_width=width;
         }
         const auto start = std::chrono::steady_clock::now();
         ForwardSieve sieve(height,width,budget,options);

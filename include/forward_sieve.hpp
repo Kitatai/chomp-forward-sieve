@@ -16,6 +16,8 @@ struct ForwardSieveOptions {
     bool huge_pages = true;
     bool absorption_mask = true;
     bool projected = false;
+    bool streaming = false;
+    int opening_height = 0, opening_width = 0; // Zero means all rectangles.
     std::size_t completion_table_bytes = 256 * 1024 * 1024;
 };
 
@@ -50,7 +52,7 @@ private:
     bool complete_ = false;
     bool absorption_enabled_ = false;
     std::size_t absorption_bytes_ = 0;
-    std::vector<uint64_t> completed_tails_;
+    std::unique_ptr<uint64_t, decltype(&std::free)> completed_tails_{nullptr, &std::free};
     ForwardSieveOptions options_;
     unsigned tail_rows_ = 0;
     int tail_start_ = 0;
@@ -64,6 +66,10 @@ private:
     std::vector<std::vector<uint64_t>> terms_;
     std::vector<int> source_;
     std::unique_ptr<uint64_t, decltype(&std::free)> bitmap_{nullptr, &std::free};
+    uint64_t *marks_ = nullptr; // Non-owning active work map, possibly the final mask.
+    std::vector<std::vector<std::pair<int,int>>> streamed_openings_;
+    void run_streaming(std::ostream *catalog);
+    void capture_opening();
     void run_absorbing(std::ostream *catalog);
     void record_completion(uint64_t rank);
     void extend_completion(int row, int end, int minimum, int maximum, uint64_t rank);

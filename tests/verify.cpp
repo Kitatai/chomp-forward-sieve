@@ -229,6 +229,45 @@ int main()
             fallback.run();
             check_forward_shapes(s,N_GRID_SIZE,M_GRID_SIZE,fallback);
         }
+        for (auto bounds : {std::pair{6,7},std::pair{7,8},std::pair{3,42},
+                            std::pair{2,61},std::pair{61,2},std::pair{1,62},
+                            std::pair{62,1},std::pair{1,1}}) {
+            ForwardSieve expected(bounds.first,bounds.second,16*1024*1024);
+            std::ostringstream original; expected.run(&original);
+            for (unsigned tail : {0u,4u}) {
+                ForwardSieveOptions streaming; streaming.streaming=true; streaming.tail_rows=tail;
+                ForwardSieve compact(bounds.first,bounds.second,16*1024*1024,streaming);
+                std::ostringstream actual; compact.run(&actual);
+                require(actual.str()==original.str(),"Streaming changed complete P catalog");
+                require(compact.losing_count()==expected.losing_count(),"Streaming P count differs");
+                for(int h=1;h<=bounds.first;++h)for(int w=1;w<=bounds.second;++w)
+                    require(compact.opening_moves(h,w)==expected.opening_moves(h,w),
+                            "Streaming missed or added a winning opening");
+                bool unavailable=false;
+                try {compact.winning({1});}catch(const std::logic_error&){unavailable=true;}
+                require(unavailable,"Streaming incorrectly allows discarded-position queries");
+            }
+        }
+        {
+            ForwardSieveOptions streaming; streaming.streaming=true;
+            ForwardSieve failed_stream(3,1,1024,streaming);
+            std::ostringstream broken; broken.setstate(std::ios::badbit);
+            bool failed=false;
+            try {failed_stream.run(&broken);}catch(const std::runtime_error&){failed=true;}
+            require(failed,"Streaming final-block output failure was ignored");
+        }
+        {
+            ForwardSieveOptions streaming; streaming.streaming=true;
+            streaming.opening_height=3;streaming.opening_width=4;
+            ForwardSieve targeted(6,7,1024*1024,streaming);
+            std::ostringstream actual;targeted.run(&actual);
+            require(targeted.opening_moves(3,4)==forward.opening_moves(3,4),
+                    "Targeted streaming opening differs");
+            require(actual.str()==bytes,"Targeted capture changed full catalog");
+            bool unavailable=false;
+            try {targeted.opening_moves(1,2);}catch(const std::logic_error&){unavailable=true;}
+            require(unavailable,"Targeted stream silently returned an uncaptured query");
+        }
         ForwardSieveOptions projected_options;
         projected_options.projected = true;
         ForwardSieve projected(N_GRID_SIZE,M_GRID_SIZE,1024 * 1024,projected_options);
