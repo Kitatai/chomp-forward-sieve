@@ -1,23 +1,23 @@
 {
   "metadata": {
-    "started_at": "2026-12-05T06:30:54.185577+00:00",
+    "started_at": "2026-12-05T13:45:53.284238+00:00",
     "budget_seconds": null,
     "per_job_limit_seconds": 86400,
     "workers": 1,
     "per_job_bitmap_cap_gib": 40.0,
-    "solver": "/home/kitatai/project/chomp-forward-sieve/runs/sequence/7x60/chomp_enum",
-    "solver_sha256": "f5c420d5d4c9cc3376a3dbff06977248e0cf738a06c093cf82ee4e2f88294d5a",
-    "pid": 579214,
+    "solver": "/home/kitatai/project/chomp-forward-sieve/runs/sequence/10x60/chomp_forward",
+    "solver_sha256": "ae949d5cc77bf362f3247c625e59d45cdb0fafc450ade8463b3174ac1f570586",
+    "pid": 924013,
     "reference_comparison": "benchmark.json; separate serial matched catalog task, not concurrent survey job timing",
     "priority": "original boundary order",
     "coordinates": "zero-based; (0,0) poison",
     "transpose": "exact symmetry, marked as derived; no guessed cells",
-    "forward_mode": "recursive-128",
+    "forward_mode": "streaming-deferred",
     "unbounded": true,
     "campaign_started_at": "2026-12-03T11:12:03.029312+00:00",
     "campaign_budget_seconds": null
   },
-  "updated_at": "2026-12-05T06:43:25.443199+00:00",
+  "updated_at": "2026-12-05T13:45:53.284503+00:00",
   "boards": [
     {
       "height": 1,
@@ -5887,6 +5887,66 @@
       "derived_transpose": false
     },
     {
+      "height": 8,
+      "width": 56,
+      "moves": [
+        [
+          5,
+          37
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 8,
+      "width": 57,
+      "moves": [
+        [
+          5,
+          34
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 8,
+      "width": 58,
+      "moves": [
+        [
+          2,
+          23
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 8,
+      "width": 59,
+      "moves": [
+        [
+          6,
+          48
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 8,
+      "width": 60,
+      "moves": [
+        [
+          7,
+          58
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": false
+    },
+    {
       "height": 9,
       "width": 1,
       "moves": [
@@ -6540,6 +6600,78 @@
         ]
       ],
       "source_job": "9x54",
+      "derived_transpose": false
+    },
+    {
+      "height": 9,
+      "width": 55,
+      "moves": [
+        [
+          7,
+          44
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 9,
+      "width": 56,
+      "moves": [
+        [
+          3,
+          22
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 9,
+      "width": 57,
+      "moves": [
+        [
+          2,
+          16
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 9,
+      "width": 58,
+      "moves": [
+        [
+          7,
+          50
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 9,
+      "width": 59,
+      "moves": [
+        [
+          1,
+          11
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 9,
+      "width": 60,
+      "moves": [
+        [
+          7,
+          49
+        ]
+      ],
+      "source_job": "9x60",
       "derived_transpose": false
     },
     {
@@ -16959,6 +17091,18 @@
       "derived_transpose": true
     },
     {
+      "height": 55,
+      "width": 9,
+      "moves": [
+        [
+          44,
+          7
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": true
+    },
+    {
       "height": 56,
       "width": 1,
       "moves": [
@@ -17040,6 +17184,30 @@
         ]
       ],
       "source_job": "7x56",
+      "derived_transpose": true
+    },
+    {
+      "height": 56,
+      "width": 8,
+      "moves": [
+        [
+          37,
+          5
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 56,
+      "width": 9,
+      "moves": [
+        [
+          22,
+          3
+        ]
+      ],
+      "source_job": "9x60",
       "derived_transpose": true
     },
     {
@@ -17131,6 +17299,30 @@
       "derived_transpose": true
     },
     {
+      "height": 57,
+      "width": 8,
+      "moves": [
+        [
+          34,
+          5
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 57,
+      "width": 9,
+      "moves": [
+        [
+          16,
+          2
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": true
+    },
+    {
       "height": 58,
       "width": 1,
       "moves": [
@@ -17215,6 +17407,30 @@
         ]
       ],
       "source_job": "7x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 58,
+      "width": 8,
+      "moves": [
+        [
+          23,
+          2
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 58,
+      "width": 9,
+      "moves": [
+        [
+          50,
+          7
+        ]
+      ],
+      "source_job": "9x60",
       "derived_transpose": true
     },
     {
@@ -17305,6 +17521,30 @@
       "derived_transpose": true
     },
     {
+      "height": 59,
+      "width": 8,
+      "moves": [
+        [
+          48,
+          6
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 59,
+      "width": 9,
+      "moves": [
+        [
+          11,
+          1
+        ]
+      ],
+      "source_job": "9x60",
+      "derived_transpose": true
+    },
+    {
       "height": 60,
       "width": 1,
       "moves": [
@@ -17392,6 +17632,30 @@
         ]
       ],
       "source_job": "7x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 60,
+      "width": 8,
+      "moves": [
+        [
+          58,
+          7
+        ]
+      ],
+      "source_job": "8x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 60,
+      "width": 9,
+      "moves": [
+        [
+          49,
+          7
+        ]
+      ],
+      "source_job": "9x60",
       "derived_transpose": true
     },
     {

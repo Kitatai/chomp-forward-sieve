@@ -24,7 +24,7 @@ Before adoption, wide production examples must also match every previously recor
 
 Only the dimension/rank and catalog checks are adopted in the production engine. The experimental recursive certificate and parallel implementations are separate and disabled. [Production validation](../results/research/wide-rank-production-validation.json) checks all 44 previously recorded boards newly eligible for forward solving within 40 GiB; all match, along with 916 overlapping recorded entries including transposes. Unchanged narrow-forward regions were not rerun at the user's request.
 
-[Three-run measurements](../results/research/wide-rank-forward-benchmark.json), one pinned logical CPU, native GCC13.3/LTO, including initialization and all subrectangle output:
+[Three-run measurements](../results/research/wide-rank-forward-benchmark.json) use the isolated research build, with recursive experimental options disabled. Production adoption extracts only the wide-rank checks and is validated separately. One pinned logical CPU, native GCC13.3/LTO, including initialization and all subrectangle output:
 
 |Board|New median wall time|New median peak RSS|Historical recursive wall time|
 |---|---:|---:|---:|

@@ -1,6 +1,6 @@
 {
-  "snapshot_updated_at": "2026-12-05T06:43:25.443199+00:00",
-  "source_results_sha256": "a31554141dec3d82e8b256cc142bd3d2e00986c353d275b791cbf5a91aab5c15",
+  "snapshot_updated_at": "2026-12-05T13:45:53.284503+00:00",
+  "source_results_sha256": "55db4b11f4ada6600c496e35bc288db987bc5b58b1c58320032316f51074de3c",
   "scope": "Completed results, automatically published after validation; Git preserves earlier versions.",
   "coordinates": "zero-based (row, column); (0,0) is poison",
   "provisional": true,
@@ -80,7 +80,7 @@
       "engine": "checkpoint-segmented-20"
     }
   ],
-  "publication_signature": "b2f6c6e48aa9b354b1b629e5d9280fa9ce8dc8cb2c40214446c75456abef42ac",
+  "publication_signature": "4ed51d56c0dbda7411e85a874a6cf73ae159c0c068578d1275c7680effc04874",
   "additional_runs": [
     {
       "height": 6,
@@ -111,6 +111,38 @@
       ],
       "solver_sha256": "f5c420d5d4c9cc3376a3dbff06977248e0cf738a06c093cf82ee4e2f88294d5a",
       "engine": "recursive-128",
+      "pause_included": false,
+      "time_scope": "solver process elapsed wall clock"
+    },
+    {
+      "height": 8,
+      "width": 60,
+      "wall_seconds": 6696.146305168979,
+      "max_rss_kib": 1618368,
+      "winning_moves": [
+        [
+          7,
+          58
+        ]
+      ],
+      "solver_sha256": "a5ffa0cd1b7a992bd8729176cd4894f526007a4c07a1c34c3ee61f463f455d33",
+      "engine": "recursive-128",
+      "pause_included": false,
+      "time_scope": "solver process elapsed wall clock"
+    },
+    {
+      "height": 9,
+      "width": 60,
+      "wall_seconds": 147.89734059851617,
+      "max_rss_kib": 1595888,
+      "winning_moves": [
+        [
+          7,
+          49
+        ]
+      ],
+      "solver_sha256": "ae949d5cc77bf362f3247c625e59d45cdb0fafc450ade8463b3174ac1f570586",
+      "engine": "streaming-deferred",
       "pause_included": false,
       "time_scope": "solver process elapsed wall clock"
     }
