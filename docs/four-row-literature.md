@@ -1,4 +1,4 @@
-# 4×n Chomp literature check (2026-12-03)
+# 4×n Chomp literature check 
 
 ## Answer boundary
 

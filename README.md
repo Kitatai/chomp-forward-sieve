@@ -10,7 +10,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 ## Preliminary findings
 
-Completed-result snapshot: **2026-12-05 06:30:54 UTC**. **1,404 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
+**1,412 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
@@ -18,7 +18,7 @@ Completed-result snapshot: **2026-12-05 06:30:54 UTC**. **1,404 of 3,600 board s
 
 The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Runtime estimates are especially uncertain for wide boards.
 
-Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 450 jointly covered boards. All opening coordinates also agree for the 17 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
+Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 454 jointly covered boards. All opening coordinates also agree for the 18 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
 
 ### Completed large-board runs
 
@@ -35,13 +35,14 @@ One run per board, one worker, all subrectangle opening lists output. Memory is 
 
 All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.
 
-### Chomp boards with 2 winning first moves: 32 sizes up to transposition
+### Chomp boards with 2 winning first moves: 33 sizes up to transposition
 
 |Board|All winning first moves|Transposed board|All transposed winning first moves|
 |---|---|---|---|
 |6×13|`(3,11), (4,8)`|13×6|`(8,4), (11,3)`|
 |7×29|`(5,24), (6,19)`|29×7|`(19,6), (24,5)`|
 |7×30|`(3,20), (4,19)`|30×7|`(19,4), (20,3)`|
+|7×57|`(2,41), (3,25)`|57×7|`(25,3), (41,2)`|
 |8×10|`(3,8), (4,5)`|10×8|`(5,4), (8,3)`|
 |8×22|`(1,8), (2,6)`|22×8|`(6,2), (8,1)`|
 |8×23|`(6,17), (7,15)`|23×8|`(15,7), (17,6)`|

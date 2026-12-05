@@ -19,3 +19,7 @@ Keep only the adopted atlas figure and its production renderer. Do not commit pa
 # Survey operation
 
 Use `scripts/manage_survey.py` and stable `runs/survey/`, `runs/sequence/` paths. Select only unknown nonsquare boards within the shared 24-hour atlas forecast, prioritizing wide edges. The existing exact recursive engine handles wider keys. Validate completed output and overlaps before updating `results/atlas/` and both READMEs. Keep raw runtime logs local and never publish partial results.
+
+# Git-managed history
+
+Do not display repository work dates, update timestamps or copied revision logs in README text or document headings. Use Git history for these. Preserve scientific observation timestamps, measured durations and external publication years where they carry independent meaning.

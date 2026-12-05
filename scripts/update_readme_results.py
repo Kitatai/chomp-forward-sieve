@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update only the marked preliminary-results blocks from an immutable snapshot."""
+"""Update the marked result blocks from validated published records."""
 import argparse,hashlib,json
 from pathlib import Path
 
@@ -41,15 +41,14 @@ def results_block(data,report,language,relative):
     agreement=verify(data,reference)
     count=agreement['compared_nontrivial_canonical_boards'];coordinates=agreement['table_coordinate_matches']
     known=sum(max(b['height'],b['width'])<=60 for b in data['boards'])
-    stamp=(report['snapshot_updated_at'] or 'unspecified').replace('T',' ').split('.')[0].replace('+00:00','')+' UTC'
     largest=max(report['large_runs'],key=lambda r:r['height']*r['width'])
     size=f"{largest['height']}×{largest['width']}"
     peak=f"{largest['max_rss_kib']*1024/1e9:.2f}"
     if ja:
-        lines=['## 探索成果の速報',f'確定結果の時点：**{stamp}**。60×60の表示範囲で**{known:,} / 3,600盤面**を記録しています（転置を含む）。図ではn≥2の正方形を既知の定理により勝ち初手1個として補完しています（1×1は負け）。その他の未解決マスは灰色です。',f'**{size}の探索が完了し、最大実測メモリは{peak} GBでした。**',f'![Chompの盤面サイズごとの勝ち初手の個数]({relative}/winning-openings.png)',
+        lines=['## 探索成果の速報',f'60×60の表示範囲で**{known:,} / 3,600盤面**を記録しています（転置を含む）。図ではn≥2の正方形を既知の定理により勝ち初手1個として補完しています（1×1は負け）。その他の未解決マスは灰色です。',f'**{size}の探索が完了し、最大実測メモリは{peak} GBでした。**',f'![Chompの盤面サイズごとの勝ち初手の個数]({relative}/winning-openings.png)',
         '破線は、メモリ予算40 GiB（OS上限45 GB）の下で、1盤面あたり24時間以内と予測する範囲です。実測時間と分割数からの保守的な推定であり、完了保証ではありません。幅広の盤面では特に予測の不確実性があります。','### 大きい盤面の完了結果','|盤面（高さ×幅）|勝ち初手 `(行,列)`|実行時間 h:mm:ss|最大実測メモリ|','|---|---|---:|---:|']
     else:
-        lines=['## Preliminary findings',f'Completed-result snapshot: **{stamp}**. **{known:,} of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.',f'**The {size} run completed with measured peak RSS of {peak} GB.**',f'![Number of winning first moves by Chomp board size]({relative}/winning-openings.png)',
+        lines=['## Preliminary findings',f'**{known:,} of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.',f'**The {size} run completed with measured peak RSS of {peak} GB.**',f'![Number of winning first moves by Chomp board size]({relative}/winning-openings.png)',
         'The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Runtime estimates are especially uncertain for wide boards.','### Completed large-board runs','|Board (height × width)|Winning first moves `(row,column)`|Wall time h:mm:ss|Measured peak memory|','|---|---|---:|---:|']
     note=(f"[Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) の集計と、双方で計算済みの{count}盤面で勝ち初手の個数が一致しています。座標が掲載された共通{coordinates}盤面では全勝ち初手も一致しました（10×42を含む）。[照合範囲・再現手順](docs/padhi-comparison.md)。" if ja else
           f"Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on {count} jointly covered boards. All opening coordinates also agree for the {coordinates} shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).")

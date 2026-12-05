@@ -19,9 +19,9 @@ Start with the [current README](../README.md) / [日本語](../README.ja.md). Fo
 
 ## Measurements and hardware
 
-- [並列復元の検証と採用判断（2026-12-05）](parallel-replay.ja.md)
+- [並列復元の検証と採用判断](parallel-replay.ja.md)
 - [Streaming前向き探索の速度・メモリ比較](streaming-forward-benchmark.ja.md)
-- [射影条件の速度測定（2026-12-04）](projection-benchmark.ja.md)
+- [射影条件の速度測定](projection-benchmark.ja.md)
 - [Durfee表による再帰探索の打ち切り：統合と構築込み計測](durfee-integration-benchmark.ja.md)
 - [大盤面での追加測定と採用判断](durfee-large-benchmark.ja.md)
 - [Boundary/period theorem performance screen](research-performance.md)
@@ -42,8 +42,8 @@ Start with the [current README](../README.md) / [日本語](../README.ja.md). Fo
 
 ## Four-row and near-square research
 
-- [4×n Chomp literature check (2026-12-03)](four-row-literature.md)
-- [4×nで既知のことと証明の目標（2026-12-03）](four-row-status.ja.md)
+- [4×n Chomp literature check ](four-row-literature.md)
+- [4×nで既知のことと証明の目標](four-row-status.ja.md)
 - [4×n初手一意性の証明研究：進捗](four-row-proof-progress.ja.md)
 - [Four-row opening: common-child reply confinement](four-row-fork-geometry.md)
 - [Four-row audit of the three-row rightmost-hole method](four-row-rightmost-hole.md)
