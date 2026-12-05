@@ -20,6 +20,7 @@ def openings(text):
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument('--rank-replay',action='store_true')
     p.add_argument('--workers',type=int,default=1)
     p.add_argument('--segmented',required=True,type=Path)
     p.add_argument('--solver',required=True,type=Path)
@@ -54,6 +55,7 @@ def main():
             for c,b in configurations:
                 catalog=root/'segmented.bin'
                 cmd=[str(a.segmented.resolve()),'--max',str(h),str(w),'--checkpoint',str(c),'--scratch-dir',str(root),'--catalog',str(catalog)]
+                if a.rank_replay:cmd+=['--rank-replay']
                 if a.workers!=1:cmd+=['--workers',str(a.workers),'--replay-batch-keys','1']
                 if b is not None:cmd+=['--chunk-bits',str(b)]
                 # A chunk can use padding bits of the checkpoint work allocation.
@@ -68,6 +70,18 @@ def main():
                 catalog.unlink()
                 assert not list(root.glob('chomp-replay-*'))
                 checks.append(dict(workers=a.workers,replay_batch_keys=1 if a.workers!=1 else None,height=h,width=w,checkpoint=c,chunk_bits=b,arena_bytes=arena,catalog_sha256=hashlib.sha256(raw).hexdigest(),all_openings_match=True))
+        if a.rank_replay:
+            for h,w,c in [(2,63,60),(3,62,60),(62,2,1)]:
+                expected=openings(subprocess.check_output([str(a.solver.resolve()),'--max',str(h),str(w)],text=True))
+                for chunk in [1,7,63,64]:
+                    out=subprocess.run([str(a.segmented.resolve()),'--max',str(h),str(w),'--checkpoint',str(c),'--chunk-bits',str(chunk),'--rank-replay'],check=True,capture_output=True,text=True)
+                    assert openings(out.stdout)==expected,(h,w,c,chunk)
+                    checks.append(dict(height=h,width=w,checkpoint=c,chunk_bits=chunk,all_openings_match=True,wide=True))
+            refused=root/'wide.bin'
+            out=subprocess.run([str(a.segmented.resolve()),'--max','3','62','--checkpoint','60','--catalog',str(refused)],capture_output=True)
+            assert out.returncode!=0 and not refused.exists()
+            out=subprocess.run([str(a.segmented.resolve()),'--max','40','40','--checkpoint','1'],capture_output=True)
+            assert out.returncode!=0
         for args in [['--memory-bytes','1'],['--scratch-dir',str(root/'missing')]]:
             failed=subprocess.run([str(a.segmented.resolve()),'--max','3','4','--checkpoint','2',*args],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             assert failed.returncode!=0
@@ -81,7 +95,7 @@ def main():
     assert failed.returncode!=0 and b'Replay' in failed.stderr
     assert not openings(failed.stdout.decode())
     result={'purpose' :'correctness and allocation checks, not performance measurements',
-            'cpp_checks':checks,'chomp_fast_catalog_boards':references,
+            'rank_replay':a.rank_replay,'cpp_checks':checks,'chomp_fast_catalog_boards':references,
             'reference_commit':'5441d3ca283c250b4334b74b203be42690ac7892' if a.reference else None,
             'reference_binary_sha256':hashlib.sha256(a.reference.read_bytes()).hexdigest() if a.reference else None,
             'reference_height_over_32':'unsupported, 61x2 uses repository solver',

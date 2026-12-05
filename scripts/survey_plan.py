@@ -41,7 +41,7 @@ def candidates(known,size=60,budget=BUDGET,seconds=SECONDS):
             if plan is None or plan['estimated_seconds']>seconds:continue
             if plan['checkpoint'] is None and math.comb(h+w,h)<=2**64-64:
                 plan['engine']='forward'
-            elif h+w<=63:
+            elif plan['checkpoint'] is not None and math.comb(h+w,h)<=2**64-64:
                 plan['engine']='segmented'
             else:
                 plan['engine']='recursive'

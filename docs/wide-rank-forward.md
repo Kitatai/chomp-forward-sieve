@@ -8,7 +8,7 @@ A bounded Ferrers diagram has a combinatorial rank in [0, C(H+W,H)). The existin
 
 The constructor now checks dimensions individually in 1..63, computes the state count in exact 128-bit arithmetic and rejects it before any cast unless it is at most UINT64_MAX−63. That margin makes the subsequent rounded-word expressions safe. Existing allocation budgets still apply. Every binomial rank term and working/completion domain is bounded by the full state count.
 
-`run(catalog)` rejects H+W>63 before writing any bytes, and the CLI rejects such an export before creating its file. `boundary_key()` has a defensive guard as well. The segmented engine's disk records remain boundary words and its old restriction remains in place; this change does not silently reinterpret that file format.
+`run(catalog)` rejects H+W>63 before writing any bytes, and the CLI rejects such an export before creating its file. `boundary_key()` has a defensive guard as well. The segmented engine separately supports exact ranked scratch records, as described in [checkpoint segmentation](checkpoint-segmentation.ja.md). Exported boundary catalogs retain their original width restriction.
 
 ## Correctness
 
@@ -34,4 +34,4 @@ Only the dimension/rank and catalog checks are adopted in the production engine.
 
 Historical values are existing survey runs, with different process priority/affinity and background conditions; they are not paired benchmark repetitions. New timings were recorded while the previous recursive survey was still running. The pinned chomp-fast reference rejects these dimensions. For a supported 8×32 box, the same report records complete-catalog agreement (812,330 P positions) and process times of 0.164 s here and 0.365 s for chomp-fast. Both write the full catalog; this CLI also prints the root openings, so this is not a precisely matched opening-output timing claim. The raw report records all hashes, samples and conditions.
 
-The active queue now selects catalog-free forward solving whenever its estimated memory fits; the segmented engine still needs H+W<=63. Wider cases requiring segmentation retain the exact recursive fallback, with its 24-hour attempt limit. Runtime predictions are estimates, not part of outcome classification. Frozen production binaries are named by content hash and copied into each attempt; prior binaries and interrupted logs remain available.
+The active queue now selects catalog-free forward solving whenever its estimated memory fits; segmentation uses lossless rank-delta scratch records when H+W>63 and the full rank fits uint64. Wider rank domains retain the exact recursive fallback, with its 24-hour attempt limit. Runtime predictions are estimates, not part of outcome classification. Frozen production binaries are named by content hash and copied into each attempt; prior binaries and interrupted logs remain available.

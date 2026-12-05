@@ -54,6 +54,9 @@ if(BUILD_TESTING)
         add_test(NAME segmented_exactness COMMAND ${Python3_EXECUTABLE}
             ${PROJECT_SOURCE_DIR}/experiments/verify_segmented_cli.py
             --segmented $<TARGET_FILE:chomp_segmented> --solver $<TARGET_FILE:chomp_forward>)
+        add_test(NAME segmented_rank_exactness COMMAND ${Python3_EXECUTABLE}
+            ${PROJECT_SOURCE_DIR}/experiments/verify_segmented_cli.py --rank-replay
+            --segmented $<TARGET_FILE:chomp_segmented> --solver $<TARGET_FILE:chomp_forward>)
         add_test(NAME segmented_parallel_exactness COMMAND ${Python3_EXECUTABLE}
             ${PROJECT_SOURCE_DIR}/experiments/verify_segmented_cli.py --workers 4
             --segmented $<TARGET_FILE:chomp_parallel_research> --solver $<TARGET_FILE:chomp_forward>)

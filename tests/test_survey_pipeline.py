@@ -50,7 +50,7 @@ class SurveyPipeline(unittest.TestCase):
         indexed={(j['height'],j['width']):j for j in queue}
         self.assertEqual(indexed[9,60]['engine'],'forward')
         self.assertEqual(indexed[10,60]['engine'],'forward')
-        self.assertEqual(indexed[11,60]['engine'],'recursive')
+        self.assertEqual(indexed[11,60]['engine'],'segmented')
         self.assertEqual(indexed[21,22]['engine'],'segmented')
 
     def test_retry_never_overwrites_an_attempt(self):

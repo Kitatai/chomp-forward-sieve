@@ -6,6 +6,7 @@
 #include <array>
 #include <bit>
 #include <cstdio>
+#include <cstring>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -18,11 +19,12 @@
 
 class ReplayFile {
     FILE *file_ = nullptr;
-    uint64_t written_=0;
+    uint64_t written_=0,records_=0,previous_=0;
+    bool delta_;
     static constexpr uint64_t scratch_limit_=32ULL*1024*1024*1024;
     std::array<char,64*1024> buffer_{};
 public:
-    explicit ReplayFile(const std::filesystem::path &directory) {
+    explicit ReplayFile(const std::filesystem::path &directory,bool delta=false):delta_(delta) {
         std::string name=(directory/"chomp-replay-XXXXXX").string();
         const int fd=mkstemp(name.data());
         if(fd<0)throw std::runtime_error("Cannot create replay file");
@@ -34,21 +36,44 @@ public:
     }
     ~ReplayFile(){if(file_)fclose(file_);}
     void append(uint64_t key){
-        if(written_>=scratch_limit_)throw std::runtime_error("Replay exceeds the 32 GiB scratch limit");
-        if(fwrite(&key,sizeof(key),1,file_)!=1)throw std::runtime_error("Replay write failed");
-        written_+=8;
+        unsigned char encoded[10];unsigned size=0;
+        if(delta_){
+            if(key<=previous_)throw std::runtime_error("Replay ranks must strictly increase");
+            uint64_t difference=key-previous_;
+            do{encoded[size++]=static_cast<unsigned char>((difference&127)|(difference>127?128:0));difference>>=7;}while(difference);
+        }else{std::memcpy(encoded,&key,8);size=8;}
+        if(size>scratch_limit_-written_)throw std::runtime_error("Replay exceeds the 32 GiB scratch limit");
+        if(fwrite(encoded,1,size,file_)!=size)throw std::runtime_error("Replay write failed");
+        written_+=size;previous_=key;++records_;
     }
     template<class F> void replay(F visit){
         if(fflush(file_)!=0)throw std::runtime_error("Replay flush failed");
         const off_t end=ftello(file_);
-        if(end<0 || static_cast<uint64_t>(end)!=written_ || end%8 || fseeko(file_,0,SEEK_SET)!=0)throw std::runtime_error("Invalid replay length/seek");
-        for(off_t i=0;i<end;i+=8){
-            uint64_t key;
-            if(fread(&key,8,1,file_)!=1)throw std::runtime_error("Replay read failed/truncated");
+        if(end<0 || static_cast<uint64_t>(end)!=written_ || fseeko(file_,0,SEEK_SET)!=0)throw std::runtime_error("Invalid replay length/seek");
+        const uint64_t count=records_;uint64_t consumed=0,previous=0;
+        for(uint64_t i=0;i<count;++i){
+            uint64_t key=0;
+            if(delta_){
+                uint64_t difference=0;unsigned shift=0;
+                for(;;){
+                    if(consumed>=written_)throw std::runtime_error("Truncated rank replay");
+                    int byte=fgetc(file_);if(byte==EOF)throw std::runtime_error("Replay read failed");++consumed;
+                    if(shift==63 && (byte&127)>1)throw std::runtime_error("Replay delta overflow");
+                    difference|=uint64_t(byte&127)<<shift;
+                    if(!(byte&128))break;
+                    if(shift>=63)throw std::runtime_error("Replay varint too long");shift+=7;
+                }
+                if(!difference || difference>UINT64_MAX-previous)throw std::runtime_error("Invalid replay delta");
+                key=previous+difference;previous=key;
+            }else{
+                if(fread(&key,8,1,file_)!=1)throw std::runtime_error("Replay read failed/truncated");consumed+=8;
+            }
             visit(key);
         }
+        if(consumed!=written_)throw std::runtime_error("Replay record count mismatch");
         if(fseeko(file_,end,SEEK_SET)!=0)throw std::runtime_error("Replay append seek failed");
     }
+    uint64_t records()const{return records_;}
     uint64_t bytes(){if(fflush(file_)!=0)throw std::runtime_error("Replay flush failed");
         auto n=ftello(file_);if(n<0)throw std::runtime_error("Replay tell failed");return n;}
 };
@@ -56,6 +81,7 @@ public:
 class SegmentedForwardSieve {
     struct Interval {uint64_t begin,end,source;};
     int h_,w_,c_,top_=0;
+    bool rank_replay_;
     uint64_t checkpoint_count_,checkpoint_words_,chunk_bits_,begin_=0,end_=0;
     uint64_t *fixed_=nullptr,*work_=nullptr;
     std::unique_ptr<ForwardSieve> prefix_;
@@ -95,6 +121,23 @@ class SegmentedForwardSieve {
         }
         std::fill(source_.begin()+row,source_.end(),0);
         if(source_[0]<=c_ || source_[0]>top_)throw std::runtime_error("Invalid replay phase");
+    }
+    // Exact colex rank; no hashing or truncated identity. Its order follows
+    // top width, then tail rank, so positive deltas are lossless.
+    uint64_t replay_key()const{
+        uint64_t rank=0;
+        for(int row=0;row<h_;++row)rank+=contribution(row,source_[row]);
+        return rank;
+    }
+    void decode_rank(uint64_t rank){
+        if(rank>=choose(h_+w_,h_))throw std::runtime_error("Replay rank outside board");
+        int cap=w_;
+        for(int row=0;row<h_;++row){
+            int lo=0,hi=cap;
+            while(lo<hi){int mid=(lo+hi+1)/2;if(contribution(row,mid)<=rank)lo=mid;else hi=mid-1;}
+            source_[row]=cap=lo;rank-=contribution(row,lo);
+        }
+        if(rank || source_[0]<=c_ || source_[0]>top_)throw std::runtime_error("Invalid rank replay phase");
     }
     void mark_range(uint64_t first,uint64_t last){
         if(first>=end_ || last<begin_)return;
@@ -168,8 +211,9 @@ class SegmentedForwardSieve {
         openings_[height*(w_+1)+top_].emplace_back(split,column);
     }
 public:
-    SegmentedForwardSieve(int h,int w,int c,uint64_t chunk_bits,uint64_t budget):h_(h),w_(w),c_(c){
-        if(h<1 || w<2 || h+w>63 || c<1 || c>=w)throw std::invalid_argument("Require H>=1, 1<=checkpoint<W, H+W<=63");
+    SegmentedForwardSieve(int h,int w,int c,uint64_t chunk_bits,uint64_t budget,bool rank_replay=false):h_(h),w_(w),c_(c),rank_replay_(rank_replay || h+w>63){
+        if(h<1 || h>63 || w<2 || w>63 || c<1 || c>=w)throw std::invalid_argument("Require dimensions <=63 and 1<=checkpoint<W");
+        if(n_choose_k(h+w,h)>std::numeric_limits<uint64_t>::max()-UINT64_C(63))throw std::invalid_argument("Full rank exceeds uint64");
         checkpoint_count_=tail_count(c);checkpoint_words_=(checkpoint_count_+63)/64;
         const uint64_t arena=2*checkpoint_words_*8;
         if(budget<64*1024*1024 || arena>budget-64*1024*1024)
@@ -189,8 +233,9 @@ public:
                  <<"\nChunk bits: "<<chunk_bits_<<std::endl;
     }
     void run(std::ostream *catalog,const std::filesystem::path &scratch){
+        if(catalog && h_+w_>63)throw std::invalid_argument("Wide catalog unsupported");
         prefix_->run(catalog);losing_=prefix_->losing_count();classified_=choose(h_+c_,h_)-1;
-        ReplayFile replay(scratch);
+        ReplayFile replay(scratch,rank_replay_);
         for(top_=c_+1;top_<=w_;++top_){
             const uint64_t count=tail_count(top_);
             intervals_.clear();intervals(1,top_,0);
@@ -200,7 +245,7 @@ public:
             if(past!=count)throw std::runtime_error("Checkpoint interval coverage failed");
             for(begin_=0;begin_<count;begin_=end_){
                 end_=begin_+std::min(chunk_bits_,count-begin_);seed();
-                replay.replay([&](uint64_t k){decode_key(k);propagate();});
+                replay.replay([&](uint64_t k){if(rank_replay_)decode_rank(k);else decode_key(k);propagate();});
                 const uint64_t words=(end_-begin_+63)/64;
                 for(uint64_t word=0;word<words;++word){
                     uint64_t eligible=~UINT64_C(0);
@@ -210,8 +255,8 @@ public:
                         if(!eligible)break;
                         unsigned bit=std::countr_zero(eligible);eligible&=~(UINT64_C(1)<<bit);
                         decode(begin_+word*64+bit);++losing_;++late_count_;++classified_;capture();
-                        uint64_t k=key();replay.append(k);
-                        if(catalog){char bytes[8];for(unsigned j=0;j<8;++j)bytes[j]=static_cast<char>(k>>(8*j));
+                        replay.append(rank_replay_?replay_key():key());
+                        if(catalog){uint64_t k=key();char bytes[8];for(unsigned j=0;j<8;++j)bytes[j]=static_cast<char>(k>>(8*j));
                             catalog->write(bytes,8);if(!*catalog)throw std::runtime_error("Catalog write failed");}
                         propagate();
                     }
@@ -220,8 +265,8 @@ public:
             }
         }
         if(classified_+1!=choose(h_+w_,h_))throw std::runtime_error("Segmented coverage failed");
-        if(replay.bytes()!=late_count_*8)throw std::runtime_error("Replay count failed");
-        std::cout<<"P positions: "<<losing_<<"\nReplay bytes: "<<late_count_*8<<std::endl;
+        if(replay.records()!=late_count_)throw std::runtime_error("Replay count failed");
+        std::cout<<"P positions: "<<losing_<<"\nReplay bytes: "<<replay.bytes()<<std::endl;
         if(catalog){catalog->flush();if(!*catalog)throw std::runtime_error("Catalog flush failed");}
     }
     void print_openings()const{
@@ -239,6 +284,7 @@ public:
 
 int main(int argc,char **argv){try{
     const auto started=std::chrono::steady_clock::now();
+    bool rank_replay=false;
     int h=0,w=0,c=0;uint64_t chunk=0,budget=45000000000ULL;
     std::filesystem::path scratch=std::filesystem::temp_directory_path(),catalog_path;
     auto number=[](const char *s){std::size_t end=0;std::string text=s;auto n=std::stoull(text,&end);
@@ -251,11 +297,13 @@ int main(int argc,char **argv){try{
         else if(arg=="--memory-bytes" && i+1<argc)budget=number(argv[++i]);
         else if(arg=="--scratch-dir" && i+1<argc)scratch=argv[++i];
         else if(arg=="--catalog" && i+1<argc)catalog_path=argv[++i];
+        else if(arg=="--rank-replay")rank_replay=true;
         else if(arg=="--progress"){} // Progress is always enabled for this experimental binary.
-        else if(arg=="--help"){std::cout<<"Experimental: --max H W --checkpoint C [--chunk-bits N] [--memory-bytes N] [--scratch-dir DIR] [--catalog NEW_FILE]\n";return 0;}
+        else if(arg=="--help"){std::cout<<"Experimental: --max H W --checkpoint C [--chunk-bits N] [--memory-bytes N] [--scratch-dir DIR] [--catalog NEW_FILE] [--rank-replay]\n";return 0;}
         else throw std::invalid_argument("Invalid/incomplete argument: "+arg);
     }
-    SegmentedForwardSieve sieve(h,w,c,chunk,budget);
+    if(!catalog_path.empty() && h+w>63)throw std::invalid_argument("Wide catalog unsupported");
+    SegmentedForwardSieve sieve(h,w,c,chunk,budget,rank_replay);
     std::ofstream catalog;
     if(!catalog_path.empty()){
         if(std::filesystem::exists(catalog_path))throw std::invalid_argument("Catalog output already exists");
