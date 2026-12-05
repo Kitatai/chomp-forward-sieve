@@ -4,9 +4,13 @@ The public [English README](../README.md) / [日本語README](../README.ja.md) r
 
 ## Snapshot and figure
 
-[Snapshot records](../results/preliminary-20261205/results.json) and [measurement metadata](../results/preliminary-20261205/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The Porcelain figure displays height and width 1..60, with all missing records uniformly gray. Transposed records are included explicitly; unseen square boards are not filled by inference. Priority overlays describe the saved queue, not solved cells.
+[Snapshot records](../results/preliminary-20261205/results.json) and [measurement metadata](../results/preliminary-20261205/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The Porcelain figure displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
 
 Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
+
+## Known square-board result
+
+For n≥2, taking (1,1) leaves equal-length first-row/first-column arms; symmetric replies win. Any other interior opening leaves (1,1) available to the opponent, who can reach that same losing balanced hook. A boundary opening leaves a nontrivial rectangle, winning for its next player by the known strategy-stealing argument. Thus the winning square opening is unique. This is an established result, not a new theorem of this project. See [Brouwer’s Chomp notes](https://aeb.win.tue.nl/games/chomp.html).
 
 ## Large-board measurements
 
@@ -31,7 +35,7 @@ This is a personal research project. Tests and successful runs do not exclude im
 Build and usage are described [here](usage.md). To regenerate the frozen report figure and README result blocks from the repository root:
 
 ```sh
-python3 scripts/render_square_preview.py --snapshot-dir results/preliminary-20261205 --size 60 --layouts full
+python3 scripts/render_square_preview.py --snapshot-dir results/preliminary-20261205 --size 60 --layouts full --no-priorities --known-squares
 python3 scripts/update_readme_results.py --report-dir results/preliminary-20261205
 python3 scripts/update_readme_results.py --report-dir results/preliminary-20261205 --check
 ```

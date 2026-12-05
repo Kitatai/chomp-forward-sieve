@@ -367,8 +367,9 @@ def main():
         draw_overview(cells,args.height,args.width,stage/"chomp_winning_moves_overview.png",args.dpi)
         draw_detail(cells,args.height,args.width,stage/"chomp_winning_moves_detail.svg",stage/"chomp_winning_moves_detail.pdf")
         # Additional preferred report view; retain the established live outputs.
-        from render_square_preview import draw as draw_square
+        from render_square_preview import draw as draw_square,apply_square_theorem
         square_cells=normalize(json.loads(raw_results),60,60)
+        square_completions=apply_square_theorem(square_cells)
         square_priorities=annotate_priorities(square_cells,status,autopilot,sequence)
         style_files=[Path(__file__)]+[Path(__file__).with_name(name) for name in ('render_square_preview.py','render_design_previews.py')]
         signature=hashlib.sha256(raw_results+json.dumps(square_priorities,sort_keys=True).encode()+b''.join(path.read_bytes() for path in style_files)).hexdigest()
@@ -378,6 +379,7 @@ def main():
             draw_square(square_cells,stage,'full',60)
         metadata['square_report']={'height':60,'width':60,'priorities':square_priorities,
                                    'signature':signature,
+                                   'theorem_completed_square_sizes':square_completions,
                                    'counts':{k:sum(c['category']==k for c in square_cells) for k in COLORS},
                                    'unknown':'uniform gray, including outside forward encoding limits',
                                    'png':square_files[0],'svg':square_files[1]}

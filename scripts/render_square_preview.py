@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw square Porcelain previews; all unrecorded cells remain gray."""
+"""Draw square Porcelain figures with optional known-square supplementation."""
 import argparse,json,os
 from collections import Counter
 from pathlib import Path
@@ -12,7 +12,25 @@ from render_design_previews import THEMES,accent_ink
 from plot_chomp_campaign import normalize,annotate_priorities
 
 
-def draw(cells,output,layout,size):
+
+def apply_square_theorem(cells):
+    """Known uniqueness theorem: n>=2 has exactly opening (1,1).
+    Keep proof-derived answers distinct from completed numerical records.
+    """
+    completed=[]
+    for cell in cells:
+        if cell['height']!=cell['width'] or cell['height']<2:continue
+        if cell['moves'] is not None and cell['moves']!=[[1,1]]:
+            raise ValueError(f"Recorded square contradicts the known theorem: {cell['height']}")
+        if cell['moves'] is None:
+            cell.update(moves=[[1,1]],move_count=1,category='one',theorem_derived=True,
+                        source_job='known theorem: unique square opening (1,1)',
+                        priority=None,priority_running=False)
+        if cell.get('theorem_derived'):completed.append(cell['height'])
+    return completed
+
+
+def draw(cells,output,layout,size,show_priorities=True):
  t=THEMES['porcelain'];upper=layout=='triangle'
  with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','hatch.linewidth':.45}):
   fig=plt.figure(figsize=(14,15.2),facecolor=t['bg'])
@@ -33,7 +51,7 @@ def draw(cells,output,layout,size):
    if cat in ('multiple','three','many'):
     ax.text(w,h,str(c['move_count']),ha='center',va='center',fontsize=5.5,color=accent_ink(t[cat]),weight='bold')
    elif cat=='loss':ax.text(w,h,'×',ha='center',va='center',fontsize=6.5,color='#465557')
-   if c.get('priority'):
+   if show_priorities and c.get('priority'):
     if c['priority_running']:ax.add_patch(Rectangle((w-.49,h-.49),.98,.98,facecolor='none',edgecolor=t['priority'],linewidth=1.25,zorder=4))
     ax.text(w,h,'P'+str(c['priority']),ha='center',va='center',fontsize=4.8,color=t['priority'],weight='bold')
   if upper:ax.plot([.5,size+.5],[.5,size+.5],color=t['muted'],linewidth=.6,alpha=.35)
@@ -42,7 +60,7 @@ def draw(cells,output,layout,size):
   ax.set_xlabel('Width',fontsize=10,color=t['muted'],labelpad=12)
   ax.set_ylabel('Height',fontsize=10,color=t['muted'],labelpad=12)
   for spine in ax.spines.values():spine.set_visible(False)
-  fig.text(.925,.025,'P1–P9: priority   ·   outlined: running',ha='right',fontsize=8,color=t['muted'])
+  if show_priorities:fig.text(.925,.025,'P1–P9: priority   ·   outlined: running',ha='right',fontsize=8,color=t['muted'])
   png=output/f'porcelain-{size}x{size}-{layout}.png';svg=png.with_suffix('.svg')
   fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg']);plt.close(fig)
   svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
@@ -51,19 +69,28 @@ def draw(cells,output,layout,size):
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--snapshot-dir',required=True,type=Path)
+ p.add_argument('--no-priorities',action='store_true');p.add_argument('--known-squares',action='store_true')
  p.add_argument('--size',type=int,default=60);p.add_argument('--layouts',nargs='+',choices=['full','triangle'],default=['full'])
  a=p.parse_args();out=a.snapshot_dir
  if not 1<=a.size<=62:p.error('Size must be 1..62')
+ # Public report figures are always clean and include the established square theorem.
+ public=(out/'report.json').exists()
+ a.no_priorities=a.no_priorities or public
+ a.known_squares=a.known_squares or public
  data=json.loads((out/'results.snapshot.json').read_text())
  status=json.loads((out/'status.snapshot.json').read_text());sequence=json.loads((out/'sequence.snapshot.json').read_text())
- cells=normalize(data,a.size,a.size);priorities=annotate_priorities(cells,status,{'next_candidates':sequence.get('queue',[])})
- for layout in a.layouts:draw(cells,out,layout,a.size)
+ cells=normalize(data,a.size,a.size)
+ square_completions=apply_square_theorem(cells) if a.known_squares else []
+ priorities=[] if a.no_priorities else annotate_priorities(cells,status,{'next_candidates':sequence.get('queue',[])})
+ for layout in a.layouts:draw(cells,out,layout,a.size,show_priorities=not a.no_priorities)
  visible=[c for c in cells if c['height']<=c['width']]
- metadata={'grid':{'height':a.size,'width':a.size},'triangle_policy':'Show h<=w; do not infer missing records from transposed or square boards.',
+ metadata={'grid':{'height':a.size,'width':a.size},'triangle_policy':'Show h<=w when requested; square-theorem supplementation is separately recorded.',
  'full_categories':dict(Counter(c['category'] for c in cells)),
  'triangle_categories':dict(Counter(c['category'] for c in visible)),
- 'priorities':priorities,'source_manifest':'manifest.json',
- 'unknown_policy':'Every missing board has the same unresolved category, regardless of encoding limits.'}
+ 'priorities':priorities if not a.no_priorities else [],'priority_overlay':not a.no_priorities,
+ 'known_square_theorem':a.known_squares,'theorem_completed_square_sizes':square_completions,
+ 'source_manifest':'manifest.json',
+ 'unknown_policy':'Missing nonsquare boards remain gray; optional proved-square supplementation is recorded separately.'}
  (out/f'square-{a.size}x{a.size}-manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
  print(json.dumps(metadata))
 

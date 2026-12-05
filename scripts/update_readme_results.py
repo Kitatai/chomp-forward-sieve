@@ -42,10 +42,10 @@ def results_block(data,report,language,relative):
     size=f"{largest['height']}×{largest['width']}"
     peak=f"{largest['max_rss_kib']*1024/1e9:.2f}"
     if ja:
-        lines=['## 探索成果の速報',f'確定結果の時点：**{stamp}**。60×60の表示範囲で**{known:,} / 3,600盤面**を記録しています（転置を含む）。未解決のマスは灰色です。',f'**{size}の探索が完了し、最大実測メモリは{peak} GBでした。**',f'![Chompの盤面サイズごとの勝ち初手の個数]({relative}/porcelain-60x60-full.png)',
+        lines=['## 探索成果の速報',f'確定結果の時点：**{stamp}**。60×60の表示範囲で**{known:,} / 3,600盤面**を記録しています（転置を含む）。図ではn≥2の正方形を既知の定理により勝ち初手1個として補完しています（1×1は負け）。その他の未解決マスは灰色です。',f'**{size}の探索が完了し、最大実測メモリは{peak} GBでした。**',f'![Chompの盤面サイズごとの勝ち初手の個数]({relative}/porcelain-60x60-full.png)',
         '### 大きい盤面の完了結果','|盤面（高さ×幅）|勝ち初手 `(行,列)`|実行時間 h:mm:ss|最大実測メモリ|','|---|---|---:|---:|']
     else:
-        lines=['## Preliminary findings',f'Completed-result snapshot: **{stamp}**. **{known:,} of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Gray cells remain unresolved.',f'**The {size} run completed with measured peak RSS of {peak} GB.**',f'![Number of winning first moves by Chomp board size]({relative}/porcelain-60x60-full.png)',
+        lines=['## Preliminary findings',f'Completed-result snapshot: **{stamp}**. **{known:,} of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.',f'**The {size} run completed with measured peak RSS of {peak} GB.**',f'![Number of winning first moves by Chomp board size]({relative}/porcelain-60x60-full.png)',
         '### Completed large-board runs','|Board (height × width)|Winning first moves `(row,column)`|Wall time h:mm:ss|Measured peak memory|','|---|---|---:|---:|']
     for r in report['large_runs']:
         key=(r['height'],r['width'])

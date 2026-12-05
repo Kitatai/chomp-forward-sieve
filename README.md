@@ -10,7 +10,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 ## Preliminary findings
 
-Completed-result snapshot: **2026-12-05 00:22:17 UTC**. **1,390 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Gray cells remain unresolved.
+Completed-result snapshot: **2026-12-05 00:22:17 UTC**. **1,390 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
