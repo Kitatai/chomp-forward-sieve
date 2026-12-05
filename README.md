@@ -1,142 +1,83 @@
 [日本語](README.ja.md)
 
-# Chomp Forward Sieve
+# Chomp: preliminary computational results
 
-An exact C++20 Chomp solver derived from [Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search), with its Git history retained. The forward sieve directly draws on George Yancey's [chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast) documentation and source. [Detailed attribution](docs/attribution.md).
+This personal project studies winning first moves in rectangular Chomp. It derives from [Kitatai/chomp-memoized-search](https://github.com/Kitatai/chomp-memoized-search). The forward-sieve algorithm and several concrete designs are based on George Yancey's [chomp-fast](https://github.com/georgeyanceyjr-hash/chomp-fast), whose documentation and source code were directly consulted. [Detailed attribution](docs/attribution.md).
 
-This is a personal project. Although the implementation and research results are checked, the code, mathematical arguments, documentation, and reported results may contain errors, and their accuracy is not guaranteed. Please report any errors you find.
+The code, mathematical arguments and reported results may contain errors despite verification. Accuracy is not guaranteed; corrections are welcome.
 
-## Build and run
+<!-- BEGIN CHOMP RESULTS -->
 
-Requires CMake 3.15+, a C++20 compiler supporting `unsigned __int128` (GCC or Clang), and Linux/POSIX facilities for the disk-backed experiments. Python 3 is used for research checks and experiment tools; plotting also requires Matplotlib.
+## Preliminary findings
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j2
-./build/chomp_forward --board 8 32
-./build/chomp_forward --max 8 32
-ctest --test-dir build --output-on-failure
-```
+Completed-result snapshot: **2026-12-05 00:22:17 UTC**. **1,390 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Gray cells remain unresolved.
 
-Coordinates are zero-based `(row, column)`; `(0,0)` is poison. Runtime bounds must be positive with height + width ≤ 63. Encoding limits do not imply a practical running time.
+**The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
-## Engines
+![Number of winning first moves by Chomp board size](results/preliminary-20261205/porcelain-60x60-full.png)
 
-| Target | Purpose | Status |
-|---|---|---|
-| `chomp_forward` | Deferred streaming, shared completion/work arena | Default CLI engine, one worker |
-| `chomp_segmented` | Fixed completion checkpoint and disk-backed replay | Exact experimental engine for lower peak memory |
-| `chomp_enum` | Memoized recursive search | Retained for research and independent checking |
-| `chomp_parallel_research` | Parallel replay with atomic OR | Tested; not adopted because overall gains were insufficient |
-| `chomp_core` | Grouped completion families | Research; not the default |
-| `chomp_four_research`, `chomp_durfee_research`, `chomp_rectangle_research` | Specialized exact oracles | Research tools |
+### Completed large-board runs
 
-`chomp_forward --help` lists options. Its `--bitmap-mib` limits the work view, **not total process memory**; completion storage and other allocations must also be budgeted. `--retain-positions` retains arbitrary-position queries. `--catalog NEW_FILE` writes all nonempty P positions in rank order as little-endian 64-bit boundary keys.
+|Board (height × width)|Winning first moves `(row,column)`|Wall time h:mm:ss|Measured peak memory|
+|---|---|---:|---:|
+|20×21 (20x21)|`(8,8)`|00:24:39|17.23 GB|
+|19×22 (19x22)|`(6,13), (7,9)`|00:57:08*|8.40 GB|
+|20×22 (20x22)|`(4,4)`|01:25:23|17.23 GB|
+|21×22 (21x22)|`(2,2)`|02:32:39|34.47 GB|
 
-```sh
-# Small example of the disk-backed experimental engine.
-./build/chomp_segmented --max 8 9 --checkpoint 7 --memory-bytes 1073741824
-```
+One run per board, one worker, all subrectangle opening lists output. Memory is measured peak RSS (GB = 10⁹ B). *The 19×22 wall time includes a pause for separate measurements.
 
-Temporary replay files are bounded to 32 GiB and removed on exit. Neither engine supports resuming an interrupted solve; the completion checkpoint is an in-memory algorithmic structure. Partial output is not a finished result.
+[Conditions and validation scope](docs/preliminary-results-20261205.md) · [Source records](results/preliminary-20261205/results.json).
 
-## Verification
+All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.
 
-Tests check complete P catalogs, every subrectangle opening, independent exhaustive outcomes, representation boundaries and failure paths. Parallel research additionally has ASan/UBSan and ThreadSanitizer checks. [Correctness proof and resource limits](docs/checkpoint-segmentation.ja.md).
+### Chomp boards with 2 winning first moves: 32 sizes up to transposition
 
-Every performance claim must include a pinned chomp-fast comparison with board, workers, output scope, compiler settings and repetitions. Measured RSS, array-capacity estimates and different output scopes are distinguished. See the [measurement index](docs/README.md#measurements-and-hardware), not historical tables as claims about today's default.
+|Board|All winning first moves|Transposed board|All transposed winning first moves|
+|---|---|---|---|
+|6×13 (6x13)|`(3,11), (4,8)`|13×6 (13x6)|`(8,4), (11,3)`|
+|7×29 (7x29)|`(5,24), (6,19)`|29×7 (29x7)|`(19,6), (24,5)`|
+|7×30 (7x30)|`(3,20), (4,19)`|30×7 (30x7)|`(19,4), (20,3)`|
+|8×10 (8x10)|`(3,8), (4,5)`|10×8 (10x8)|`(5,4), (8,3)`|
+|8×22 (8x22)|`(1,8), (2,6)`|22×8 (22x8)|`(6,2), (8,1)`|
+|8×23 (8x23)|`(6,17), (7,15)`|23×8 (23x8)|`(15,7), (17,6)`|
+|9×10 (9x10)|`(6,7), (8,4)`|10×9 (10x9)|`(4,8), (7,6)`|
+|9×26 (9x26)|`(1,10), (3,9)`|26×9 (26x9)|`(9,3), (10,1)`|
+|10×14 (10x14)|`(4,12), (6,8)`|14×10 (14x10)|`(8,6), (12,4)`|
+|10×29 (10x29)|`(5,15), (7,11)`|29×10 (29x10)|`(11,7), (15,5)`|
+|10×33 (10x33)|`(6,22), (8,17)`|33×10 (33x10)|`(17,8), (22,6)`|
+|10×35 (10x35)|`(6,23), (7,20)`|35×10 (35x10)|`(20,7), (23,6)`|
+|11×18 (11x18)|`(8,16), (9,15)`|18×11 (18x11)|`(15,9), (16,8)`|
+|11×20 (11x20)|`(2,4), (4,2)`|20×11 (20x11)|`(2,4), (4,2)`|
+|11×25 (11x25)|`(3,18), (5,6)`|25×11 (25x11)|`(6,5), (18,3)`|
+|11×33 (11x33)|`(3,17), (4,14)`|33×11 (33x11)|`(14,4), (17,3)`|
+|11×37 (11x37)|`(1,20), (2,8)`|37×11 (37x11)|`(8,2), (20,1)`|
+|12×13 (12x13)|`(9,10), (10,8)`|13×12 (13x12)|`(8,10), (10,9)`|
+|12×20 (12x20)|`(5,10), (10,3)`|20×12 (20x12)|`(3,10), (10,5)`|
+|12×24 (12x24)|`(7,19), (8,16)`|24×12 (24x12)|`(16,8), (19,7)`|
+|13×16 (13x16)|`(4,5), (10,4)`|16×13 (16x13)|`(4,10), (5,4)`|
+|13×20 (13x20)|`(9,18), (10,15)`|20×13 (20x13)|`(15,10), (18,9)`|
+|13×22 (13x22)|`(6,11), (7,8)`|22×13 (22x13)|`(8,7), (11,6)`|
+|13×26 (13x26)|`(9,22), (10,18)`|26×13 (26x13)|`(18,10), (22,9)`|
+|13×31 (13x31)|`(1,13), (3,8)`|31×13 (31x13)|`(8,3), (13,1)`|
+|13×36 (13x36)|`(7,23), (11,22)`|36×13 (36x13)|`(22,11), (23,7)`|
+|14×16 (14x16)|`(2,11), (8,9)`|16×14 (16x14)|`(9,8), (11,2)`|
+|14×23 (14x23)|`(5,13), (6,11)`|23×14 (23x14)|`(11,6), (13,5)`|
+|15×29 (15x29)|`(9,24), (13,16)`|29×15 (29x15)|`(16,13), (24,9)`|
+|15×30 (15x30)|`(4,9), (5,8)`|30×15 (30x15)|`(8,5), (9,4)`|
+|17×23 (17x23)|`(9,20), (10,13)`|23×17 (23x17)|`(13,10), (20,9)`|
+|19×22 (19x22)|`(6,13), (7,9)`|22×19 (22x19)|`(9,7), (13,6)`|
 
-## Survey and results
+### Chomp boards with 3 winning first moves: 1 sizes up to transposition
 
-The current configured sequence prioritizes 19×22 → 20×22 → 21×22, then unsolved memory-feasible candidates. It uses one core, a 45 GB OS memory cap and no time limit. Only successfully completed, overlap-checked results update the atlas; unfinished cells remain gray. Consult live status for the current target rather than this static description.
+|Board|All winning first moves|Transposed board|All transposed winning first moves|
+|---|---|---|---|
+|10×42 (10x42)|`(4,35), (6,29), (7,25)`|42×10 (42x10)|`(25,7), (29,6), (35,4)`|
 
-[Atlas image](images/chomp_winning_moves_wide.png) · [Published results](results/rectangles-20261203/results.json) · [Operations and stopping](docs/operations.ja.md).
+[Full-resolution PNG](results/preliminary-20261205/porcelain-60x60-full.png) · [SVG](results/preliminary-20261205/porcelain-60x60-full.svg) · [JSON](results/preliminary-20261205/results.json).
 
-## Repository map
+<!-- END CHOMP RESULTS -->
 
-| Path | Contents |
-|---|---|
-| `src/`, `include/` | Reusable solver implementations and interfaces |
-| `tests/` | Independent exhaustive verification |
-| [experiments/](experiments/README.md) | Experimental CLIs, oracles, checks and benchmarks |
-| [scripts/](scripts/README.md) | Survey supervision, exports and reproducibility tools |
-| [design/](design/README.md) | Separate fixed-snapshot presentation studies |
-| [docs/](docs/README.md) | Design proofs, research status and measurements |
-| [results/](results/README.md) | Recorded research evidence and published atlas |
-| [benchmarks/](benchmarks/README.md) | Earlier pinned benchmark and certificate records |
-| [ops/](ops/README.md) | Service documentation and legacy unit template |
-| `runs/`, `build/` | Ignored local runtime files and build products |
+## Code, methods and sources
 
-## Origins and license
-
-The [attribution map](docs/attribution.md) links the exact reference commit and explains which algorithms and concrete designs come from chomp-fast. Completion theory has prior mathematical literature; proved reductions, finite checks and unproved conjectures are labeled separately. See [LICENSE](LICENSE).
-
-The former long README, including historical performance tables and reproduction commands, is preserved in [the history snapshot](docs/history/README-20261205.md).
-
-## Historical section links
-
-<a id="parallel-replay-evaluation-not-adopted"></a>
-[Parallel replay evaluation: not adopted](docs/history/README-20261205.md#parallel-replay-evaluation-not-adopted)
-
-<a id="experimental-fixed-checkpoint-segmentation"></a>
-[Experimental fixed-checkpoint segmentation](docs/history/README-20261205.md#experimental-fixed-checkpoint-segmentation)
-
-<a id="block-streaming-absorption-earlier-measurements"></a>
-[Block-streaming absorption: earlier measurements](docs/history/README-20261205.md#block-streaming-absorption-earlier-measurements)
-
-<a id="retained-absorption-mode-previous-cli-default"></a>
-[Retained absorption mode (previous CLI default)](docs/history/README-20261205.md#retained-absorption-mode-previous-cli-default)
-
-<a id="what-comes-from-chomp-fast"></a>
-[What comes from chomp-fast](docs/history/README-20261205.md#what-comes-from-chomp-fast)
-
-<a id="further-lessons-not-yet-implemented"></a>
-[Further lessons not yet implemented](docs/history/README-20261205.md#further-lessons-not-yet-implemented)
-
-<a id="why-one-bit-is-enough"></a>
-[Why one bit is enough](docs/history/README-20261205.md#why-one-bit-is-enough)
-
-<a id="verification-and-measurements"></a>
-[Verification and measurements](docs/history/README-20261205.md#verification-and-measurements)
-
-<a id="earlier-cached-decoding-baseline"></a>
-[Earlier cached-decoding baseline](docs/history/README-20261205.md#earlier-cached-decoding-baseline)
-
-<a id="direct-comparison-gcc-native-build"></a>
-[Direct comparison: GCC native build](docs/history/README-20261205.md#direct-comparison-gcc-native-build)
-
-<a id="compiler-cross-check"></a>
-[Compiler cross-check](docs/history/README-20261205.md#compiler-cross-check)
-
-<a id="initial-direct-comparison-with-chomp-fast"></a>
-[Initial direct comparison with chomp-fast](docs/history/README-20261205.md#initial-direct-comparison-with-chomp-fast)
-
-<a id="theorem-based-pruning-and-completion-research"></a>
-[Theorem-based pruning and completion research](docs/history/README-20261205.md#theorem-based-pruning-and-completion-research)
-
-<a id="optional-projected-sieve"></a>
-[Optional projected sieve](docs/history/README-20261205.md#optional-projected-sieve)
-
-<a id="matched-comparison-of-the-three-modes"></a>
-[Matched comparison of the three modes](docs/history/README-20261205.md#matched-comparison-of-the-three-modes)
-
-<a id="additional-hardware-review"></a>
-[Additional hardware review](docs/history/README-20261205.md#additional-hardware-review)
-
-<a id="retained-recursive-solver"></a>
-[Retained recursive solver](docs/history/README-20261205.md#retained-recursive-solver)
-
-<a id="further-proved-completion-refinements"></a>
-[Further proved completion refinements](docs/history/README-20261205.md#further-proved-completion-refinements)
-
-<a id="general-fixed-core-periodic-certificates-research"></a>
-[General fixed-core periodic certificates (research)](docs/history/README-20261205.md#general-fixed-core-periodic-certificates-research)
-
-<a id="grouped-core-family-engine-measured-research-result"></a>
-[Grouped core-family engine: measured research result](docs/history/README-20261205.md#grouped-core-family-engine-measured-research-result)
-
-<a id="broad-rectangle-survey"></a>
-[Broad rectangle survey](docs/history/README-20261205.md#broad-rectangle-survey)
-
-<a id="latest-default-one-bit-absorption"></a>
-[Earlier one-bit absorption section](docs/history/README-20261205.md#retained-absorption-mode-previous-cli-default)
+[Build and usage](docs/usage.md) · [Design, proofs and research notes](docs/README.md) · [Algorithm attribution](docs/attribution.md) · [Survey operations](docs/operations.ja.md) · [License](LICENSE).

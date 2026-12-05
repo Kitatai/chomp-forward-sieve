@@ -1,0 +1,83 @@
+{
+  "snapshot_updated_at": "2026-12-05T00:22:17.346485+00:00",
+  "source_results_sha256": "a87e2e5a477709a183edf03288a65c89f463b03df6098bd0332527d1e9b0d0bd",
+  "scope": "Recorded results only; display 1..60 in both dimensions; transpose-equivalent boards grouped in tables.",
+  "coordinates": "zero-based (row, column); (0,0) is poison",
+  "provisional": true,
+  "build": "GCC13.3 Release -O3 -DNDEBUG -march=native LTO C++20",
+  "workers": 1,
+  "repetitions": 1,
+  "output": "all subrectangle winning-opening lists; full P catalog not saved for these large runs",
+  "time_scope": "wall clock from launching the solver process to exit, including wrapper overhead",
+  "memory": "measured maximum RSS, KiB converted to decimal GB",
+  "large_runs": [
+    {
+      "height": 20,
+      "width": 21,
+      "wall_seconds": 1478.6810137508437,
+      "max_rss_kib": 16829380,
+      "winning_moves": [
+        [
+          8,
+          8
+        ]
+      ],
+      "P_count": 1138440317,
+      "solver_sha256": "685e068b2530249786570f539d294c3c816c5736885114d2dc27ecd8707cd082",
+      "pause_included": false,
+      "engine": "streaming-deferred"
+    },
+    {
+      "height": 19,
+      "width": 22,
+      "wall_seconds": 3427.86894985009,
+      "max_rss_kib": 8201336,
+      "winning_moves": [
+        [
+          6,
+          13
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "P_count": 1230871076,
+      "solver_sha256": "bdf04e08715e1f1e8be23ed920c373e67cd3a4a62665ae7a821e3d7e0976ce9b",
+      "pause_included": true,
+      "engine": "checkpoint-segmented-20"
+    },
+    {
+      "height": 20,
+      "width": 22,
+      "wall_seconds": 5122.816195270978,
+      "max_rss_kib": 16830036,
+      "winning_moves": [
+        [
+          4,
+          4
+        ]
+      ],
+      "P_count": 2473277637,
+      "solver_sha256": "bdf04e08715e1f1e8be23ed920c373e67cd3a4a62665ae7a821e3d7e0976ce9b",
+      "pause_included": false,
+      "engine": "checkpoint-segmented-20"
+    },
+    {
+      "height": 21,
+      "width": 22,
+      "wall_seconds": 9158.777219029143,
+      "max_rss_kib": 33657884,
+      "winning_moves": [
+        [
+          2,
+          2
+        ]
+      ],
+      "P_count": 3884432377,
+      "solver_sha256": "bdf04e08715e1f1e8be23ed920c373e67cd3a4a62665ae7a821e3d7e0976ce9b",
+      "pause_included": false,
+      "engine": "checkpoint-segmented-20"
+    }
+  ]
+}

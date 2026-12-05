@@ -1,6 +1,10 @@
+# Public README policy
+
+The user requests a results-focused preliminary README, with board sizes, all winning-opening coordinates and measured large-board resources. Keep build instructions, implementation detail and measurement conditions in linked documents. Clearly credit chomp-fast and its concrete algorithm/design contributions. Do not include head-to-head performance comparisons with chomp-fast in the public README (user instruction, 2026-12-05).
+
 # Performance reporting
 
-The user requires every performance report to include a chomp-fast comparison.
+Outside the public README, dedicated performance reports should retain the previously requested pinned chomp-fast comparisons. The README exception above takes precedence there.
 
 - Show the reference and this solver side by side; do not report an internal speedup alone.
 - State board, worker count, output, compiler/build options, timing scope and repetitions.

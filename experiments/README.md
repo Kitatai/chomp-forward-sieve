@@ -1,6 +1,6 @@
 # Experimental programs
 
-Run commands from the repository root. These paths are kept stable because live experiment controllers and saved reproduction commands reference them. [Engine choices](../README.md#engines) · [Research documents](../docs/README.md).
+Run commands from the repository root. These paths are kept stable because live experiment controllers and saved reproduction commands reference them. [Engine choices](../docs/usage.md#engines) · [Research documents](../docs/README.md).
 
 | C++ source | CMake target | Role |
 |---|---|---|

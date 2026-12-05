@@ -2,6 +2,11 @@
 
 Start with the [current README](../README.md) / [日本語](../README.ja.md). For the running survey, use [operations](operations.ja.md). Historical measurements, proof status and implementation adoption are separate; an experiment is not automatically the default engine.
 
+## Usage and preliminary report
+
+- [Build, engine selection and verification](usage.md) / [日本語](usage.ja.md)
+- [Preliminary results: conditions, validation and snapshot](preliminary-results-20261205.md)
+
 ## Current engines and correctness
 
 - [固定補完マスクと分割前方ふるい](checkpoint-segmentation.ja.md)
