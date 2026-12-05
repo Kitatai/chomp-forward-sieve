@@ -367,11 +367,11 @@ def main():
         draw_overview(cells,args.height,args.width,stage/"chomp_winning_moves_overview.png",args.dpi)
         draw_detail(cells,args.height,args.width,stage/"chomp_winning_moves_detail.svg",stage/"chomp_winning_moves_detail.pdf")
         # Additional preferred report view; retain the established live outputs.
-        from render_square_preview import draw as draw_square,apply_square_theorem
+        from render_atlas import draw as draw_square,apply_square_theorem
         square_cells=normalize(json.loads(raw_results),60,60)
         square_completions=apply_square_theorem(square_cells)
         square_priorities=annotate_priorities(square_cells,status,autopilot,sequence)
-        style_files=[Path(__file__)]+[Path(__file__).with_name(name) for name in ('render_square_preview.py','render_design_previews.py')]
+        style_files=[Path(__file__)]+[Path(__file__).with_name(name) for name in ('render_atlas.py',)]
         signature=hashlib.sha256(raw_results+json.dumps(square_priorities,sort_keys=True).encode()+b''.join(path.read_bytes() for path in style_files)).hexdigest()
         old_metadata=load_json(output/'metadata.json') if (output/'metadata.json').exists() else {}
         square_files=('porcelain-60x60-full.png','porcelain-60x60-full.svg')

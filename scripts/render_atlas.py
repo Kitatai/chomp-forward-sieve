@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw square Porcelain figures with optional known-square supplementation."""
+"""Render the adopted Chomp results atlas."""
 import argparse,json,os,hashlib,math
 from collections import Counter
 from pathlib import Path
@@ -9,9 +9,25 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 from matplotlib.collections import LineCollection
-from render_design_previews import THEMES,accent_ink
 from plot_chomp_campaign import normalize,annotate_priorities
 
+
+
+ATLAS_COLORS=dict(bg='#FAF8F3',ink='#263D40',muted='#687A79',one='#B7D6CF',
+                  multiple='#D79963',three='#81639C',many='#A94E55',unknown='#E5E5E0',
+                  loss='#FFFFFF',grid='#FAF8F3',priority='#334D50')
+
+
+def accent_ink(hex_color):
+    def luminance(value):
+        rgb=[int(value[i:i+2],16)/255 for i in (1,3,5)]
+        linear=[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in rgb]
+        return sum(x*w for x,w in zip(linear,(.2126,.7152,.0722)))
+    background=luminance(hex_color)
+    def contrast(ink):
+        foreground=luminance(ink)
+        return (max(background,foreground)+.05)/(min(background,foreground)+.05)
+    return max(('#172432','#FFFFFF'),key=contrast)
 
 
 def apply_square_theorem(cells):
@@ -85,7 +101,7 @@ def resource_envelope(size,budget=40*1024**3):
 
 
 def draw(cells,output,layout,size,show_priorities=True,envelope=None):
- t=THEMES['porcelain'];upper=layout=='triangle'
+ t=ATLAS_COLORS;upper=layout=='triangle'
  with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','hatch.linewidth':.45}):
   fig=plt.figure(figsize=(14,15.2),facecolor=t['bg'])
   fig.text(.075,.957,'Number of Winning First Moves by Chomp Board Size',fontsize=17,color=t['ink'],weight='bold')

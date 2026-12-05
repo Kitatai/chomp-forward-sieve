@@ -4,7 +4,7 @@ The public [English README](../README.md) / [日本語README](../README.ja.md) r
 
 ## Snapshot and figure
 
-[Snapshot records](../results/atlas/results.json) and [measurement metadata](../results/atlas/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The Porcelain figure displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
+[Snapshot records](../results/atlas/results.json) and [measurement metadata](../results/atlas/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The atlas displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
 
 Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
 
@@ -47,7 +47,7 @@ This is a personal research project. Tests and successful runs do not exclude im
 Build and usage are described [here](usage.md). To regenerate the frozen report figure and README result blocks from the repository root:
 
 ```sh
-python3 scripts/render_square_preview.py --snapshot-dir results/atlas --size 60 --layouts full --no-priorities --known-squares
+python3 scripts/render_atlas.py --snapshot-dir results/atlas --size 60 --layouts full --no-priorities --known-squares
 python3 scripts/update_readme_results.py --report-dir results/atlas
 python3 scripts/update_readme_results.py --report-dir results/atlas --check
 ```

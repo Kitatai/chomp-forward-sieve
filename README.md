@@ -84,4 +84,4 @@ All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dime
 
 ## Code, methods and sources
 
-[Build and usage](docs/usage.md) · [Design, proofs and research notes](docs/README.md) · [Algorithm attribution](docs/attribution.md) · [Survey operations](docs/operations.ja.md) · [License](LICENSE).
+[Build and usage](docs/usage.md) · [Implementation, proofs and research notes](docs/README.md) · [Algorithm attribution](docs/attribution.md) · [Survey operations](docs/operations.ja.md) · [License](LICENSE).

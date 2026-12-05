@@ -16,9 +16,8 @@
 
 図は1件専用の状態だけでなく、実行バイナリの所属先から全体キューを読み、完了済み・重複を除いたP1〜P9を表示します。P1の枠は現在実行中であることを示します。計算自体は1件ずつです。`metadata.json`の`sequence_status_path`で参照したキューを確認できます。
 
-60×60のPorcelain版は、公開結果ディレクトリの`porcelain-60x60-full.png`・`.svg`と、`images/chomp_winning_moves_60x60.png`へ同期されます。未記録マスは全て同じ灰色です。`metadata.json`の`square_report`に優先順位と件数を記録します。データ・優先順位・描画処理が変わらない間は、この図の再描画を省きます。
+60×60の図は、公開結果ディレクトリの`porcelain-60x60-full.png`・`.svg`と、`images/chomp_winning_moves_60x60.png`へ同期されます。未記録マスは全て同じ灰色です。`metadata.json`の`square_report`に優先順位と件数を記録します。データ・優先順位・描画処理が変わらない間は、この図の再描画を省きます。
 
-`design/atlas/`は比較用の固定スナップショットのままです。現在の進捗を見る場合は自動更新版を使ってください。
 
 ## 確認
 
@@ -47,4 +46,4 @@ systemctl --user stop chomp-unlimited-sequence.service
 
 ## パス整理について
 
-公開用の固定成果は `results/atlas/`、デザイン案は `design/atlas/` に整理しています。実行中サービスが使う日付入りの `runs/` と `results/rectangles-20261203/` は稼働中の互換性のため維持します。新しい公開物は日付でフォルダを増やさず、日時をメタデータ、版をGitで管理します。[構成と移行方針](repository-layout.md)。
+公開用の固定成果は `results/atlas/` に保存します。実行中サービスが使う日付入りの `runs/` と `results/rectangles-20261203/` は稼働中の互換性のため維持します。新しい公開物は日付でフォルダを増やさず、日時をメタデータ、版をGitで管理します。[構成と移行方針](repository-layout.md)。

@@ -50,8 +50,7 @@ Dedicated technical benchmark reports retain pinned chomp-fast comparisons with 
 | `tests/` | Independent exhaustive verification |
 | [experiments/](../experiments/README.md) | Experimental CLIs, oracles, checks and benchmarks |
 | [scripts/](../scripts/README.md) | Survey supervision, exports and reproducibility tools |
-| [design/](../design/README.md) | Separate fixed-snapshot presentation studies |
-| [docs/](../docs/README.md) | Design proofs, research status and measurements |
+| [docs/](../docs/README.md) | Correctness proofs, research status and measurements |
 | [results/](../results/README.md) | Recorded research evidence and published atlas |
 | [benchmarks/](../benchmarks/README.md) | Earlier pinned benchmark and certificate records |
 | [ops/](../ops/README.md) | Service documentation and legacy unit template |

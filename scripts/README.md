@@ -7,8 +7,8 @@ Run from the repository root. [Current operations](../docs/operations.ja.md) is 
 | `run_chomp_sequence.py` | Serial priority queue, followed optionally by memory-feasible unsolved boards |
 | `run_dedicated_chomp.py` | Supervise one rectangle and publish completed results |
 | `run_chomp_campaign.py` | Budgeting, execution, overlap checking and durable result collection |
-| `plot_chomp_campaign.py`, `export_chomp_campaign.py` | Read the actual sequence for P1–P9 and publish both legacy and Porcelain 60×60 views |
-| `render_design_previews.py`, `render_square_preview.py` | Isolated fixed-snapshot visual studies, including the full 60×60 view |
+| `plot_chomp_campaign.py`, `export_chomp_campaign.py` | Read the actual sequence for P1–P9 and publish both legacy and 60×60 atlas views |
+| `render_atlas.py` | Render the published results atlas |
 | `auto_chomp_campaign.py`, `continue_chomp_campaign.py`, `extend_chomp_campaign.py` | Earlier survey controllers; not the current active queue |
 | `compare_forward.py`, `compare_theorem.py`, `compare_core.py` | Matched pinned chomp-fast comparisons |
 | `verify_padhi_results.py` | Check published counts and tabulated coordinates against Padhi’s pinned Chomp census |

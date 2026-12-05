@@ -11,3 +11,7 @@ Outside the public README, dedicated performance reports should retain the previ
 - Pin the reference source version and verify complete P catalogs for matched comparisons.
 - Distinguish measured results from estimates, and speed gains from memory gains.
 - Preserve detailed attribution of the algorithm and concrete designs borrowed from chomp-fast.
+
+# Result presentation
+
+Keep only the adopted atlas figure and its production renderer. Do not commit palette candidates, visual comparison studies, preview snapshots or design-discussion documents.

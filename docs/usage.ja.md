@@ -50,7 +50,6 @@ ctest --test-dir build --output-on-failure
 |`tests/`|独立した全探索による検証|
 |[experiments/](../experiments/README.md)|実験用CLI・オラクル・検証・ベンチマーク|
 |[scripts/](../scripts/README.md)|自動探索の管理、結果出力、再現用ツール|
-|[design/](../design/README.md)|本番の図とは別の配色・見せ方の検討|
 |[docs/](../docs/README.md)|設計の証明、研究の到達点、測定資料|
 |[results/](../results/README.md)|研究の検証記録と公開図表|
 |[benchmarks/](../benchmarks/README.md)|以前の固定条件ベンチマーク・証明書|

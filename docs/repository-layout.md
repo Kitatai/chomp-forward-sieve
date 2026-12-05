@@ -8,7 +8,6 @@
 | `scripts/` | Survey control, plotting, export and publication tools |
 | `results/atlas/` | Reviewed publication snapshot used by both READMEs |
 | `results/research/` | Measurement and verification records, named by method and configuration |
-| `design/atlas/` | Fixed-input palette and layout studies |
 | `docs/` | Usage, correctness arguments, research notes and operations |
 | `benchmarks/` | Earlier benchmark evidence |
 | `ops/` | Service templates |
@@ -26,9 +25,9 @@ After an explicit stop and before a future restart, migrate the live campaign/ex
 ## Publication
 
 ```sh
-python3 scripts/render_square_preview.py --snapshot-dir results/atlas --size 60 --layouts full
+python3 scripts/render_atlas.py --snapshot-dir results/atlas --size 60 --layouts full
 python3 scripts/update_readme_results.py --report-dir results/atlas
 python3 scripts/update_readme_results.py --report-dir results/atlas --check
 ```
 
-The renderer reads public records directly from `results/atlas/results.json`; redundant copies of records and unused queue snapshots are not needed. Design studies retain their own fixed inputs because their figures represent a different observation snapshot.
+The renderer reads public records directly from `results/atlas/results.json`; redundant copies of records and unused queue snapshots are not needed.
