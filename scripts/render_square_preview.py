@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draw square Porcelain figures with optional known-square supplementation."""
-import argparse,json,os,hashlib
+import argparse,json,os,hashlib,math
 from collections import Counter
 from pathlib import Path
 os.environ.setdefault('MPLCONFIGDIR','/tmp/chomp-matplotlib-cache')
@@ -33,13 +33,30 @@ def apply_square_theorem(cells):
 
 
 def resource_envelope(size,budget=40*1024**3):
-    """Estimate planner memory without imposing the engine key-width limit."""
+    """Conservative per-board 24-hour forecast, additionally limited by memory."""
     from run_chomp_campaign import peak_bytes
     from run_chomp_sequence import checkpoint_plan
+    calibration_path=Path(__file__).resolve().parents[1]/'results/preliminary-20261205/report.json'
+    calibration=json.loads(calibration_path.read_text())
+    samples=[r for r in calibration['large_runs']
+             if r['engine']=='checkpoint-segmented-20' and not r['pause_included']]
+    seconds_per_state=max(r['wall_seconds']/math.comb(r['height']+r['width'],r['height']) for r in samples)
     canonical={}
+    forecasts=[]
     for h in range(1,size+1):
         for w in range(h,size+1):
-            canonical[h,w]=(peak_bytes(h,w)<=budget or checkpoint_plan(h,w,budget) is not None)
+            normal=peak_bytes(h,w)<=budget
+            plan=None if normal else checkpoint_plan(h,w,budget)
+            chunks=0
+            if plan:
+                c=plan['checkpoint'];capacity=math.comb(h-1+c,h-1)
+                chunks=sum((math.comb(h-1+p,h-1)+capacity-1)//capacity for p in range(c+1,w+1))
+            # Linear replay penalty is deliberately conservative; not a fitted runtime law.
+            seconds=seconds_per_state*math.comb(h+w,h)*max(1,chunks/6)
+            canonical[h,w]=(normal or plan is not None) and seconds<=86400
+            if normal or plan is not None:
+                forecasts.append({'height':h,'width':w,'checkpoint':plan['checkpoint'] if plan else None,
+                                  'late_chunks':chunks,'estimated_seconds':seconds})
     feasible={(h,w) for h in range(1,size+1) for w in range(1,size+1)
               if canonical[tuple(sorted((h,w))) ]}
     segments=[]
@@ -53,7 +70,14 @@ def resource_envelope(size,budget=40*1024**3):
             if 1<=neighbor[0]<=size and 1<=neighbor[1]<=size and neighbor not in feasible:
                 segments.append(edge)
     return {'planning_budget_bytes':budget,'os_memory_limit_bytes':45000000000,
-            'policy':'Forward/checkpoint memory estimate with interval-metadata allowance; key-width restriction excluded. Some boards require a wider-key engine. Time and replay-disk capacity are not guaranteed.',
+            'policy':'Estimated <=24 hours per board and within memory budget; conservative extrapolation, not a guarantee. Key-width restrictions excluded; some boards require wider-key support.',
+            'per_board_time_limit_seconds':86400,
+            'runtime_model':{'formula':'C(h+w,h) * seconds_per_state * max(1, late_chunks/6)',
+                             'seconds_per_state':seconds_per_state,
+                             'calibration_runs':samples,
+                             'calibration_sha256':hashlib.sha256(calibration_path.read_bytes()).hexdigest(),
+                             'limitation':'Heuristic extrapolation; linear chunk penalty is conservative, unvalidated for large chunk counts. Not a statistical confidence bound.'},
+            'memory_feasible_board_forecasts':forecasts,
             'feasible_canonical_boards':[list(k) for k,v in sorted(canonical.items()) if v],
             'frontier_segments':segments,
             'planner_source_sha256':{name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
@@ -73,7 +97,7 @@ def draw(cells,output,layout,size,show_priorities=True,envelope=None):
   fig.text(.096,.896,'Unresolved',fontsize=9.5,color=t['ink'])
   if envelope:
    fig.add_artist(plt.Line2D([.30,.33],[.901,.901],transform=fig.transFigure,color='#547480',linewidth=1.25,linestyle='--'))
-   fig.text(.345,.896,'Estimated memory range',fontsize=9.5,color=t['ink'])
+   fig.text(.345,.896,'Estimated ≤24 h per board',fontsize=9.5,color=t['ink'])
   if upper:fig.text(.66,.896,'Transpose omitted',fontsize=9.5,color=t['muted'])
   ax=fig.add_axes([.075,.09,.85,.783],facecolor=t['bg']);ax.set_aspect('equal')
   ax.set_xlim(.5,size+.5);ax.set_ylim(size+.5,.5)
@@ -97,7 +121,7 @@ def draw(cells,output,layout,size,show_priorities=True,envelope=None):
   ax.set_xlabel('Width',fontsize=10,color=t['muted'],labelpad=12)
   ax.set_ylabel('Height',fontsize=10,color=t['muted'],labelpad=12)
   for spine in ax.spines.values():spine.set_visible(False)
-  if envelope:fig.text(.075,.025,f"{envelope['planning_budget_bytes']/1024**3:g} GiB budget · not a completion guarantee",fontsize=8,color=t['muted'])
+  if envelope:fig.text(.075,.025,f"{envelope['planning_budget_bytes']/1024**3:g} GiB budget · 24 h per board estimate · not a guarantee",fontsize=8,color=t['muted'])
   if show_priorities:fig.text(.925,.025,'P1–P9: priority   ·   outlined: running',ha='right',fontsize=8,color=t['muted'])
   png=output/f'porcelain-{size}x{size}-{layout}.png';svg=png.with_suffix('.svg')
   fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg']);plt.close(fig)

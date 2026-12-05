@@ -16,7 +16,7 @@ Completed-result snapshot: **2026-12-05 00:22:17 UTC**. **1,390 of 3,600 board s
 
 ![Number of winning first moves by Chomp board size](results/preliminary-20261205/porcelain-60x60-full.png)
 
-The dashed line marks the estimated memory range (40 GiB budget; 45 GB OS limit), excluding key-width restrictions. Some boards require wider-key support. It does not guarantee completion within available time or temporary disk space.
+The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Some boards require wider-key support.
 
 ### Completed large-board runs
 

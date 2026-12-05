@@ -8,11 +8,13 @@ The public [English README](../README.md) / [日本語README](../README.ja.md) r
 
 Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
 
-## Estimated feasible range on this PC
+## Estimated 24-hour range on this PC
 
-The dashed line is the cell-edge boundary of the **memory allocation** estimate under a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It uses the same `peak_bytes` and `checkpoint_plan` functions as the actual queue, including interval-metadata allowances, but excluding the current forward engine’s 64-bit key restriction (`height + width <= 63`). For example, 6×60 fits the memory estimate but requires a wider-key engine. This line does not imply that every enclosed board is already supported by the current queue. Transpose-equivalent boards use the canonical orientation, so the boundary is symmetric.
+The dashed line estimates **24 hours per individual board**, additionally constrained by a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It is not a total campaign time budget. Memory uses the queue's `peak_bytes` and `checkpoint_plan`, excluding the forward engine's key-width restriction. Some enclosed boards need wider-key support; this is not an executable queue declaration.
 
-This is not a solved/unsolved boundary or a mathematical limit of Chomp. Unknown cells remain gray on both sides; known results, including theorem-derived squares, remain colored outside it. An inside cell may still fail to complete because of running time, the 32 GiB replay-file cap, or other resource overhead. Different algorithms or settings may change the range. The exact canonical board set, boundary segments, budget and planner-source hashes are saved in the figure manifest.
+The runtime heuristic is `C(h+w,h) × rate × max(1, late_chunks/6)`. The rate is the slower seconds-per-state of the unpaused 20×22 and 21×22 segmented runs in the fixed report. The paused 19×22 run is excluded. For a checkpoint C, late_chunks is the sum of `ceil(C(h-1+p,h-1)/C(h-1+C,h-1))` over p=C+1..w. Both calibration runs have six late chunks. Normal forward jobs use a penalty of one. The linear chunk penalty deliberately restricts extrapolation when replay increases; it is a conservative heuristic, not a validated runtime law or a statistical upper bound. Board shape, P density, disk I/O and CPU contention can change actual time substantially.
+
+The boundary is symmetric under transpose. It changes no result colors: unknown cells remain gray and proved squares remain colored. It guarantees neither completion within 24 hours nor compliance with the 32 GiB replay-file cap. All memory-feasible forecasts, calibration measurements, formula, source hashes and included board sizes are recorded in the figure manifest. No new matched chomp-fast timing comparison was performed for this forecast.
 
 ## Known square-board result
 
