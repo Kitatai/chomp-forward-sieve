@@ -21,5 +21,458 @@
       "all_previous_coordinates_match": true
     }
   ],
-  "mismatches": 0
+  "mismatches": 0,
+  "newly_eligible_reference": [
+    {
+      "height": 2,
+      "width": 62,
+      "moves": [
+        [
+          1,
+          61
+        ]
+      ]
+    },
+    {
+      "height": 3,
+      "width": 61,
+      "moves": [
+        [
+          2,
+          43
+        ]
+      ]
+    },
+    {
+      "height": 3,
+      "width": 62,
+      "moves": [
+        [
+          2,
+          44
+        ]
+      ]
+    },
+    {
+      "height": 4,
+      "width": 60,
+      "moves": [
+        [
+          3,
+          54
+        ]
+      ]
+    },
+    {
+      "height": 4,
+      "width": 61,
+      "moves": [
+        [
+          1,
+          26
+        ]
+      ]
+    },
+    {
+      "height": 4,
+      "width": 62,
+      "moves": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    {
+      "height": 5,
+      "width": 59,
+      "moves": [
+        [
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "height": 5,
+      "width": 60,
+      "moves": [
+        [
+          2,
+          27
+        ]
+      ]
+    },
+    {
+      "height": 5,
+      "width": 61,
+      "moves": [
+        [
+          1,
+          21
+        ]
+      ]
+    },
+    {
+      "height": 5,
+      "width": 62,
+      "moves": [
+        [
+          3,
+          43
+        ]
+      ]
+    },
+    {
+      "height": 6,
+      "width": 58,
+      "moves": [
+        [
+          4,
+          41
+        ]
+      ]
+    },
+    {
+      "height": 6,
+      "width": 59,
+      "moves": [
+        [
+          5,
+          52
+        ]
+      ]
+    },
+    {
+      "height": 6,
+      "width": 60,
+      "moves": [
+        [
+          2,
+          24
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 57,
+      "moves": [
+        [
+          2,
+          41
+        ],
+        [
+          3,
+          25
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 58,
+      "moves": [
+        [
+          2,
+          21
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 59,
+      "moves": [
+        [
+          1,
+          14
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 60,
+      "moves": [
+        [
+          5,
+          45
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 56,
+      "moves": [
+        [
+          5,
+          37
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 57,
+      "moves": [
+        [
+          5,
+          34
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 58,
+      "moves": [
+        [
+          2,
+          23
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 59,
+      "moves": [
+        [
+          6,
+          48
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 60,
+      "moves": [
+        [
+          7,
+          58
+        ]
+      ]
+    },
+    {
+      "height": 56,
+      "width": 8,
+      "moves": [
+        [
+          37,
+          5
+        ]
+      ]
+    },
+    {
+      "height": 57,
+      "width": 7,
+      "moves": [
+        [
+          25,
+          3
+        ],
+        [
+          41,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 57,
+      "width": 8,
+      "moves": [
+        [
+          34,
+          5
+        ]
+      ]
+    },
+    {
+      "height": 58,
+      "width": 6,
+      "moves": [
+        [
+          41,
+          4
+        ]
+      ]
+    },
+    {
+      "height": 58,
+      "width": 7,
+      "moves": [
+        [
+          21,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 58,
+      "width": 8,
+      "moves": [
+        [
+          23,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 59,
+      "width": 5,
+      "moves": [
+        [
+          20,
+          1
+        ]
+      ]
+    },
+    {
+      "height": 59,
+      "width": 6,
+      "moves": [
+        [
+          52,
+          5
+        ]
+      ]
+    },
+    {
+      "height": 59,
+      "width": 7,
+      "moves": [
+        [
+          14,
+          1
+        ]
+      ]
+    },
+    {
+      "height": 59,
+      "width": 8,
+      "moves": [
+        [
+          48,
+          6
+        ]
+      ]
+    },
+    {
+      "height": 60,
+      "width": 4,
+      "moves": [
+        [
+          54,
+          3
+        ]
+      ]
+    },
+    {
+      "height": 60,
+      "width": 5,
+      "moves": [
+        [
+          27,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 60,
+      "width": 6,
+      "moves": [
+        [
+          24,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 60,
+      "width": 7,
+      "moves": [
+        [
+          45,
+          5
+        ]
+      ]
+    },
+    {
+      "height": 60,
+      "width": 8,
+      "moves": [
+        [
+          58,
+          7
+        ]
+      ]
+    },
+    {
+      "height": 61,
+      "width": 3,
+      "moves": [
+        [
+          43,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 61,
+      "width": 4,
+      "moves": [
+        [
+          26,
+          1
+        ]
+      ]
+    },
+    {
+      "height": 61,
+      "width": 5,
+      "moves": [
+        [
+          21,
+          1
+        ]
+      ]
+    },
+    {
+      "height": 62,
+      "width": 2,
+      "moves": [
+        [
+          61,
+          1
+        ]
+      ]
+    },
+    {
+      "height": 62,
+      "width": 3,
+      "moves": [
+        [
+          44,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 62,
+      "width": 4,
+      "moves": [
+        [
+          33,
+          2
+        ]
+      ]
+    },
+    {
+      "height": 62,
+      "width": 5,
+      "moves": [
+        [
+          43,
+          3
+        ]
+      ]
+    }
+  ],
+  "reference_results_revision": "692a723a9ce06973ffa9a2e55752e97b64dd1bff",
+  "reference_results_path": "results/atlas/results.json",
+  "reference_note": "Pinned published superset contains every reference board above with unchanged coordinates; raw baseline hash retains its original observation metadata."
 }
