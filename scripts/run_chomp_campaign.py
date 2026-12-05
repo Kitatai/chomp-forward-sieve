@@ -47,6 +47,8 @@ def main():
     p.add_argument('--only',help='Run only this HxW rectangle')
     p.add_argument('--stop-file',type=Path,help='Separate stop marker for a dedicated job')
     p.add_argument('--solver-arg',action='append',default=[])
+    p.add_argument('--recursive',action='store_true',help='Exact 128-bit recursive engine; requires --only')
+    p.add_argument('--cache-mib',type=int)
     p.add_argument('--checkpoint',type=int,help='Experimental segmented binary: fixed checkpoint width; requires --only')
     p.add_argument('--eager-absorption',action='store_true',help='Use separate streaming work and eagerly expanded mask')
     p.add_argument('--retain-positions',action='store_true',help='Use the original full retained-position bitmap instead of streaming')
@@ -61,8 +63,15 @@ def main():
     forward_mode='streaming-deferred' if deferred else 'streaming-eager' if streaming else 'retained'
     if args.checkpoint is not None and (not args.only or args.checkpoint<1):p.error('--checkpoint requires --only and a positive width')
     forward_mode=f'checkpoint-segmented-{args.checkpoint}' if args.checkpoint else forward_mode
+    if args.recursive:
+        if not args.only or args.checkpoint:p.error('Recursive mode requires --only and no checkpoint')
+        if args.cache_mib is not None and args.cache_mib<=0:p.error('Invalid cache budget')
+        forward_mode='recursive-128'
     work_bytes=lambda h,w:8*((math.comb(h-1+args.checkpoint,h-1)+63)//64) if args.checkpoint else working_bitmap_bytes(h,w,streaming)
     estimate_peak=lambda h,w:2*work_bytes(h,w)+64*1024*1024 if args.checkpoint else peak_bytes(h,w,streaming,deferred)
+    if args.recursive:
+        work_bytes=lambda h,w:(math.comb(h+w,h)+3)//4
+        estimate_peak=lambda h,w:(args.cache_mib*1024**2 if args.cache_mib else work_bytes(h,w))+64*1024**2
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True);solver=args.solver.resolve()
     stop_file=args.stop_file.resolve() if args.stop_file else out/'STOP'
     control_path=out/'control.json'
@@ -93,11 +102,11 @@ def main():
         while (h,w) in blocked and w>=h:
             w-=1;reason='smaller width after earlier timeout'
         if w<h:return
-        if (h,w) in planned or estimate_peak(h,w)>memory or h+w>63:return
+        if (h,w) in planned or estimate_peak(h,w)>memory or h+w>(128 if args.recursive else 63):return
         planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':work_bytes(h,w),'full_bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':estimate_peak(h,w),'forward_mode':forward_mode})
     if args.only:
         h,w=map(int,args.only.lower().split('x'))
-        if h<1 or w<h or h+w>63:p.error('Invalid dedicated HxW rectangle')
+        if h<1 or w<h or h+w>(128 if args.recursive else 63):p.error('Invalid dedicated HxW rectangle')
         if args.checkpoint and args.checkpoint>=w:p.error('Checkpoint must be smaller than width')
         add(h,w,'explicit dedicated rectangle')
         if not jobs:p.error('Dedicated rectangle exceeds memory budget or is blocked; use --retry-timeouts when appropriate')
@@ -165,8 +174,10 @@ def main():
                                 old=updates.get((rr,cc),boards.get((rr,cc)))
                                 if old and old['moves']!=mm:raise ValueError(f'Conflicting answer at {rr}x{cc}')
                                 if not old or (old.get('derived_transpose') and not tr):updates[(rr,cc)]={'height':rr,'width':cc,'moves':mm,'source_job':f'{h}x{w}','derived_transpose':tr}
+                        metric=out/f'{h}x{w}.rss';rss_value=int(metric.read_text().strip())
+                        if rss_value<=0:raise ValueError('Invalid peak RSS measurement')
                         boards.update(updates);dirty=True;job['state']='done';job['new_or_refined_records']=len(updates)
-                        metric=out/f'{h}x{w}.rss';job['max_rss_kib']=int(metric.read_text().strip())
+                        job['max_rss_kib']=rss_value
                     except Exception as e:job['state']='failed';job['error']=str(e)
                 elif job['state']!='timeout':job['state']='failed'
                 with (out/'events.jsonl').open('a') as log:log.write(json.dumps({'at':utc(),**job})+'\n')
@@ -191,6 +202,9 @@ def main():
                 if available<estimate_peak(h,w)+8*1024**3:break
                 path=out/f'{h}x{w}.stdout';log=path.open('w');rss=out/f'{h}x{w}.rss'
                 cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--bitmap-mib',str(max(1,(work_bytes(h,w)+1048575)//1048576)),'--streaming' if streaming else '--retain-positions',*(['--deferred-absorption' if deferred else '--eager-absorption'] if streaming else []),*args.solver_arg]
+                if args.recursive:
+                    cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--yes','--max',str(h),str(w),'--no-cache']
+                    if args.cache_mib:cmd+=['--cache-mib',str(args.cache_mib)]
                 if args.checkpoint:
                     scratch=out/'scratch';scratch.mkdir(exist_ok=True)
                     cmd=['/usr/bin/time','-f','%M','-o',str(rss),'nice','-n','5',str(solver),'--max',str(h),str(w),'--checkpoint',str(args.checkpoint),'--memory-bytes',str(memory),'--scratch-dir',str(scratch),*args.solver_arg]

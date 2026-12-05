@@ -29,4 +29,4 @@ The hoist difference is too small to establish a dependable improvement here. Co
 |---:|---:|---:|---:|---:|---:|
 |8.3650|3.5185|3.5367|3.5839|3.5784|3.5368|
 
-No screened low-level prototype was retained in the default. The default absorption optimization itself has separate five-repeat matched evidence in [the main comparison](../benchmarks/chomp-absorption-comparison.json). [Raw low-level screening](../benchmarks/lowlevel-screening.json).
+No screened low-level prototype was retained in the default. The default absorption optimization itself has separate five-repeat matched evidence in [the main comparison](../results/research/chomp-absorption-comparison.json). [Raw low-level screening](../results/research/lowlevel-screening.json).

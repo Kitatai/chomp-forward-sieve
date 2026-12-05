@@ -4,15 +4,15 @@ The public [English README](../README.md) / [日本語README](../README.ja.md) r
 
 ## Snapshot and figure
 
-[Snapshot records](../results/atlas/results.json) and [measurement metadata](../results/atlas/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The atlas displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
+[Snapshot records](../results/atlas/results.json) and [measurement metadata](../results/atlas/report.json) are updated together after each successful validated publication. Git preserves earlier versions. The report JSON includes the SHA-256 of the source records. The atlas displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
 
 Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
 
 ## Estimated 24-hour range on this PC
 
-The dashed line estimates **24 hours per individual board**, additionally constrained by a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It is not a total campaign time budget. Memory uses the queue's `peak_bytes` and `checkpoint_plan`, excluding the forward engine's key-width restriction. Some enclosed boards need wider-key support; this is not an executable queue declaration.
+The dashed line estimates **24 hours per individual board**, additionally constrained by a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It is not a total campaign time budget. Memory uses the queue's `peak_bytes` and `checkpoint_plan`, excluding the forward engine's key-width restriction. Boards beyond the 64-bit forward limit use the existing 128-bit recursive engine. Its runtime forecast is uncalibrated; the actual job limit is also 24 hours. The queue only selects unknown nonsquare boards inside the forecast.
 
-The runtime heuristic is `C(h+w,h) × rate × max(1, late_chunks/6)`. The rate is the slower seconds-per-state of the unpaused 20×22 and 21×22 segmented runs in the fixed report. The paused 19×22 run is excluded. For a checkpoint C, late_chunks is the sum of `ceil(C(h-1+p,h-1)/C(h-1+C,h-1))` over p=C+1..w. Both calibration runs have six late chunks. Normal forward jobs use a penalty of one. The linear chunk penalty deliberately restricts extrapolation when replay increases; it is a conservative heuristic, not a validated runtime law or a statistical upper bound. Board shape, P density, disk I/O and CPU contention can change actual time substantially.
+The runtime heuristic is `C(h+w,h) × rate × max(1, late_chunks/6)`. The rate is the slower seconds-per-state of the unpaused 20×22 and 21×22 segmented runs in the fixed calibration record. The paused 19×22 run is excluded. For a checkpoint C, late_chunks is the sum of `ceil(C(h-1+p,h-1)/C(h-1+C,h-1))` over p=C+1..w. Both calibration runs have six late chunks. Normal forward jobs use a penalty of one. The linear chunk penalty deliberately restricts extrapolation when replay increases; it is a conservative heuristic, not a validated runtime law or a statistical upper bound. Board shape, P density, disk I/O and CPU contention can change actual time substantially.
 
 The boundary is symmetric under transpose. It changes no result colors: unknown cells remain gray and proved squares remain colored. It guarantees neither completion within 24 hours nor compliance with the 32 GiB replay-file cap. All memory-feasible forecasts, calibration measurements, formula, source hashes and included board sizes are recorded in the figure manifest. No new matched chomp-fast timing comparison was performed for this forecast.
 
@@ -44,12 +44,12 @@ This is a personal research project. Tests and successful runs do not exclude im
 
 ## Reproduction and updates
 
-Build and usage are described [here](usage.md). To regenerate the frozen report figure and README result blocks from the repository root:
+Build and usage are described [here](usage.md). To regenerate the public report figure and README result blocks from the repository root:
 
 ```sh
-python3 scripts/render_atlas.py --snapshot-dir results/atlas --size 60 --layouts full --no-priorities --known-squares
+python3 scripts/render_atlas.py --report-dir results/atlas
 python3 scripts/update_readme_results.py --report-dir results/atlas
 python3 scripts/update_readme_results.py --report-dir results/atlas --check
 ```
 
-Future reports should explicitly update the completed-results snapshot and its metadata together. Git history preserves earlier published evidence. The background survey continues independently; [operations](operations.ja.md) identifies live files and services.
+The survey automatically updates the completed-results snapshot, figure and README together after validation. Git history preserves earlier published evidence. The background survey continues independently; [operations](operations.ja.md) identifies live files and services.

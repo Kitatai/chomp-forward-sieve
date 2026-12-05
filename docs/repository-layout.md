@@ -1,33 +1,28 @@
-# Repository layout and naming
+# Repository layout
 
 | Path | Purpose |
 |---|---|
-| `src/`, `include/` | Solver implementations and shared code |
-| `tests/` | Native correctness tests |
-| `experiments/` | Research harnesses and independent verification |
-| `scripts/` | Survey control, plotting, export and publication tools |
-| `results/atlas/` | Reviewed publication snapshot used by both READMEs |
-| `results/research/` | Measurement and verification records, named by method and configuration |
-| `docs/` | Usage, correctness arguments, research notes and operations |
-| `benchmarks/` | Earlier benchmark evidence |
-| `ops/` | Service templates |
-| `images/` | Original and live exported figures |
-| `runs/`, `build/` | Ignored local runtime state, binaries and builds |
+| `src/`, `include/` | Exact solver implementations and shared code |
+| `tests/` | Native correctness and survey-pipeline regression tests |
+| `experiments/` | Research harnesses, specialized engines and independent verification |
+| `scripts/` | Survey operation, planning, validation and publication |
+| `results/atlas/` | Completed result records and the adopted figure used by both READMEs |
+| `results/research/` | Benchmark, verification and literature-comparison evidence |
+| `docs/` | Usage, correctness arguments, measurements and research status |
+| `ops/` | Survey service configuration and operation notes |
+| `runs/`, `build/` | Ignored local runtime state, frozen binaries and builds |
 
-Use stable names describing purpose. Record observation dates and provenance in metadata; use Git for revision history rather than copying READMEs or adding work dates to directory names. Keep distinct configurations in filenames when their measurements are different evidence. Raw measurement records retain their original timestamps, paths and hashes.
+Use stable names describing purpose. Dates and provenance belong in metadata; Git preserves revisions. Keep different experimental configurations separate when they represent different evidence. Original measurement paths remain historical provenance, even after runtime directories move.
 
-## Running-service exception
+## Source of truth and publication
 
-The currently running service still refers to `runs/unlimited-sequence-20261204/`, `runs/rectangles-20261203/`, frozen binaries in `runs/19x22-20261204/` and `runs/20x21-20261204/`, and the live export `results/rectangles-20261203/`. These paths remain untouched while the service runs. This exception protects ongoing work; it is not the naming scheme for new publications.
-
-After an explicit stop and before a future restart, migrate the live campaign/export to `runs/survey/`, `runs/sequence/` and `results/survey/`, updating service arguments and controller-state paths together. Do not rename live directories, overwrite frozen binaries, or launch a second controller during cleanup. Follow [operations](operations.ja.md).
-
-## Publication
+`runs/survey/results.json` holds completed local records. `runs/sequence/status.json` holds the serial queue. Neither partial solver output nor queue overlays are results. `results/atlas/` is refreshed automatically after validation, including both README result blocks; GitHub changes only on push.
 
 ```sh
-python3 scripts/render_atlas.py --snapshot-dir results/atlas --size 60 --layouts full
-python3 scripts/update_readme_results.py --report-dir results/atlas
-python3 scripts/update_readme_results.py --report-dir results/atlas --check
+python3 scripts/manage_survey.py start
+python3 scripts/manage_survey.py status
+python3 scripts/manage_survey.py stop
+python3 scripts/render_atlas.py --report-dir results/atlas
 ```
 
-The renderer reads public records directly from `results/atlas/results.json`; redundant copies of records and unused queue snapshots are not needed.
+The atlas and queue use `scripts/survey_plan.py` and the fixed `results/research/runtime-calibration.json` for the 24-hour forecast. Repeated publication does not silently change the baseline. Wider-key recursive jobs use the same geometric range, but their runtime prediction is uncalibrated and attempts are capped at 24 hours. See [operations](operations.ja.md).

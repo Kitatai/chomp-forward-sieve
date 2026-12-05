@@ -1,6 +1,6 @@
 # Boundary/period theorem performance screen
 
-Intel Core i7-13700K, GCC 13.3, Release `-O3 -DNDEBUG -march=native -flto`, one worker, three repetitions, median process wall time including startup and output. Reference is chomp-fast Forward V1 commit `5441d3ca283c250b4334b74b203be42690ac7892`; source checksum and raw samples are in [the report](../benchmarks/chomp-boundary-period-comparison.json). Recursive binaries before (`e9982b5`) and after (`bfa6634`) both configured for 8x32; cold dense memo, `--no-cache`.
+Intel Core i7-13700K, GCC 13.3, Release `-O3 -DNDEBUG -march=native -flto`, one worker, three repetitions, median process wall time including startup and output. Reference is chomp-fast Forward V1 commit `5441d3ca283c250b4334b74b203be42690ac7892`; source checksum and raw samples are in [the report](../results/research/chomp-boundary-period-comparison.json). Recursive binaries before (`e9982b5`) and after (`bfa6634`) both configured for 8x32; cold dense memo, `--no-cache`.
 
 ## Matched complete P-catalog workload
 

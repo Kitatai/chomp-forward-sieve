@@ -1,0 +1,37 @@
+{
+  "purpose": "Fixed baseline for per-board 24-hour forecasts; not recalibrated by live publication.",
+  "runs": [
+    {
+      "height": 20,
+      "width": 22,
+      "wall_seconds": 5122.816195270978,
+      "max_rss_kib": 16830036,
+      "winning_moves": [
+        [
+          4,
+          4
+        ]
+      ],
+      "P_count": 2473277637,
+      "solver_sha256": "bdf04e08715e1f1e8be23ed920c373e67cd3a4a62665ae7a821e3d7e0976ce9b",
+      "pause_included": false,
+      "engine": "checkpoint-segmented-20"
+    },
+    {
+      "height": 21,
+      "width": 22,
+      "wall_seconds": 9158.777219029143,
+      "max_rss_kib": 33657884,
+      "winning_moves": [
+        [
+          2,
+          2
+        ]
+      ],
+      "P_count": 3884432377,
+      "solver_sha256": "bdf04e08715e1f1e8be23ed920c373e67cd3a4a62665ae7a821e3d7e0976ce9b",
+      "pause_included": false,
+      "engine": "checkpoint-segmented-20"
+    }
+  ]
+}

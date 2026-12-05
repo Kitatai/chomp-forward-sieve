@@ -1,22 +1,19 @@
-# Survey and reproduction tools
+# Survey and publication tools
 
-Run from the repository root. [Current operations](../docs/operations.ja.md) is the source of truth for the active service and stop markers.
+Run from the repository root. [Operations](../docs/operations.ja.md) documents the active service, resource limits and data paths.
 
-| Tools | Purpose |
+| Tool | Purpose |
 |---|---|
-| `run_chomp_sequence.py` | Serial priority queue, followed optionally by memory-feasible unsolved boards |
-| `run_dedicated_chomp.py` | Supervise one rectangle and publish completed results |
-| `run_chomp_campaign.py` | Budgeting, execution, overlap checking and durable result collection |
-| `plot_chomp_campaign.py`, `export_chomp_campaign.py` | Read the actual sequence for P1–P9 and publish both legacy and 60×60 atlas views |
-| `render_atlas.py` | Render the published results atlas |
-| `auto_chomp_campaign.py`, `continue_chomp_campaign.py`, `extend_chomp_campaign.py` | Earlier survey controllers; not the current active queue |
+| `manage_survey.py` | Start, inspect or stop the single survey service |
+| `survey_plan.py` | Shared memory and 24-hour forecast; edge-first candidate order |
+| `run_chomp_sequence.py` | Serial queue, frozen solvers and restart-safe attempts |
+| `run_dedicated_chomp.py`, `run_chomp_campaign.py` | Supervise a job, validate full output and collect exact results |
+| `plot_chomp_campaign.py`, `render_atlas.py` | Adopted 60×60 figure and local CSV/HTML lookup |
+| `export_chomp_campaign.py` | Validate and publish completed results, figure, measurements and README |
+| `update_readme_results.py` | Regenerate or `--check` marked result sections |
+| `verify_padhi_results.py` | Check reported overlap with Padhi’s pinned census |
 | `compare_forward.py`, `compare_theorem.py`, `compare_core.py` | Matched pinned chomp-fast comparisons |
-| `verify_padhi_results.py` | Check published counts and tabulated coordinates against Padhi’s pinned Chomp census |
-| `verify_research.py`, `check_four_rolling.py` | Independent mathematical/research checks |
-| `certify_core_period.py`, `generate_core_period_data.py` | Fixed-core periodic certificates and data |
+| `verify_research.py`, `check_four_rolling.py` | Independent research checks |
+| `certify_core_period.py`, `generate_core_period_data.py` | Periodic certificates and data |
 
-Inspect `--help` before launching a controller. Passing `--unbounded` removes the campaign deadline only; `--no-job-time-limit` separately removes per-board timeouts. The current dedicated sequence explicitly uses both. Changing a time limit in an old control file does not override `--no-job-time-limit`.
-
-Only successful complete outputs enter the atlas, with overlap checks against existing records. Temporary output and a parent process's finished status are not proof of a completed board. Keep runtime files in ignored `runs/`; source cleanup must not move live paths or stage evolving published artifacts indiscriminately.
-
-`update_readme_results.py --report-dir results/atlas` regenerates only the marked result blocks in both READMEs from the fixed snapshot, validating coordinates and transposition agreement. Add `--check` to verify without editing. This is a deliberate release step, not an automatic rewrite of the public report as experiments run.
+Old survey controllers and alternative figure generators were removed; Git retains their history. Keep runtime state under ignored `runs/`. Successful publication is local and does not automatically commit or push.

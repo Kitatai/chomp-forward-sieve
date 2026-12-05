@@ -33,4 +33,4 @@ i7-13700K、GCC13.3、native+LTO、1スレッド、3回の中央値。起動・�
 
 定理は任意の固定した形について成立しても、大部分の局面で認定範囲に届かなければ、その盤面の全列挙は速くなりません。次に必要なのは、腕だけでなくcore自体を大きく縮約する性質か、十分大きな領域を省ける族です。
 
-[設計・証明との対応・再現条件・検証](core-family-engine.md)、[生データ](../benchmarks/chomp-core-family-comparison.json)。既知の一般周期性はByrnes(2003)、補完関数はHuddleston–Shurman(2002)に依拠します。新規性・追加の速度向上は主張しません。
+[設計・証明との対応・再現条件・検証](core-family-engine.md)、[生データ](../results/research/chomp-core-family-comparison.json)。既知の一般周期性はByrnes(2003)、補完関数はHuddleston–Shurman(2002)に依拠します。新規性・追加の速度向上は主張しません。

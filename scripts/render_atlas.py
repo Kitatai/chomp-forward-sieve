@@ -50,29 +50,16 @@ def apply_square_theorem(cells):
 
 def resource_envelope(size,budget=40*1024**3):
     """Conservative per-board 24-hour forecast, additionally limited by memory."""
-    from run_chomp_campaign import peak_bytes
-    from run_chomp_sequence import checkpoint_plan
-    calibration_path=Path(__file__).resolve().parents[1]/'results/atlas/report.json'
-    calibration=json.loads(calibration_path.read_text())
-    samples=[r for r in calibration['large_runs']
-             if r['engine']=='checkpoint-segmented-20' and not r['pause_included']]
+    from survey_plan import forecast,CALIBRATION
+    calibration_path=CALIBRATION
+    samples=json.loads(calibration_path.read_text())['runs']
     seconds_per_state=max(r['wall_seconds']/math.comb(r['height']+r['width'],r['height']) for r in samples)
-    canonical={}
-    forecasts=[]
+    canonical={};forecasts=[]
     for h in range(1,size+1):
         for w in range(h,size+1):
-            normal=peak_bytes(h,w)<=budget
-            plan=None if normal else checkpoint_plan(h,w,budget)
-            chunks=0
-            if plan:
-                c=plan['checkpoint'];capacity=math.comb(h-1+c,h-1)
-                chunks=sum((math.comb(h-1+p,h-1)+capacity-1)//capacity for p in range(c+1,w+1))
-            # Linear replay penalty is deliberately conservative; not a fitted runtime law.
-            seconds=seconds_per_state*math.comb(h+w,h)*max(1,chunks/6)
-            canonical[h,w]=(normal or plan is not None) and seconds<=86400
-            if normal or plan is not None:
-                forecasts.append({'height':h,'width':w,'checkpoint':plan['checkpoint'] if plan else None,
-                                  'late_chunks':chunks,'estimated_seconds':seconds})
+            plan=forecast(h,w,budget)
+            canonical[h,w]=plan is not None and plan['estimated_seconds']<=86400
+            if plan:forecasts.append(plan)
     feasible={(h,w) for h in range(1,size+1) for w in range(1,size+1)
               if canonical[tuple(sorted((h,w))) ]}
     segments=[]
@@ -97,12 +84,12 @@ def resource_envelope(size,budget=40*1024**3):
             'feasible_canonical_boards':[list(k) for k,v in sorted(canonical.items()) if v],
             'frontier_segments':segments,
             'planner_source_sha256':{name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                                     for name in ('run_chomp_campaign.py','run_chomp_sequence.py')}}
+                                     for name in ('run_chomp_campaign.py','survey_plan.py')}}
 
 
 def draw(cells,output,layout,size,show_priorities=True,envelope=None):
  t=ATLAS_COLORS;upper=layout=='triangle'
- with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','hatch.linewidth':.45}):
+ with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','hatch.linewidth':.45,'svg.hashsalt':'chomp-atlas'}):
   fig=plt.figure(figsize=(14,15.2),facecolor=t['bg'])
   fig.text(.075,.957,'Number of Winning First Moves by Chomp Board Size',fontsize=17,color=t['ink'],weight='bold')
   row=[('one','1 winning move'),('multiple','2 winning moves'),('three','3 winning moves'),('loss','1×1: losing')]
@@ -139,43 +126,30 @@ def draw(cells,output,layout,size,show_priorities=True,envelope=None):
   for spine in ax.spines.values():spine.set_visible(False)
   if envelope:fig.text(.075,.025,f"{envelope['planning_budget_bytes']/1024**3:g} GiB budget · 24 h per board estimate · not a guarantee",fontsize=8,color=t['muted'])
   if show_priorities:fig.text(.925,.025,'P1–P9: priority   ·   outlined: running',ha='right',fontsize=8,color=t['muted'])
-  png=output/f'porcelain-{size}x{size}-{layout}.png';svg=png.with_suffix('.svg')
-  fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg']);plt.close(fig)
+  png=output/'winning-openings.png';svg=png.with_suffix('.svg')
+  fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg'],metadata={'Date':None});plt.close(fig)
   svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
 
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
- p.add_argument('--snapshot-dir',required=True,type=Path)
- p.add_argument('--resource-envelope',action='store_true');p.add_argument('--memory-bytes',type=int,default=40*1024**3)
- p.add_argument('--no-priorities',action='store_true');p.add_argument('--known-squares',action='store_true')
- p.add_argument('--size',type=int,default=60);p.add_argument('--layouts',nargs='+',choices=['full','triangle'],default=['full'])
- a=p.parse_args();out=a.snapshot_dir
- if not 1<=a.size<=62:p.error('Size must be 1..62')
- # Public report figures are always clean and include the established square theorem.
- public=(out/'report.json').exists()
- a.no_priorities=a.no_priorities or public
- a.known_squares=a.known_squares or public
- a.resource_envelope=a.resource_envelope or public
- if a.memory_bytes<=64*1024**2:p.error('Memory budget is too small')
- data=json.loads((out/('results.json' if public else 'results.snapshot.json')).read_text())
- status={} if public else json.loads((out/'status.snapshot.json').read_text())
- sequence={} if public else json.loads((out/'sequence.snapshot.json').read_text())
- cells=normalize(data,a.size,a.size)
- square_completions=apply_square_theorem(cells) if a.known_squares else []
- priorities=[] if a.no_priorities else annotate_priorities(cells,status,{'next_candidates':sequence.get('queue',[])})
- envelope=resource_envelope(a.size,a.memory_bytes) if a.resource_envelope else None
- for layout in a.layouts:draw(cells,out,layout,a.size,show_priorities=not a.no_priorities,envelope=envelope)
- visible=[c for c in cells if c['height']<=c['width']]
- metadata={'grid':{'height':a.size,'width':a.size},'triangle_policy':'Show h<=w when requested; square-theorem supplementation is separately recorded.',
- 'full_categories':dict(Counter(c['category'] for c in cells)),
- 'triangle_categories':dict(Counter(c['category'] for c in visible)),
- 'priorities':priorities if not a.no_priorities else [],'priority_overlay':not a.no_priorities,
- 'known_square_theorem':a.known_squares,'theorem_completed_square_sizes':square_completions,
- 'resource_envelope':envelope,
- 'source_manifest':'manifest.json',
- 'unknown_policy':'Missing nonsquare boards remain gray; optional proved-square supplementation is recorded separately.'}
- (out/f'square-{a.size}x{a.size}-manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
- print(json.dumps({'grid':metadata['grid'],'priority_overlay':metadata['priority_overlay'],'theorem_completed_square_count':len(square_completions),'resource_envelope':bool(envelope)}))
+ p.add_argument('--report-dir','--snapshot-dir',dest='report_dir',required=True,type=Path)
+ a=p.parse_args();out=a.report_dir
+ data=json.loads((out/'results.json').read_text())
+ render_report(data,out)
+ print(json.dumps({'output':str(out),'grid':'60×60','priority_overlay':False}))
+
+
+def render_report(data,out):
+ cells=normalize(data,60,60)
+ squares=apply_square_theorem(cells)
+ envelope=resource_envelope(60)
+ draw(cells,out,'full',60,show_priorities=False,envelope=envelope)
+ metadata={'grid':{'height':60,'width':60},'full_categories':dict(Counter(c['category'] for c in cells)),
+           'priorities':[],'priority_overlay':False,'known_square_theorem':True,
+           'theorem_completed_square_sizes':squares,'resource_envelope':envelope,
+           'unknown_policy':'Missing nonsquare boards remain gray; proved squares are distinct from numerical records.'}
+ (out/'atlas-manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
+
 
 if __name__=='__main__':main()

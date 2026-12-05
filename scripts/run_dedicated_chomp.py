@@ -4,13 +4,16 @@ import argparse,datetime,hashlib,json,signal,subprocess,time
 from pathlib import Path
 from run_chomp_campaign import atomic
 p=argparse.ArgumentParser(description=__doc__)
-for name in ['solver','campaign','run-dir','destination','image']:p.add_argument('--'+name,required=True,type=Path)
+for name in ['solver','campaign','run-dir','destination']:p.add_argument('--'+name,required=True,type=Path)
+p.add_argument('--recursive',action='store_true');p.add_argument('--cache-mib',type=int)
 p.add_argument('--no-job-time-limit',action='store_true');p.add_argument('--checkpoint',type=int);p.add_argument('--board',required=True);p.add_argument('--job-seconds',type=int,default=1800)
 a=p.parse_args();root=Path(__file__).resolve().parent;run=a.run_dir.resolve();run.mkdir(parents=True,exist_ok=True)
 stop=run/'STOP'
 if stop.exists():raise SystemExit('Dedicated STOP marker exists')
 h,w=map(int,a.board.lower().split('x'))
-cmd=['python3','-u',str(root/'run_chomp_campaign.py'),'--solver',str(a.solver.resolve()),'--output',str(a.campaign.resolve()),'--only',a.board,'--stop-file',str(stop),'--unbounded','--job-seconds',str(a.job_seconds),'--memory-gib','40','--workers','1','--retry-timeouts','--plotter',str(root/'plot_chomp_campaign.py'),'--solver-arg=--progress']
+cmd=['python3','-u',str(root/'run_chomp_campaign.py'),'--solver',str(a.solver.resolve()),'--output',str(a.campaign.resolve()),'--only',a.board,'--stop-file',str(stop),'--unbounded','--job-seconds',str(a.job_seconds),'--memory-gib','40','--workers','1','--retry-timeouts','--plotter',str(root/'plot_chomp_campaign.py'),*(['--solver-arg=--progress'] if not a.recursive else [])]
+if a.recursive:cmd+=['--recursive']
+if a.cache_mib:cmd+=['--cache-mib',str(a.cache_mib)]
 if a.no_job_time_limit:cmd+=['--no-job-time-limit']
 if a.checkpoint:cmd+=['--checkpoint',str(a.checkpoint)]
 stamp=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -34,7 +37,7 @@ try:
   if meta.exists():
    generation=meta.stat().st_mtime_ns
    if generation!=last or proc.poll() is not None:
-    subprocess.run(['python3',str(root/'export_chomp_campaign.py'),'--campaign',str(a.campaign.resolve()),'--destination',str(a.destination.resolve()),'--image',str(a.image.resolve())],check=True,timeout=60)
+    subprocess.run(['python3',str(root/'export_chomp_campaign.py'),'--campaign',str(a.campaign.resolve()),'--destination',str(a.destination.resolve())],check=True,timeout=60)
     last=generation
   if proc.poll() is not None:break
   time.sleep(5)

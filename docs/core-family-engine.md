@@ -25,7 +25,7 @@ The full catalog is emitted in existing top-row/full-rank order by scanning vali
 
 ## Matched comparison
 
-Intel Core i7-13700K; GCC13.3 Release `-O3 -DNDEBUG -march=native -flto`, C++20 ours/C++17 reference; one worker; three repetitions; medians include launch, certificate verification, allocation and identical complete raw P-catalog output. Validation is outside timing. Reference is chomp-fast Forward V1 `5441d3ca283c250b4334b74b203be42690ac7892`; source and binary hashes are in the [raw report](../benchmarks/chomp-core-family-comparison.json).
+Intel Core i7-13700K; GCC13.3 Release `-O3 -DNDEBUG -march=native -flto`, C++20 ours/C++17 reference; one worker; three repetitions; medians include launch, certificate verification, allocation and identical complete raw P-catalog output. Validation is outside timing. Reference is chomp-fast Forward V1 `5441d3ca283c250b4334b74b203be42690ac7892`; source and binary hashes are in the [raw report](../results/research/chomp-core-family-comparison.json).
 
 | Board | chomp-fast s | Default forward s | Core periods s | Core no periods s |
 |---|---:|---:|---:|---:|

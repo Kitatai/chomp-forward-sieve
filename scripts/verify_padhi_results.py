@@ -45,6 +45,7 @@ def main():
     p.add_argument('--results',type=Path,default=root/'results/atlas/results.json')
     p.add_argument('--reference',type=Path,default=root/'results/research/padhi-reference.json')
     p.add_argument('--output',type=Path)
+    p.add_argument('--document',action='store_true')
     a=p.parse_args()
     raw=a.results.read_bytes();refraw=a.reference.read_bytes()
     result=verify(json.loads(raw),json.loads(refraw))
@@ -54,6 +55,12 @@ def main():
                   scope='Counts on the recorded overlap of Section 4.5; coordinates only for recorded Table 1 entries. Does not validate the entire paper or compare runtimes.')
     if a.output:
         a.output.write_text(json.dumps(result,indent=2)+'\n')
+    if a.document:
+        path=root/'docs/padhi-comparison.md';text=path.read_text()
+        start=text.index('The [published snapshot]');end=text.index('\n\nFor other overlapping boards',start)
+        missing=', '.join(f'{h}×{w}' for h,w in result['missing_table_boards']) or 'none'
+        paragraph=(f"The [published snapshot](../results/atlas/results.json) matches the reported winning-opening counts on **{result['compared_nontrivial_canonical_boards']}** nontrivial board sizes, counting transposes once. All coordinates match for **{result['table_coordinate_matches']}** shared Table 1 entries. The paper uses one-based coordinates; ours subtract one from each component. Its 10×42 triple becomes `(4,35), (6,29), (7,25)` here. Table 1 boards absent from this snapshot: {missing}; these are not counted as verified.")
+        path.write_text(text[:start]+paragraph+text[end:])
     print(json.dumps({k:v for k,v in result.items() if k!='checked_boards'}))
 
 

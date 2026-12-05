@@ -1,9 +1,9 @@
 {
-  "source_results_sha256": "a87e2e5a477709a183edf03288a65c89f463b03df6098bd0332527d1e9b0d0bd",
-  "source_updated_at": "2026-12-05T00:22:17.346485+00:00",
+  "source_results_sha256": "bd5d90a23dba006b68fe931545d36b5fcf6f18c660e316adf05f4d6146f8b5a2",
+  "source_updated_at": "2026-12-05T03:01:12.904111+00:00",
   "results_file": "results.json",
   "measurement_file": "report.json",
   "display_height": 60,
   "display_width": 60,
-  "status": "preliminary, fixed snapshot"
+  "status": "automatically updated, completed records only"
 }

@@ -1,49 +1,46 @@
-# 自動探索の状態確認と運用
+# 自動探索の操作
 
-この手順は2026-12-05時点の時間無制限キューについてのものです。以前のサービス設定や時間予算は[実験履歴](rectangle-survey.ja.md)として残しています。
-
-## 現在の制御
-
-- ユーザーサービス：`chomp-unlimited-sequence.service`。
-- キュー：`runs/unlimited-sequence-20261204/status.json`。
-- 各実験：同ディレクトリ配下の`19x22/`など。固定バイナリ、metadata.json、status.jsonを保持。
-- 計算ログ：`runs/rectangles-20261203/盤面名.stdout`。
-- 公開先：`results/rectangles-20261203/`と`images/chomp_winning_moves_wide.png`。
-
-1コア、OSサービス全体45,000,000,000 B、計画上限40 GiBと管理処理等の余裕を使います。サービスのRuntimeMax、全体・各盤面の時間上限は無効です。初期優先順は19×22→20×22→21×22、その後は未探索の実行可能候補を局面数順に進みます。完了した先行ジョブに含まれる盤面は重複計算しません。
-
-## 図の更新と探索優先順位
-
-図は1件専用の状態だけでなく、実行バイナリの所属先から全体キューを読み、完了済み・重複を除いたP1〜P9を表示します。P1の枠は現在実行中であることを示します。計算自体は1件ずつです。`metadata.json`の`sequence_status_path`で参照したキューを確認できます。
-
-60×60の図は、公開結果ディレクトリの`porcelain-60x60-full.png`・`.svg`と、`images/chomp_winning_moves_60x60.png`へ同期されます。未記録マスは全て同じ灰色です。`metadata.json`の`square_report`に優先順位と件数を記録します。データ・優先順位・描画処理が変わらない間は、この図の再描画を省きます。
-
-
-## 確認
+操作はリポジトリのルートから行います。探索は会話を待たず、ユーザーサービス `chomp-survey.service` で1件ずつ動きます。
 
 ```sh
-systemctl --user status chomp-unlimited-sequence.service
-cat runs/unlimited-sequence-20261204/status.json
-cat runs/rectangles-20261203/status.json
+python3 scripts/manage_survey.py start
+python3 scripts/manage_survey.py status
+python3 scripts/manage_survey.py stop
 ```
 
-`active_board`が現在の対象です。各実験の`target_jobs[].state`がdoneまたはcoveredであることを確認します。外側のfinishedやcampaignのcompleteだけでは成功とは限りません。timeout・failed・blockedは未解決です。以前のSIGSTOP一時停止を含む19×22の壁時計時間には注記があり、速度比較には使いません。
+## 対象と制限
 
-## 停止
+- 図の破線と同じ、1盤面24時間以内の推定範囲から未取得盤面を選びます。
+- 縦横は60まで。既知の正方形の定理を使うため、未取得の正方形を数値探索しません。1〜3行を重複探索しません。
+- 端を優先します。高さ＋幅が63を超える盤面には既存の128ビット再帰探索を使い、それ以外は通常版または省メモリ分割版を使います。
+- 1件24時間の実行上限、1コア、最も低い通常CPU優先度 `Nice=19`、計画予算40 GiB、サービス全体45,000,000,000 Bです。
+- 時間切れは未解決として次へ進み、不一致や計算失敗はキューを停止します。範囲の予測は再帰版の速度保証ではありません。
+
+停止した盤面は途中から再開できません。再開時には確定済み盤面を省略し、中断した盤面を含む未取得候補からキューを再計算します。同じ盤面の再試行は `-attempt-2` など別の記録を作り、以前の測定を上書きしません。
+
+## ファイル
+
+|パス|内容|
+|---|---|
+|`runs/sequence/status.json`|全体キュー、実行中の `active_board`、完了・時間切れ一覧|
+|`runs/sequence/盤面名/`|各実行の固定バイナリ・引数・状態・終了時記録|
+|`runs/survey/results.json`|確定結果の原本|
+|`runs/survey/盤面名.stdout`|計算出力。未完了の出力は結果として取り込まない|
+|`runs/survey/events.jsonl`|実行履歴|
+|`runs/bin/`|固定した実行エンジン|
+|`results/atlas/`|公開用の結果・図・測定情報|
+
+`runs/` はGit管理外です。再生成できる図・キャッシュは一時物ですが、確定結果、出力ログ、測定記録と固定バイナリは再現性のため保持します。稼働中には移動・削除しません。
+
+## 自動更新
+
+確定結果の検証後、`results/atlas/winning-openings.png`・`.svg`、JSONと日英READMEを自動更新します。採用済みの60×60表示・英語表記・正方形の理論補完・24時間予測線を共用し、図にはP番号を表示しません。キュー優先順位は実行状態JSONに残します。
+
+これはローカルファイルの更新です。GitHubへの公開はコミット・push時で、自動pushはしません。
 
 ```sh
-touch runs/unlimited-sequence-20261204/STOP
-systemctl --user stop chomp-unlimited-sequence.service
+python3 scripts/export_chomp_campaign.py --campaign runs/survey --destination results/atlas
+python3 scripts/update_readme_results.py --report-dir results/atlas --check
 ```
 
-途中結果を確定保存しません。再開用チェックポイントはなく、未完了の盤面は最初から計算する必要があります。STOPや固定バイナリを手動で変更してから再起動すると、別の条件で実験してしまうため、再実行時は新しい実行ディレクトリと明示した条件を使います。
-
-## 整理・開発時の注意
-
-実行中に`runs/`の移動・削除、固定バイナリの上書き、制御ファイルの書き換えをしません。ビルド先と実行バイナリは別です。`results/rectangles-20261203/`と画像は実験が更新する公開成果物です。ソース整理のコミットへまとめて取り込みません。
-
-現在のキューはtransientなユーザーサービスです。ログアウト・OS再起動後の継続は保証していません。`ops/chomp-survey-autopilot.service`は旧方式の設定例であり、現在のキューを開始するものではありません。
-
-## パス整理について
-
-公開用の固定成果は `results/atlas/` に保存します。実行中サービスが使う日付入りの `runs/` と `results/rectangles-20261203/` は稼働中の互換性のため維持します。新しい公開物は日付でフォルダを増やさず、日時をメタデータ、版をGitで管理します。[構成と移行方針](repository-layout.md)。
+正常終了、全域出力、既存結果との一致、座標の合法性を確認した結果のみ採用します。19×22の過去の一時停止を含む実測時間は注記を保持します。アルゴリズムのチェックポイントは中断再開用ファイルではありません。

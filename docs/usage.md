@@ -52,6 +52,5 @@ Dedicated technical benchmark reports retain pinned chomp-fast comparisons with 
 | [scripts/](../scripts/README.md) | Survey supervision, exports and reproducibility tools |
 | [docs/](../docs/README.md) | Correctness proofs, research status and measurements |
 | [results/](../results/README.md) | Recorded research evidence and published atlas |
-| [benchmarks/](../benchmarks/README.md) | Earlier pinned benchmark and certificate records |
-| [ops/](../ops/README.md) | Service documentation and legacy unit template |
+| [ops/](../ops/README.md) | Survey service operation |
 | `runs/`, `build/` | Ignored local runtime files and build products |

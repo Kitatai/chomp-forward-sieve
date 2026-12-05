@@ -20,13 +20,8 @@ import tempfile
 import textwrap
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/chomp-matplotlib-cache")
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.patches import Patch, Rectangle
-from matplotlib.backends.backend_pdf import PdfPages
 
-COLORS = {"one": "#4ed7f1", "multiple": "#f4631e", "three": "#9b6de3", "many": "#e24a4a", "unknown": "#d9d9d9",
+COLORS = {"one": "#B7D6CF", "multiple": "#D79963", "three": "#81639C", "many": "#e24a4a", "unknown": "#E5E5E0",
           "loss": "#ffffff", "zero": "#ffffff"}
 LABELS = {"one": "1 winning move", "multiple": "2 winning moves", "three": "3 winning moves", "many": "4+ winning moves",
           "unknown": "Unsearched / unavailable / timeout", "loss": "1x1: L (no legal move)",
@@ -186,93 +181,10 @@ def tooltip(cell):
             f"source: {cell['source_job'] or 'none'} | {origin} | {priority_text(cell)}")
 
 
-def decorate(ax, width, height, cells, detailed=False):
-    ax.set_xlim(.5, width + .5)
-    ax.set_xticks(range(1, width + 1))
-    ax.tick_params(axis="both", labelsize=7 if detailed else 8, length=2)
-    ax.set_xlabel("Board width (columns)", fontsize=10)
-    ax.set_ylabel("Board height (rows)", fontsize=10)
-    ax.set_title("Chomp winning openings — recorded results only\n"
-                 "Moves are zero based; superscript T = transpose-derived; missing / timed out = gray", fontsize=12, pad=12)
-    handles = [Patch(facecolor=COLORS[k], edgecolor="#555555", label=LABELS[k] + f" ({sum(c['category']==k for c in cells)})") for k in ("one", "multiple", "three", "many", "unknown", "loss")]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, -.045), ncol=6, fontsize=9, frameon=False)
 
 
-def draw_overview(cells, height, width, output, dpi):
-    fig, ax = plt.subplots(figsize=(max(12, width * .48), max(7, height * .43)))
-    ax.set_ylim(height + .5, .5)
-    ax.set_yticks(range(1, height + 1))
-    for cell in cells:
-        h, w, cat = cell["height"], cell["width"], cell["category"]
-        ax.add_patch(Rectangle((w-.5, h-.5), 1, 1, facecolor=COLORS[cat], edgecolor="#777777", linewidth=.3))
-        label = ("P"+str(cell["priority"])+( "*" if cell["priority_running"] else "")) if cell.get("priority") else "L" if cat == "loss" else "·" if cat == "unknown" else str(cell["move_count"])
-        if cell["derived_transpose"]:
-            label += "$^{T}$"
-        ax.text(w, h, label, ha="center", va="center", fontsize=8, color="#111111",fontweight="bold" if cell.get("priority") else "normal")
-    decorate(ax, width, height, cells)
-    ax.text(.5, -.095, "Numbers = winning moves; P1-P9 = scheduled priority (* = running), still unknown. Full lists: SVG / PDF / HTML / CSV.", transform=ax.transAxes,
-            ha="center", fontsize=9)
-    fig.subplots_adjust(left=.035, right=.995, top=.93, bottom=.105)
-    fig.savefig(output, dpi=dpi, facecolor="white")
-    plt.close(fig)
 
 
-def draw_detail(cells, height, width, svg, pdf):
-    by_board = {(c["height"], c["width"]): c for c in cells}
-    # Allocate enough vertical space to print EVERY move in every cell.
-    # Vector files remain legible under zoom; long lists are never truncated.
-    row_sizes = []
-    for h in range(1, height + 1):
-        lines = max(max(1, len(by_board[h,w]["moves"] or [])) + bool(by_board[h,w]["source_code"]) for w in range(1, width+1))
-        row_sizes.append(max(.38, .18 + lines * .105))
-    bounds = [0.0]
-    for size in row_sizes:
-        bounds.append(bounds[-1] + size)
-    fig, ax = plt.subplots(figsize=(max(12, width*.70), max(7, bounds[-1]+1.5)))
-    ax.set_ylim(bounds[-1], 0)
-    ax.set_yticks([(bounds[h-1]+bounds[h])/2 for h in range(1,height+1)])
-    ax.set_yticklabels(range(1,height+1))
-    for cell in cells:
-        h,w,cat = cell["height"],cell["width"],cell["category"]
-        lo,hi = bounds[h-1],bounds[h]
-        rect = Rectangle((w-.5,lo),1,hi-lo,facecolor=COLORS[cat],edgecolor="#777777",linewidth=.3)
-        rect.set_gid(f"board-{h}-{w}")
-        ax.add_patch(rect)
-        if cat == "unknown":
-            text = priority_text(cell)+"\nunsearched" if cell.get("priority") else "unsearched"
-        elif cat == "loss":
-            text = "L"
-        else:
-            text = "\n".join(f"({r},{c})" for r,c in cell["moves"]) or "0"
-        if cell["source_code"]:
-            text += "\n[" + cell["source_code"] + (" T" if cell["derived_transpose"] else "") + "]"
-        ax.text(w,(lo+hi)/2,text,ha="center",va="center",fontsize=5.5,linespacing=1.05)
-    decorate(ax,width,height,cells,True)
-    ax.text(.5,-.095,"Every move is listed. P1-P9 = priority; RUN = running, still unknown. [Jn] = source; T = transpose. Details in HTML/CSV.",
-            transform=ax.transAxes,ha="center",fontsize=9)
-    fig.subplots_adjust(left=.035,right=.995,top=.94,bottom=.11)
-    # Text remains actual searchable SVG text; PDF embeds TrueType fonts.
-    with matplotlib.rc_context({"svg.fonttype":"none", "pdf.fonttype":42}):
-        fig.savefig(svg,facecolor="white")
-        with PdfPages(pdf) as document:
-            document.savefig(fig,facecolor="white")
-            sources={c["source_code"]:c["source_job"] for c in cells if c["source_code"]}
-            lines=["Source jobs — identifiers printed in each result cell", "T marks an explicitly recorded transpose-derived result.", ""]
-            for code,source in sources.items():
-                lines.extend(textwrap.wrap(f"{code}: {source}",width=105,subsequent_indent="    ") or [code])
-                lines.append("")
-            for first in range(0,len(lines),60):
-                appendix=plt.figure(figsize=(8.27,11.69))
-                appendix.text(.06,.95,"\n".join(lines[first:first+60]),ha="left",va="top",fontsize=8,linespacing=1.35)
-                document.savefig(appendix,facecolor="white")
-                plt.close(appendix)
-    # Native SVG tooltips preserve the exact source and the complete move list.
-    markup=svg.read_text(encoding="utf-8")
-    for cell in cells:
-        tag=f'<g id="board-{cell["height"]}-{cell["width"]}">'
-        markup=markup.replace(tag,tag+"<title>"+html.escape(tooltip(cell))+"</title>",1)
-    svg.write_text("\n".join(line.rstrip() for line in markup.splitlines())+"\n",encoding="utf-8")
-    plt.close(fig)
 
 
 def write_csv(cells,path):
@@ -319,7 +231,7 @@ document.getElementById('filter').addEventListener('input',render);render();
 <p class="muted">Display crop: heights 1–{height}, widths 1–{width}. Valid input records outside this grid excluded: {metadata["crop"]["excluded_records"]} (of {metadata["crop"]["input_records"]}).</p>
 <div class="legend">{legend}</div><p class="muted">Grid numbers count winning moves. Hover, focus, or click any cell to read its complete list and source job. Gray dots mean unknown, not zero moves. P1–P9 mark the current scheduled priorities; * means running. Priorities can change as results arrive.</p>
 <div id="detail" class="detail" aria-live="polite">Hover or select a board.</div><div class="scroll"><div id="grid" class="grid"></div></div>
-<p><a href="chomp_winning_moves_overview.png">PNG overview</a> · <a href="chomp_winning_moves_detail.svg">SVG: every move</a> · <a href="chomp_winning_moves_detail.pdf">PDF: every move</a> · <a href="chomp_winning_moves.csv">CSV</a></p>
+<p><a href="winning-openings.png">PNG atlas</a> · <a href="winning-openings.svg">SVG atlas</a> · <a href="chomp_winning_moves.csv">CSV</a></p>
 <h2>All boards, including unsearched boards</h2><label>Search height, width, moves, category, source, or “transpose”: <input id="filter" type="search" placeholder="e.g. transpose or (1,2)"></label><p id="count" class="muted"></p>
 <div class="tablewrap"><table><thead><tr><th>Height</th><th>Width</th><th>Priority</th><th>State</th><th># moves</th><th>All moves (row,column)</th><th>Source job</th><th>Origin</th></tr></thead><tbody id="rows"></tbody></table></div>
 <details><summary>Campaign status (informational; never used to infer results)</summary><pre>{status_text}</pre></details><details><summary>Artifact metadata</summary><pre>{metadata_text}</pre></details><script>{js}</script></html>'''
@@ -332,8 +244,8 @@ def main():
     parser.add_argument("--status",type=Path)
     parser.add_argument("--sequence",type=Path,help="Full sequence status; otherwise detect it from the frozen solver path")
     parser.add_argument("--output-dir",type=Path,required=True)
-    parser.add_argument("--height",type=int,default=32)
-    parser.add_argument("--width",type=int,default=62)
+    parser.add_argument("--height",type=int,default=60)
+    parser.add_argument("--width",type=int,default=60)
     parser.add_argument("--dpi",type=int,default=160)
     args=parser.parse_args()
     if min(args.height,args.width,args.dpi)<1:
@@ -364,19 +276,16 @@ def main():
         stage=Path(temp)
         write_csv(cells,stage/"chomp_winning_moves.csv")
         write_html(cells,status,stage/"chomp_winning_moves.html",args.height,args.width,metadata)
-        draw_overview(cells,args.height,args.width,stage/"chomp_winning_moves_overview.png",args.dpi)
-        draw_detail(cells,args.height,args.width,stage/"chomp_winning_moves_detail.svg",stage/"chomp_winning_moves_detail.pdf")
-        # Additional preferred report view; retain the established live outputs.
-        from render_atlas import draw as draw_square,apply_square_theorem
+        from render_atlas import draw,apply_square_theorem,resource_envelope
         square_cells=normalize(json.loads(raw_results),60,60)
         square_completions=apply_square_theorem(square_cells)
         square_priorities=annotate_priorities(square_cells,status,autopilot,sequence)
-        style_files=[Path(__file__)]+[Path(__file__).with_name(name) for name in ('render_atlas.py',)]
+        style_files=[Path(__file__),Path(__file__).with_name('render_atlas.py'),Path(__file__).with_name('survey_plan.py')]
         signature=hashlib.sha256(raw_results+json.dumps(square_priorities,sort_keys=True).encode()+b''.join(path.read_bytes() for path in style_files)).hexdigest()
         old_metadata=load_json(output/'metadata.json') if (output/'metadata.json').exists() else {}
-        square_files=('porcelain-60x60-full.png','porcelain-60x60-full.svg')
+        square_files=('winning-openings.png','winning-openings.svg')
         if old_metadata.get('square_report',{}).get('signature')!=signature or not all((output/name).exists() for name in square_files):
-            draw_square(square_cells,stage,'full',60)
+            draw(square_cells,stage,'full',60,show_priorities=False,envelope=resource_envelope(60))
         metadata['square_report']={'height':60,'width':60,'priorities':square_priorities,
                                    'signature':signature,
                                    'theorem_completed_square_sizes':square_completions,

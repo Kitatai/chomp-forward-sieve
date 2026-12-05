@@ -1,10 +1,11 @@
 # Published atlas
 
-This directory contains the reviewed publication snapshot, separate from the running survey. The observation date is recorded in `report.json`; Git tracks publication revisions. See [conditions and validation](../../docs/results.md).
+This is the sole public result directory. Successful jobs refresh it after validating all output and overlaps. Git history preserves previous publications; source observation timestamps and hashes remain in the metadata.
 
-- `results.json`: exact source records, including provenance and explicitly supplied transposes.
-- `report.json`: source hash, scope, binary hashes, elapsed wall times and measured peak RSS.
-- `porcelain-60x60-full.png` / `.svg`: public figure generated from these records plus the known square-board theorem; search priorities are omitted.
-- `square-60x60-manifest.json`: displayed counts, overlay setting and theorem-derived square sizes.
+- `results.json`: exact completed records, provenance and explicit transposes.
+- `winning-openings.png` / `.svg`: adopted 60×60 figure, without priority overlays.
+- `atlas-manifest.json`: displayed categories, theorem supplements and the per-board 24-hour forecast.
+- `report.json`: source hash, historical large-run measurements and new measured runs.
+- `manifest.json`: publication scope and source timestamp.
 
-A recorded list is complete for that board; missing non-square cells remain unresolved; square-theorem additions are separate from numerical records. Large-board full P catalogs were not exported. The 19×22 time includes a measurement pause. Publish future discoveries by explicitly updating this snapshot and its metadata together; the running survey never rewrites it automatically.
+Unknown nonsquare cells remain gray. Square-theorem supplements are distinguished from numerical records. The 19×22 historical time includes a measurement pause. [Conditions](../../docs/results.md) · [Operations](../../docs/operations.ja.md).

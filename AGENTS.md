@@ -15,3 +15,7 @@ Outside the public README, dedicated performance reports should retain the previ
 # Result presentation
 
 Keep only the adopted atlas figure and its production renderer. Do not commit palette candidates, visual comparison studies, preview snapshots or design-discussion documents.
+
+# Survey operation
+
+Use `scripts/manage_survey.py` and stable `runs/survey/`, `runs/sequence/` paths. Select only unknown nonsquare boards within the shared 24-hour atlas forecast, prioritizing wide edges. The existing exact recursive engine handles wider keys. Validate completed output and overlaps before updating `results/atlas/` and both READMEs. Keep raw runtime logs local and never publish partial results.
