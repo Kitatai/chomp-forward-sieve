@@ -16,6 +16,8 @@ Completed-result snapshot: **2026-12-05 00:22:17 UTC**. **1,390 of 3,600 board s
 
 ![Number of winning first moves by Chomp board size](results/preliminary-20261205/porcelain-60x60-full.png)
 
+The dashed line marks the current planner’s estimated resource envelope (40 GiB planning budget; 45 GB OS limit). It does not guarantee completion within available time or temporary disk space.
+
 ### Completed large-board runs
 
 |Board (height × width)|Winning first moves `(row,column)`|Wall time h:mm:ss|Measured peak memory|

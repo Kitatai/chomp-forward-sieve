@@ -8,6 +8,12 @@ The public [English README](../README.md) / [日本語README](../README.ja.md) r
 
 Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
 
+## Estimated feasible range on this PC
+
+The dashed line is the cell-edge boundary of the **current planner's** estimate under a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It uses the same `peak_bytes` and `checkpoint_plan` functions as the actual queue, including the current representation and interval-metadata limits. Transpose-equivalent boards use the canonical orientation, so the boundary is symmetric.
+
+This is not a solved/unsolved boundary or a mathematical limit of Chomp. Unknown cells remain gray on both sides; known results, including theorem-derived squares, remain colored outside it. An inside cell may still fail to complete because of running time, the 32 GiB replay-file cap, or other resource overhead. Different algorithms or settings may change the range. The exact canonical board set, boundary segments, budget and planner-source hashes are saved in the figure manifest.
+
 ## Known square-board result
 
 For n≥2, taking (1,1) leaves equal-length first-row/first-column arms; symmetric replies win. Any other interior opening leaves (1,1) available to the opponent, who can reach that same losing balanced hook. A boundary opening leaves a nontrivial rectangle, winning for its next player by the known strategy-stealing argument. Thus the winning square opening is unique. This is an established result, not a new theorem of this project. See [Brouwer’s Chomp notes](https://aeb.win.tue.nl/games/chomp.html).

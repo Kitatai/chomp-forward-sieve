@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draw square Porcelain figures with optional known-square supplementation."""
-import argparse,json,os
+import argparse,json,os,hashlib
 from collections import Counter
 from pathlib import Path
 os.environ.setdefault('MPLCONFIGDIR','/tmp/chomp-matplotlib-cache')
@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from matplotlib.collections import LineCollection
 from render_design_previews import THEMES,accent_ink
 from plot_chomp_campaign import normalize,annotate_priorities
 
@@ -30,7 +31,37 @@ def apply_square_theorem(cells):
     return completed
 
 
-def draw(cells,output,layout,size,show_priorities=True):
+
+def resource_envelope(size,budget=40*1024**3):
+    """Exactly reuse the current planner; this is not a completion guarantee."""
+    from run_chomp_campaign import peak_bytes
+    from run_chomp_sequence import checkpoint_plan
+    canonical={}
+    for h in range(1,size+1):
+        for w in range(h,size+1):
+            canonical[h,w]=(h+w<=63 and
+                            (peak_bytes(h,w)<=budget or checkpoint_plan(h,w,budget) is not None))
+    feasible={(h,w) for h in range(1,size+1) for w in range(1,size+1)
+              if canonical[tuple(sorted((h,w))) ]}
+    segments=[]
+    # Internal cell edges only: the chart edge is not a resource limit.
+    for h,w in sorted(feasible):
+        for dh,dw,edge in [(0,1,[(w+.5,h-.5),(w+.5,h+.5)]),
+                           (0,-1,[(w-.5,h-.5),(w-.5,h+.5)]),
+                           (1,0,[(w-.5,h+.5),(w+.5,h+.5)]),
+                           (-1,0,[(w-.5,h-.5),(w+.5,h-.5)])]:
+            neighbor=(h+dh,w+dw)
+            if 1<=neighbor[0]<=size and 1<=neighbor[1]<=size and neighbor not in feasible:
+                segments.append(edge)
+    return {'planning_budget_bytes':budget,'os_memory_limit_bytes':45000000000,
+            'policy':'Current forward/checkpoint planner, including representation and interval-metadata limits; time and replay-disk capacity are not guaranteed.',
+            'feasible_canonical_boards':[list(k) for k,v in sorted(canonical.items()) if v],
+            'frontier_segments':segments,
+            'planner_source_sha256':{name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                                     for name in ('run_chomp_campaign.py','run_chomp_sequence.py')}}
+
+
+def draw(cells,output,layout,size,show_priorities=True,envelope=None):
  t=THEMES['porcelain'];upper=layout=='triangle'
  with plt.rc_context({'font.family':'DejaVu Sans','svg.fonttype':'none','hatch.linewidth':.45}):
   fig=plt.figure(figsize=(14,15.2),facecolor=t['bg'])
@@ -41,7 +72,10 @@ def draw(cells,output,layout,size,show_priorities=True):
    fig.text(x+.021,.924,label,fontsize=9.5,color=t['ink'])
   fig.add_artist(Rectangle((.075,.895),.013,.012,transform=fig.transFigure,facecolor=t['unknown'],edgecolor='none'))
   fig.text(.096,.896,'Unresolved',fontsize=9.5,color=t['ink'])
-  if upper:fig.text(.54,.896,'Lower triangle omitted by symmetry',fontsize=9.5,color=t['muted'])
+  if envelope:
+   fig.add_artist(plt.Line2D([.30,.33],[.901,.901],transform=fig.transFigure,color='#547480',linewidth=1.25,linestyle='--'))
+   fig.text(.345,.896,'Estimated feasible range',fontsize=9.5,color=t['ink'])
+  if upper:fig.text(.66,.896,'Transpose omitted',fontsize=9.5,color=t['muted'])
   ax=fig.add_axes([.075,.09,.85,.783],facecolor=t['bg']);ax.set_aspect('equal')
   ax.set_xlim(.5,size+.5);ax.set_ylim(size+.5,.5)
   for c in cells:
@@ -54,12 +88,17 @@ def draw(cells,output,layout,size,show_priorities=True):
    if show_priorities and c.get('priority'):
     if c['priority_running']:ax.add_patch(Rectangle((w-.49,h-.49),.98,.98,facecolor='none',edgecolor=t['priority'],linewidth=1.25,zorder=4))
     ax.text(w,h,'P'+str(c['priority']),ha='center',va='center',fontsize=4.8,color=t['priority'],weight='bold')
+  if envelope:
+   segments=envelope['frontier_segments']
+   if upper:segments=[e for e in segments if all(y<=x for x,y in e)]
+   ax.add_collection(LineCollection(segments,colors='#547480',linewidths=1.25,linestyles='--',zorder=5))
   if upper:ax.plot([.5,size+.5],[.5,size+.5],color=t['muted'],linewidth=.6,alpha=.35)
   ticks=sorted({1,size,*range(5,size+1,5)})
   ax.set_xticks(ticks);ax.set_yticks(ticks);ax.tick_params(length=0,pad=7,labelsize=8,colors=t['muted'])
   ax.set_xlabel('Width',fontsize=10,color=t['muted'],labelpad=12)
   ax.set_ylabel('Height',fontsize=10,color=t['muted'],labelpad=12)
   for spine in ax.spines.values():spine.set_visible(False)
+  if envelope:fig.text(.075,.025,f"{envelope['planning_budget_bytes']/1024**3:g} GiB budget · not a completion guarantee",fontsize=8,color=t['muted'])
   if show_priorities:fig.text(.925,.025,'P1–P9: priority   ·   outlined: running',ha='right',fontsize=8,color=t['muted'])
   png=output/f'porcelain-{size}x{size}-{layout}.png';svg=png.with_suffix('.svg')
   fig.savefig(png,dpi=180,facecolor=t['bg']);fig.savefig(svg,facecolor=t['bg']);plt.close(fig)
@@ -69,6 +108,7 @@ def draw(cells,output,layout,size,show_priorities=True):
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--snapshot-dir',required=True,type=Path)
+ p.add_argument('--resource-envelope',action='store_true');p.add_argument('--memory-bytes',type=int,default=40*1024**3)
  p.add_argument('--no-priorities',action='store_true');p.add_argument('--known-squares',action='store_true')
  p.add_argument('--size',type=int,default=60);p.add_argument('--layouts',nargs='+',choices=['full','triangle'],default=['full'])
  a=p.parse_args();out=a.snapshot_dir
@@ -77,21 +117,25 @@ def main():
  public=(out/'report.json').exists()
  a.no_priorities=a.no_priorities or public
  a.known_squares=a.known_squares or public
+ a.resource_envelope=a.resource_envelope or public
+ if a.memory_bytes<=64*1024**2:p.error('Memory budget is too small')
  data=json.loads((out/'results.snapshot.json').read_text())
  status=json.loads((out/'status.snapshot.json').read_text());sequence=json.loads((out/'sequence.snapshot.json').read_text())
  cells=normalize(data,a.size,a.size)
  square_completions=apply_square_theorem(cells) if a.known_squares else []
  priorities=[] if a.no_priorities else annotate_priorities(cells,status,{'next_candidates':sequence.get('queue',[])})
- for layout in a.layouts:draw(cells,out,layout,a.size,show_priorities=not a.no_priorities)
+ envelope=resource_envelope(a.size,a.memory_bytes) if a.resource_envelope else None
+ for layout in a.layouts:draw(cells,out,layout,a.size,show_priorities=not a.no_priorities,envelope=envelope)
  visible=[c for c in cells if c['height']<=c['width']]
  metadata={'grid':{'height':a.size,'width':a.size},'triangle_policy':'Show h<=w when requested; square-theorem supplementation is separately recorded.',
  'full_categories':dict(Counter(c['category'] for c in cells)),
  'triangle_categories':dict(Counter(c['category'] for c in visible)),
  'priorities':priorities if not a.no_priorities else [],'priority_overlay':not a.no_priorities,
  'known_square_theorem':a.known_squares,'theorem_completed_square_sizes':square_completions,
+ 'resource_envelope':envelope,
  'source_manifest':'manifest.json',
  'unknown_policy':'Missing nonsquare boards remain gray; optional proved-square supplementation is recorded separately.'}
  (out/f'square-{a.size}x{a.size}-manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
- print(json.dumps(metadata))
+ print(json.dumps({'grid':metadata['grid'],'priority_overlay':metadata['priority_overlay'],'theorem_completed_square_count':len(square_completions),'resource_envelope':bool(envelope)}))
 
 if __name__=='__main__':main()
