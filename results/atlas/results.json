@@ -1,23 +1,23 @@
 {
   "metadata": {
-    "started_at": "2026-12-05T03:01:12.903871+00:00",
+    "started_at": "2026-12-05T06:30:54.185577+00:00",
     "budget_seconds": null,
-    "per_job_limit_seconds": null,
+    "per_job_limit_seconds": 86400,
     "workers": 1,
     "per_job_bitmap_cap_gib": 40.0,
-    "solver": "/home/kitatai/project/chomp-forward-sieve/runs/unlimited-sequence-20261204/14x34/chomp_forward",
-    "solver_sha256": "685e068b2530249786570f539d294c3c816c5736885114d2dc27ecd8707cd082",
-    "pid": 430869,
+    "solver": "/home/kitatai/project/chomp-forward-sieve/runs/sequence/7x60/chomp_enum",
+    "solver_sha256": "f5c420d5d4c9cc3376a3dbff06977248e0cf738a06c093cf82ee4e2f88294d5a",
+    "pid": 579214,
     "reference_comparison": "benchmark.json; separate serial matched catalog task, not concurrent survey job timing",
     "priority": "original boundary order",
     "coordinates": "zero-based; (0,0) poison",
     "transpose": "exact symmetry, marked as derived; no guessed cells",
-    "forward_mode": "streaming-deferred",
+    "forward_mode": "recursive-128",
     "unbounded": true,
     "campaign_started_at": "2026-12-03T11:12:03.029312+00:00",
     "campaign_budget_seconds": null
   },
-  "updated_at": "2026-12-05T03:01:12.904111+00:00",
+  "updated_at": "2026-12-05T06:30:54.186340+00:00",
   "boards": [
     {
       "height": 1,
@@ -4457,6 +4457,30 @@
       "engine": "bounded recursive",
       "binary_sha256": "9faad4aa4352eeb29179739250af66b29a9bd8d85f4e81b69cba505251f78151",
       "cache_mib": 1024
+    },
+    {
+      "height": 6,
+      "width": 59,
+      "moves": [
+        [
+          5,
+          52
+        ]
+      ],
+      "source_job": "6x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 6,
+      "width": 60,
+      "moves": [
+        [
+          2,
+          24
+        ]
+      ],
+      "source_job": "6x60",
+      "derived_transpose": false
     },
     {
       "height": 7,
@@ -17177,6 +17201,18 @@
       "cache_mib": 1024
     },
     {
+      "height": 59,
+      "width": 6,
+      "moves": [
+        [
+          52,
+          5
+        ]
+      ],
+      "source_job": "6x60",
+      "derived_transpose": true
+    },
+    {
       "height": 60,
       "width": 1,
       "moves": [
@@ -17241,6 +17277,18 @@
       "engine": "bounded recursive",
       "binary_sha256": "9faad4aa4352eeb29179739250af66b29a9bd8d85f4e81b69cba505251f78151",
       "cache_mib": 1024
+    },
+    {
+      "height": 60,
+      "width": 6,
+      "moves": [
+        [
+          24,
+          2
+        ]
+      ],
+      "source_job": "6x60",
+      "derived_transpose": true
     },
     {
       "height": 61,

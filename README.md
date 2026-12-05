@@ -10,7 +10,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 ## Preliminary findings
 
-Completed-result snapshot: **2026-12-05 03:01:12 UTC**. **1,400 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
+Completed-result snapshot: **2026-12-05 06:30:54 UTC**. **1,404 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
@@ -18,7 +18,7 @@ Completed-result snapshot: **2026-12-05 03:01:12 UTC**. **1,400 of 3,600 board s
 
 The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Runtime estimates are especially uncertain for wide boards.
 
-Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 448 jointly covered boards. All opening coordinates also agree for the 17 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
+Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 450 jointly covered boards. All opening coordinates also agree for the 17 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
 
 ### Completed large-board runs
 

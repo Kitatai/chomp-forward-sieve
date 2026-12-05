@@ -1,6 +1,6 @@
 {
-  "snapshot_updated_at": "2026-12-05T03:01:12.904111+00:00",
-  "source_results_sha256": "bd5d90a23dba006b68fe931545d36b5fcf6f18c660e316adf05f4d6146f8b5a2",
+  "snapshot_updated_at": "2026-12-05T06:30:54.186340+00:00",
+  "source_results_sha256": "d4832aacdac400425624767b08cd303033a76fec9896a84153bb1d3dc9e303da",
   "scope": "Completed results, automatically published after validation; Git preserves earlier versions.",
   "coordinates": "zero-based (row, column); (0,0) is poison",
   "provisional": true,
@@ -80,6 +80,23 @@
       "engine": "checkpoint-segmented-20"
     }
   ],
-  "publication_signature": "997dac8fcb8b20b4803a4a4332e871e6d848979e71d9173e6169b0ff512a2a3e",
-  "additional_runs": []
+  "publication_signature": "54c3e04b4f3e23e5144719e4f3c703c40ba97717e5d78ec1f3617a5434aebd3e",
+  "additional_runs": [
+    {
+      "height": 6,
+      "width": 60,
+      "wall_seconds": 68.19022198021412,
+      "max_rss_kib": 24000,
+      "winning_moves": [
+        [
+          2,
+          24
+        ]
+      ],
+      "solver_sha256": "e42469d21da5483940c4b0a845a157d6648f6fa36f7338b6f13ff2594d446543",
+      "engine": "recursive-128",
+      "pause_included": false,
+      "time_scope": "solver process elapsed wall clock"
+    }
+  ]
 }
