@@ -23,7 +23,8 @@ signal.signal(signal.SIGTERM,requested_stop);signal.signal(signal.SIGINT,request
 started=time.monotonic();proc=subprocess.Popen(cmd);last=None
 try:
  while True:
-  state={'updated_at':stamp(),'board':[h,w],'elapsed_seconds':time.monotonic()-started,'runner_pid':proc.pid,'state':'running' if proc.poll() is None else 'finished'}
+  returncode=proc.poll()
+  state={'updated_at':stamp(),'board':[h,w],'elapsed_seconds':time.monotonic()-started,'runner_pid':proc.pid,'state':'running' if returncode is None else 'finished'}
   status=a.campaign/'status.json'
   if status.exists():
    x=json.loads(status.read_text());state['campaign_state']=x['state'];state['active']=x.get('active',[]);state['confirmed_boards']=x.get('confirmed_boards')
@@ -36,10 +37,10 @@ try:
   meta=a.campaign/'metadata.json'
   if meta.exists():
    generation=meta.stat().st_mtime_ns
-   if generation!=last or proc.poll() is not None:
+   if generation!=last or returncode is not None:
     subprocess.run(['python3',str(root/'export_chomp_campaign.py'),'--campaign',str(a.campaign.resolve()),'--destination',str(a.destination.resolve())],check=True,timeout=60)
     last=generation
-  if proc.poll() is not None:break
+  if returncode is not None:break
   time.sleep(5)
 finally:
  if proc.poll() is None:

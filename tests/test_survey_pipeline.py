@@ -14,6 +14,29 @@ from survey_plan import candidates,forecast
 
 
 class SurveyPipeline(unittest.TestCase):
+    def test_child_exit_during_export_saves_finished_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);scripts=root/'scripts';scripts.mkdir()
+            (scripts/'run_dedicated_chomp.py').write_text((ROOT/'scripts/run_dedicated_chomp.py').read_text())
+            # The child exits while export is sleeping, after the first poll saw it running.
+            (scripts/'run_chomp_campaign.py').write_text(
+                "import json,sys,time\nfrom pathlib import Path\n"
+                "def atomic(path,data):\n path.write_text(json.dumps(data))\n"
+                "if __name__=='__main__':\n"
+                " out=Path(sys.argv[sys.argv.index('--output')+1])\n"
+                " atomic(out/'status.json',{'state':'complete','active':[],'jobs':[{'height':3,'width':4,'state':'done'}]})\n"
+                " time.sleep(0.2)\n")
+            (scripts/'export_chomp_campaign.py').write_text('import time\ntime.sleep(0.5)\n')
+            campaign=root/'campaign';campaign.mkdir();(campaign/'metadata.json').write_text('{}')
+            run=root/'run';solver=root/'solver';solver.write_text('unused fixture')
+            subprocess.run([sys.executable,str(scripts/'run_dedicated_chomp.py'),
+                            '--solver',str(solver),'--campaign',str(campaign),'--run-dir',str(run),
+                            '--destination',str(root/'published'),'--board','3x4'],
+                           check=True,capture_output=True,text=True,timeout=15)
+            status=json.loads((run/'status.json').read_text())
+            self.assertEqual(status['state'],'finished')
+            self.assertEqual(status['target_jobs'][0]['state'],'done')
+
     def test_edge_priority_and_forecast_limit(self):
         known={(h,w) for h in range(4,6) for w in range(h,61)}
         queue=candidates(known)
