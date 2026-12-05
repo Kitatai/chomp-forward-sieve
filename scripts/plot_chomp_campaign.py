@@ -118,7 +118,7 @@ def normalize(data, height, width, crop_stats=None):
     return cells
 
 
-def annotate_priorities(cells,status,autopilot=None):
+def annotate_priorities(cells,status,autopilot=None,sequence=None):
     """Overlay actual scheduled targets; never turn a priority into a result."""
     by_board={(c['height'],c['width']):c for c in cells}
     for c in cells:c.update(priority=None,priority_running=False)
@@ -127,7 +127,9 @@ def annotate_priorities(cells,status,autopilot=None):
         if status.get('state')=='running':
             candidates.extend((j,True) for j in status.get('active',[]))
             candidates.extend((j,False) for j in status.get('jobs',[]) if j.get('state')=='pending')
-    if isinstance(autopilot,dict):
+    if isinstance(sequence,dict) and sequence.get('state')=='running':
+        candidates.extend((j,False) for j in sequence.get('queue',[]))
+    elif isinstance(autopilot,dict):
         candidates.extend((j,False) for j in autopilot.get('next_candidates',[]))
     selected=[];seen=set()
     for candidate,running in candidates:
@@ -139,6 +141,31 @@ def annotate_priorities(cells,status,autopilot=None):
         selected.append({'rank':rank,'height':key[0],'width':key[1],'running':running})
         if rank==9:break
     return selected
+
+
+
+def load_sequence_status(explicit, campaign, status):
+    """Resolve the frozen solver's owning sequence, rejecting unrelated queues."""
+    if explicit:
+        path=Path(explicit)
+    else:
+        manifest=campaign/'manifest.json'
+        if not manifest.exists():return None,None
+        metadata=load_json(manifest)
+        solver=metadata.get('solver')
+        if not isinstance(solver,str):return None,None
+        path=Path(solver).parent.parent/'status.json'
+    if not path.exists():
+        if explicit:raise ValueError(f'Sequence status not found: {path}')
+        return None,None
+    sequence=load_json(path)
+    if not isinstance(sequence,dict) or not isinstance(sequence.get('queue'),list):
+        if explicit:raise ValueError('Sequence status must contain a queue list')
+        return None,None
+    if sequence.get('state')!='running':return None,None
+    scope={(j.get('height'),j.get('width')) for j in (status or {}).get('active',[])+(status or {}).get('jobs',[])}
+    if not explicit and tuple(sequence.get('active_board') or ()) not in scope:return None,None
+    return sequence,path
 
 
 def priority_text(cell):
@@ -303,6 +330,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results",type=Path,required=True)
     parser.add_argument("--status",type=Path)
+    parser.add_argument("--sequence",type=Path,help="Full sequence status; otherwise detect it from the frozen solver path")
     parser.add_argument("--output-dir",type=Path,required=True)
     parser.add_argument("--height",type=int,default=32)
     parser.add_argument("--width",type=int,default=62)
@@ -318,13 +346,15 @@ def main():
     output=args.output_dir;output.mkdir(parents=True,exist_ok=True)
     auto_path=output/'autopilot.json'
     autopilot=load_json(auto_path) if auto_path.exists() else None
-    priorities=annotate_priorities(cells,status,autopilot)
+    sequence,sequence_path=load_sequence_status(args.sequence,output,status)
+    priorities=annotate_priorities(cells,status,autopilot,sequence)
     metadata={"generated_utc":datetime.now(timezone.utc).isoformat(),"height":args.height,"width":args.width,
               "results_path":str(args.results.resolve()),"results_sha256":hashlib.sha256(raw_results).hexdigest(),
               "status_path":str(args.status.resolve()) if args.status else None,
               "status_sha256":hashlib.sha256(raw_status).hexdigest() if raw_status is not None else None,
               "source_codes":{c["source_code"]:c["source_job"] for c in cells if c["source_code"]},
               "crop":crop_stats,"priorities":priorities,
+              "sequence_status_path":str(sequence_path.resolve()) if sequence_path else None,
               "move_coordinates":"zero based","missing_results":"gray; never inferred",
               "transpose":"only explicitly supplied derived_transpose flags; never inferred",
               "counts":{k:sum(c["category"]==k for c in cells) for k in COLORS}}
@@ -336,6 +366,22 @@ def main():
         write_html(cells,status,stage/"chomp_winning_moves.html",args.height,args.width,metadata)
         draw_overview(cells,args.height,args.width,stage/"chomp_winning_moves_overview.png",args.dpi)
         draw_detail(cells,args.height,args.width,stage/"chomp_winning_moves_detail.svg",stage/"chomp_winning_moves_detail.pdf")
+        # Additional preferred report view; retain the established live outputs.
+        from render_square_preview import draw as draw_square
+        square_cells=normalize(json.loads(raw_results),60,60)
+        square_priorities=annotate_priorities(square_cells,status,autopilot,sequence)
+        style_files=[Path(__file__)]+[Path(__file__).with_name(name) for name in ('render_square_preview.py','render_design_previews.py')]
+        signature=hashlib.sha256(raw_results+json.dumps(square_priorities,sort_keys=True).encode()+b''.join(path.read_bytes() for path in style_files)).hexdigest()
+        old_metadata=load_json(output/'metadata.json') if (output/'metadata.json').exists() else {}
+        square_files=('porcelain-60x60-full.png','porcelain-60x60-full.svg')
+        if old_metadata.get('square_report',{}).get('signature')!=signature or not all((output/name).exists() for name in square_files):
+            draw_square(square_cells,stage,'full',60)
+        metadata['square_report']={'height':60,'width':60,'priorities':square_priorities,
+                                   'signature':signature,
+                                   'counts':{k:sum(c['category']==k for c in square_cells) for k in COLORS},
+                                   'unknown':'uniform gray, including outside forward encoding limits',
+                                   'png':square_files[0],'svg':square_files[1]}
+
         (stage/"metadata.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         for artifact in stage.iterdir():
             os.replace(artifact,output/artifact.name)

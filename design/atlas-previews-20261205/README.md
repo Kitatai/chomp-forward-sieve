@@ -38,3 +38,5 @@ python3 scripts/render_design_previews.py \
 python3 scripts/render_square_preview.py \
   --snapshot-dir design/atlas-previews-20261205 --size 60 --layouts full
 ```
+
+現在の進捗を反映する自動更新版は、リポジトリの`images/chomp_winning_moves_60x60.png`です。このフォルダの図は固定スナップショットです。

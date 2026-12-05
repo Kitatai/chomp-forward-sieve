@@ -9,11 +9,13 @@ def copy(source,target):
  try:shutil.copyfile(source,tmp);tmp.replace(target)
  finally:tmp.unlink(missing_ok=True)
 def export():
- for name in ['quick-probes.json','control.json','results.json','status.json','manifest.json','plan.json','benchmark.json','10x42-reference-validation.json','metadata.json','chomp_winning_moves.csv','chomp_winning_moves.html','chomp_winning_moves_detail.svg','chomp_winning_moves_detail.pdf','chomp_winning_moves_overview.png']:
+ for name in ['quick-probes.json','control.json','results.json','status.json','manifest.json','plan.json','benchmark.json','10x42-reference-validation.json','metadata.json','chomp_winning_moves.csv','chomp_winning_moves.html','chomp_winning_moves_detail.svg','chomp_winning_moves_detail.pdf','chomp_winning_moves_overview.png','porcelain-60x60-full.png','porcelain-60x60-full.svg']:
   source=args.campaign/name
   if source.exists():copy(source,args.destination/name)
  source=args.campaign/'chomp_winning_moves_overview.png'
  if source.exists():copy(source,args.image)
+ source=args.campaign/'porcelain-60x60-full.png'
+ if source.exists():copy(source,args.image.parent/'chomp_winning_moves_60x60.png')
 export()
 if args.follow:
  last=None
