@@ -4,7 +4,7 @@ Jaideep Sai Padhi, *Solutions to Five Challenge Problems in Enumerative and Algo
 
 ## Checked overlap
 
-The [published snapshot](../results/atlas/results.json) matches the reported winning-opening counts on **450** nontrivial board sizes, counting transposes once. All coordinates match for **17** shared Table 1 entries. The paper uses one-based coordinates; ours subtract one from each component. Its 10×42 triple becomes `(4,35), (6,29), (7,25)` here. Table 1 boards absent from this snapshot: 6×93, 7×57; these are not counted as verified.
+The [published snapshot](../results/atlas/results.json) matches the reported winning-opening counts on **454** nontrivial board sizes, counting transposes once. All coordinates match for **18** shared Table 1 entries. The paper uses one-based coordinates; ours subtract one from each component. Its 10×42 triple becomes `(4,35), (6,29), (7,25)` here. Table 1 boards absent from this snapshot: 6×93; these are not counted as verified.
 
 For other overlapping boards, only the reported move count is compared: the paper does not tabulate their coordinates. No full P catalogs or runtime measurements were compared. Agreement is limited to this numerical overlap; it is not validation of every claim in the paper or a claim of discovery priority.
 

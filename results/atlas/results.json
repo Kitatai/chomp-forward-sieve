@@ -17,7 +17,7 @@
     "campaign_started_at": "2026-12-03T11:12:03.029312+00:00",
     "campaign_budget_seconds": null
   },
-  "updated_at": "2026-12-05T06:30:54.186340+00:00",
+  "updated_at": "2026-12-05T06:43:25.443199+00:00",
   "boards": [
     {
       "height": 1,
@@ -5160,6 +5160,58 @@
         ]
       ],
       "source_job": "7x56",
+      "derived_transpose": false
+    },
+    {
+      "height": 7,
+      "width": 57,
+      "moves": [
+        [
+          2,
+          41
+        ],
+        [
+          3,
+          25
+        ]
+      ],
+      "source_job": "7x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 7,
+      "width": 58,
+      "moves": [
+        [
+          2,
+          21
+        ]
+      ],
+      "source_job": "7x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 7,
+      "width": 59,
+      "moves": [
+        [
+          1,
+          14
+        ]
+      ],
+      "source_job": "7x60",
+      "derived_transpose": false
+    },
+    {
+      "height": 7,
+      "width": 60,
+      "moves": [
+        [
+          5,
+          45
+        ]
+      ],
+      "source_job": "7x60",
       "derived_transpose": false
     },
     {
@@ -17063,6 +17115,22 @@
       "derived_transpose": true
     },
     {
+      "height": 57,
+      "width": 7,
+      "moves": [
+        [
+          25,
+          3
+        ],
+        [
+          41,
+          2
+        ]
+      ],
+      "source_job": "7x60",
+      "derived_transpose": true
+    },
+    {
       "height": 58,
       "width": 1,
       "moves": [
@@ -17138,6 +17206,18 @@
       "cache_mib": 1024
     },
     {
+      "height": 58,
+      "width": 7,
+      "moves": [
+        [
+          21,
+          2
+        ]
+      ],
+      "source_job": "7x60",
+      "derived_transpose": true
+    },
+    {
       "height": 59,
       "width": 1,
       "moves": [
@@ -17210,6 +17290,18 @@
         ]
       ],
       "source_job": "6x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 59,
+      "width": 7,
+      "moves": [
+        [
+          14,
+          1
+        ]
+      ],
+      "source_job": "7x60",
       "derived_transpose": true
     },
     {
@@ -17288,6 +17380,18 @@
         ]
       ],
       "source_job": "6x60",
+      "derived_transpose": true
+    },
+    {
+      "height": 60,
+      "width": 7,
+      "moves": [
+        [
+          45,
+          5
+        ]
+      ],
+      "source_job": "7x60",
       "derived_transpose": true
     },
     {

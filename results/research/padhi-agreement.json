@@ -1,14 +1,10 @@
 {
-  "compared_nontrivial_canonical_boards": 450,
-  "table_coordinate_matches": 17,
+  "compared_nontrivial_canonical_boards": 454,
+  "table_coordinate_matches": 18,
   "missing_table_boards": [
     [
       6,
       93
-    ],
-    [
-      7,
-      57
     ]
   ],
   "mismatches": 0,
@@ -1664,6 +1660,30 @@
       "coordinates_checked": false
     },
     {
+      "height": 7,
+      "width": 57,
+      "move_count": 2,
+      "coordinates_checked": true
+    },
+    {
+      "height": 7,
+      "width": 58,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 59,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 60,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
       "height": 8,
       "width": 8,
       "move_count": 1,
@@ -2714,7 +2734,7 @@
       "coordinates_checked": false
     }
   ],
-  "results_sha256": "d4832aacdac400425624767b08cd303033a76fec9896a84153bb1d3dc9e303da",
+  "results_sha256": "a31554141dec3d82e8b256cc142bd3d2e00986c353d275b791cbf5a91aab5c15",
   "reference_sha256": "71e5d8c14c6606143f8553b34582c75a7991def02193c7fc123426ecffd68919",
   "reference": "https://arxiv.org/html/2608.11290v2",
   "scope": "Counts on the recorded overlap of Section 4.5; coordinates only for recorded Table 1 entries. Does not validate the entire paper or compare runtimes."
