@@ -54,3 +54,5 @@ ctest --test-dir build --output-on-failure
 |[results/](../results/README.md)|研究の検証記録と公開図表|
 |[ops/](../ops/README.md)|サービスの説明と旧設定例|
 |`runs/`・`build/`|Git管理しない実行状態とビルド成果物|
+
+カタログを出さない前方探索は、縦横それぞれ63以下・順位が64ビットに収まる範囲を扱います。Pカタログと分割版の再生キーは従来どおり高さ＋幅≤63です。[正確性と照合結果](wide-rank-forward.md)。

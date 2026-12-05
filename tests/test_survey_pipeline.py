@@ -40,10 +40,18 @@ class SurveyPipeline(unittest.TestCase):
     def test_edge_priority_and_forecast_limit(self):
         known={(h,w) for h in range(4,6) for w in range(h,61)}
         queue=candidates(known)
-        self.assertEqual((queue[0]['height'],queue[0]['width'],queue[0]['engine']),(6,60,'recursive'))
+        self.assertEqual((queue[0]['height'],queue[0]['width'],queue[0]['engine']),(6,60,'forward'))
         self.assertTrue(all(j['estimated_seconds']<=86400 and j['height']!=j['width'] for j in queue))
         self.assertNotIn((23,24),[(j['height'],j['width']) for j in queue])
         self.assertLess(forecast(6,60)['estimated_seconds'],86400)
+
+    def test_wide_forward_and_segmented_boundary(self):
+        queue=candidates(set())
+        indexed={(j['height'],j['width']):j for j in queue}
+        self.assertEqual(indexed[9,60]['engine'],'forward')
+        self.assertEqual(indexed[10,60]['engine'],'forward')
+        self.assertEqual(indexed[11,60]['engine'],'recursive')
+        self.assertEqual(indexed[21,22]['engine'],'segmented')
 
     def test_retry_never_overwrites_an_attempt(self):
         with tempfile.TemporaryDirectory() as d:

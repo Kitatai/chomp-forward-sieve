@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Start, stop or inspect the serial exact survey through the user systemd manager."""
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -23,12 +24,17 @@ def main():
         subprocess.run(['systemctl','--user','stop',UNIT],check=True);return
     active=subprocess.run(['systemctl','--user','is-active','--quiet',UNIT]).returncode==0
     if active:raise SystemExit('Survey is already running; refusing to start another controller')
+    solvers={}
     for name in ['chomp_forward','chomp_segmented']:
-        frozen=ROOT/'runs/bin'/name
+        source=ROOT/'build/native'/name
+        if not source.exists():raise SystemExit('Build first: cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/native -j2')
+        original=source.read_bytes()
+        digest=hashlib.sha256(original).hexdigest()
+        frozen=ROOT/'runs/bin/versions'/digest/name
         if not frozen.exists():
-            source=ROOT/'build/native'/name
-            if not source.exists():raise SystemExit('Build first: cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/native -j2')
             frozen.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,frozen)
+        if frozen.read_bytes()!=original:raise SystemExit('Frozen solver content mismatch')
+        solvers[name]=frozen
     campaign=ROOT/'runs/survey';campaign.mkdir(parents=True,exist_ok=True)
     if not (campaign/'results.json').exists():shutil.copy2(ROOT/'results/atlas/results.json',campaign/'results.json')
     (ROOT/'runs/sequence').mkdir(parents=True,exist_ok=True)
@@ -38,7 +44,8 @@ def main():
     subprocess.run(['systemd-run','--user','--collect','--unit='+UNIT,'--working-directory='+str(ROOT),
                     '--property=Nice=19','--property=CPUQuota=100%','--property=MemoryMax=45000000000',
                     '--property=OOMPolicy=stop','--property=KillMode=control-group','--property=TimeoutStopSec=40',
-                    '/usr/bin/python3','-u',str(ROOT/'scripts/run_chomp_sequence.py')],check=True)
+                    '/usr/bin/python3','-u',str(ROOT/'scripts/run_chomp_sequence.py'),
+                    '--solver',str(solvers['chomp_segmented']),'--normal-solver',str(solvers['chomp_forward'])],check=True)
 
 
 if __name__=='__main__':main()

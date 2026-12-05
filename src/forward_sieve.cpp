@@ -17,8 +17,12 @@
 ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, ForwardSieveOptions options)
     : height_(height), width_(width), options_(options)
 {
-    if (height < 1 || width < 1 || height > 63 || width > 63 || height + width > 63)
-        throw std::invalid_argument("Forward sieve requires positive dimensions with height + width <= 63");
+    if (height < 1 || width < 1 || height > 63 || width > 63)
+        throw std::invalid_argument("Forward sieve requires dimensions in 1..63");
+    const uint128_t full_count=n_choose_k(height+width,height);
+    if(full_count>std::numeric_limits<uint64_t>::max()-UINT64_C(63))
+        throw std::invalid_argument("Forward rank count exceeds 64-bit arithmetic");
+    states_=static_cast<uint64_t>(full_count);
     if (options_.tail_rows > 4)
         throw std::invalid_argument("Decode tail rows must be between zero and four");
     const uint64_t completion_count = static_cast<uint64_t>(n_choose_k(height + width - 1,height - 1));
@@ -30,7 +34,6 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, For
         throw std::invalid_argument("Invalid opening capture bounds");
     if (options_.streaming && (!options_.absorption_mask || options_.projected))
         throw std::invalid_argument("Streaming requires absorption mode");
-    states_ = static_cast<uint64_t>(n_choose_k(height + width, height));
     if (options_.retain_checkpoint && !uses_deferred_absorption())
         throw std::invalid_argument("Checkpoint retention requires deferred streaming");
     const uint64_t working_states = options_.retain_checkpoint ? completion_count : options_.streaming
@@ -193,6 +196,7 @@ void ForwardSieve::mark_range(uint64_t first, uint64_t last)
 
 uint64_t ForwardSieve::boundary_key() const
 {
+    if(height_+width_>63)throw std::logic_error("Wide shape cannot use a 64-bit boundary key");
     uint64_t result = 0;
     int previous = 0;
     for (int row = height_ - 1; row >= 0; --row)
@@ -260,6 +264,8 @@ void ForwardSieve::propagate(uint64_t value)
 
 void ForwardSieve::run(std::ostream *catalog)
 {
+    if(catalog && height_+width_>63)
+        throw std::invalid_argument("64-bit P catalog requires height + width <= 63");
     if (complete_)
     {
         if (catalog) throw std::logic_error("Catalog export requires a fresh sieve");

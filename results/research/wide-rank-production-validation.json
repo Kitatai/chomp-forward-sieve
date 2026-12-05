@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "scope": "All previously recorded boards newly eligible for rank-only forward under the 40 GiB budget, plus overlapping records. Existing narrow forward results are not recomputed.",
+  "baseline_sha256": "d952396f6723dc34d791d99af00f5c0828d330ba4ab8d094f47e22f07a353865",
+  "baseline_records": 1442,
+  "newly_eligible_records": 44,
+  "newly_eligible_records_matched": 44,
+  "all_records_matched_including_overlap": 916,
+  "binary_sha256": "ae949d5cc77bf362f3247c625e59d45cdb0fafc450ade8463b3174ac1f570586",
+  "runs": [
+    {
+      "height": 5,
+      "width": 62,
+      "complete_opening_lists": 310,
+      "all_previous_coordinates_match": true
+    },
+    {
+      "height": 8,
+      "width": 60,
+      "complete_opening_lists": 480,
+      "all_previous_coordinates_match": true
+    }
+  ],
+  "mismatches": 0
+}

@@ -25,4 +25,4 @@ python3 scripts/manage_survey.py stop
 python3 scripts/render_atlas.py --report-dir results/atlas
 ```
 
-The atlas and queue use `scripts/survey_plan.py` and the fixed `results/research/runtime-calibration.json` for the 24-hour forecast. Repeated publication does not silently change the baseline. Wider-key recursive jobs use the same geometric range, but their runtime prediction is uncalibrated and attempts are capped at 24 hours. See [operations](operations.ja.md).
+The atlas and queue use `scripts/survey_plan.py` and the fixed `results/research/runtime-calibration.json` for the 24-hour forecast. Repeated publication does not silently change the baseline. Catalog-free forward handles wide boards when its memory fits; recursive fallback is retained for cases that cannot use the current segmented representation. Its runtime prediction is uncalibrated and attempts are capped at 24 hours. See [operations](operations.ja.md).

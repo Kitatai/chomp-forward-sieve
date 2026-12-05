@@ -387,6 +387,21 @@ int main()
                 }
             require(!brute({9,2,2,2,2,2}), "Recorded counterexample is not P");
         }
+        for(auto bounds:{std::pair{2,63},std::pair{63,2},std::pair{3,62}}) {
+            ForwardSieve wide(bounds.first,bounds.second,1024*1024);
+            std::ostringstream invalid_catalog;bool rejected=false;
+            try{wide.run(&invalid_catalog);}catch(const std::invalid_argument&){rejected=true;}
+            require(rejected && invalid_catalog.str().empty(),"Wide catalog was not rejected before output");
+            wide.run();check_forward_shapes(s,bounds.first,bounds.second,wide);
+            for(bool deferred:{false,true}) {
+                ForwardSieveOptions o;o.streaming=true;o.deferred_absorption=deferred;
+                ForwardSieve streamed(bounds.first,bounds.second,1024*1024,o);streamed.run();
+                for(int h=1;h<=bounds.first;h++)for(int w=1;w<=bounds.second;w++)
+                    require(streamed.opening_moves(h,w)==wide.opening_moves(h,w),"Wide streaming opening mismatch");
+            }
+        }
+        {bool rejected=false;try{ForwardSieve invalid(40,40,1024);}catch(const std::invalid_argument&){rejected=true;}
+         require(rejected,"Unrepresentable forward rank count was accepted");}
         free_memo();
         std::cout << "All Ferrers shapes through 6x7, 7x8 and 3x42 match the independent solver; forward, dense, bounded, eviction, rank, transpose and persistence checks passed.\n";
     } catch (const std::exception &e) { std::cerr << e.what() << '\n'; free_memo(); return 1; }

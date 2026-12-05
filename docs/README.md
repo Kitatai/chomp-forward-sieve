@@ -10,6 +10,8 @@ Start with the [current README](../README.md) / [日本語](../README.ja.md). Fo
 
 ## Current engines and correctness
 
+- [Wide rank-only forward solving and validation](wide-rank-forward.md)
+
 - [固定補完マスクと分割前方ふるい](checkpoint-segmentation.ja.md)
 - [先頭行ブロック単位の前向き探索](streaming-forward.ja.md)
 - [Order-aware one-bit absorption mask](absorption-mask.md)

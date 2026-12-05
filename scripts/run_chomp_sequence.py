@@ -75,7 +75,7 @@ def main():
         original=prepare_recursive(h,w) if job['engine']=='recursive' else a.solver if job['engine']=='segmented' else a.normal_solver
         if stop.exists():state.update(state='stopped',active_board=None);save();return 0
         run=next_attempt(root,h,w);solver=run/original.name;shutil.copy2(original,solver)
-        if hashlib.sha256(solver.read_bytes()).digest()!=hashlib.sha256(original.read_bytes()).digest():raise RuntimeError('Frozen binary changed')
+        if solver.read_bytes()!=original.read_bytes():raise RuntimeError('Frozen binary changed')
         command=['python3','-u',str(Path(__file__).with_name('run_dedicated_chomp.py')),
                  '--solver',str(solver.resolve()),'--campaign',str(a.campaign.resolve()),'--run-dir',str(run),
                  '--destination',str(a.destination.resolve()),

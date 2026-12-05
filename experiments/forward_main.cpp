@@ -32,6 +32,7 @@ int main(int argc, char **argv)
                              "                     [--streaming | --retain-positions | --projected] [--completion-mib MiB]\n"
                              "                     [--deferred-absorption | --eager-absorption] [--progress]\n"
                              "Single-thread forward sieve; streaming by default; optional raw P catalog; no resume.\n"
+                             "Rank-only solving accepts wide boards when the rank fits 64 bits; catalog export requires H+W<=63.\n"
                              "The work-bitmap budget is 256 MiB; absorption storage is additional.\n"
                              "Use --retain-positions for the full bitmap, --no-absorption-mask for legacy. Coordinates are zero-based.\n";
                 return 0;
@@ -81,6 +82,8 @@ int main(int argc, char **argv)
         if (options.streaming && single) {
             options.opening_height=height; options.opening_width=width;
         }
+        if(!catalog_path.empty() && int64_t(height)+width>63)
+            throw std::invalid_argument("64-bit P catalog requires height + width <= 63; omit --catalog for wider rank-only solving");
         const auto start = std::chrono::steady_clock::now();
         ForwardSieve sieve(height,width,budget,options);
         std::cout << "States: " << sieve.state_count() << ", bitmap bytes: " << sieve.bitmap_bytes() << std::endl;

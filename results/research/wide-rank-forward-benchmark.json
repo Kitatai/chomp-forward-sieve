@@ -1,0 +1,205 @@
+{
+  "purpose": "Wide rank-only correctness and resource screening; historical recursive runs are not paired benchmarks.",
+  "workers": 1,
+  "logical_cpu": 12,
+  "repetitions": 3,
+  "background": "Existing 9\u00d760 recursive survey continues separately; no parallel research benchmark overlaps this block.",
+  "build": "GCC13.3 Release -O3 -DNDEBUG -march=native LTO C++20; reference C++17 native LTO",
+  "timing": "process launch-to-exit wall, including all opening output; initialization included; validation excluded",
+  "records_sha256": "d952396f6723dc34d791d99af00f5c0828d330ba4ab8d094f47e22f07a353865",
+  "binary_sha256": "ae949d5cc77bf362f3247c625e59d45cdb0fafc450ade8463b3174ac1f570586",
+  "source_files_sha256": {
+    "src/ferrers_key.cpp": "532fb7c24103de7d6241a545b2b5b0a31ea076e65eed9107a8431ebfc346e73c",
+    "src/memo_table.cpp": "46d09ce70beffef6a8559d1968f6229a3c999414008db969afa089a470546fe1",
+    "src/row_state.cpp": "8850cd1157686f31c57476e5799f9fc8eee9401801952f942239fa519c0b666f",
+    "src/core_family.cpp": "02b15494b19b9d39e81ffa5beae4f96146732e0dc39fc87865f7d2463e50bc65",
+    "src/main.cpp": "e3c8f2f680b6561dd3c7327ccb0ee2e3f4b82afd8aca720db6fe4c0b1ab23f3b",
+    "src/forward_sieve.cpp": "220a947de0d098c7781fa6e3b7270913eaf2343d6f98be6d6b2bab73111c9876",
+    "src/solve.cpp": "ce02c4f95189649eaebe3505a91581c7acde06c2a2db139dc54f7d2d5c6fae68",
+    "src/search.cpp": "62c69ec56b39656d6d574aacba5e8e269dae740d1f38e1bd95e4c16d09a1829c",
+    "include/clipped_completion_oracle.hpp": "eacc08e08f6d043528d15be7f19a5dd005e1306a08d2fc9b158d5f4b34c85b7e",
+    "include/memo_table.hpp": "6ae7e7d93506b6318d4a0d4dc3cd77a67ad9df5cce87395b14abdce8be8be198",
+    "include/ferrers_key.hpp": "f8e0e2fafcbf6ce377234e7ec8cbd2953eff3c83fa8ac78c26882a18b572c248",
+    "include/durfee_oracle.hpp": "9074cc53f7bacb39834b4c94cd722c53d49afe55211613ec87f53704897570e5",
+    "include/config.hpp": "82f3ffa0e949bfc22d9d018ede4ce7f2385a942de26ae71cc15779179f10d8b3",
+    "include/search.hpp": "c368b48b40a2a8eeb609d82865d0aa659f4b759cea16c4c54f18816800e07fd5",
+    "include/solve.hpp": "5d88327fc28fe45606a6076e6f7c4223eb4a8418009858cb129146fe5e7f292c",
+    "include/forward_sieve.hpp": "521c1c41300816f6d05fbc6589cf93ed90a19509117948b6b9ee0aaa17b851f8",
+    "include/row_state.hpp": "e2f6e80943c89b168e69661940e47baf513305f60a9222da675a1e0ff3d04a71",
+    "include/chomp_theorems.hpp": "38577648a1e42ee1740509d48275bc4d4f44cd29eca46e7b8dfe1fcfed776f95",
+    "include/prefix_oracle.hpp": "d2034459b63a39f863256f30d6307bbe6578efc5c14334a0e0080a0c8a1c7962",
+    "include/core_family.hpp": "dd9520c20a17bfde8283d944813cefb84637c1847d5a31167d69134ddc0504e3",
+    "experiments/forward_main.cpp": "73817ab0eedec42432565192c2aa0871b9d7bc04793a4e083289257c15d4f121",
+    "CMakeLists.txt": "5f9a5fcdb37aa412b3f7987a0a577b04e29ed02e8543c552df13807dc5a59c81"
+  },
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_source_sha256": "bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6",
+  "reference_binary_sha256": "eae66cc9d48573e3e7702f786163b00d8ecb2e09f001b73ac104d69765474cd4",
+  "boards": [
+    {
+      "height": 6,
+      "width": 60,
+      "output": "all H\u00d7W subrectangle opening lists; no P catalog",
+      "chomp_fast": "unsupported: pinned reference rejects height + width > 63",
+      "samples": [
+        {
+          "wall_seconds": 0.11404661368578672,
+          "max_rss_kib": 5568,
+          "user_seconds": 0.11,
+          "system_seconds": 0.0,
+          "validated_opening_lists": 360
+        },
+        {
+          "wall_seconds": 0.11398356407880783,
+          "max_rss_kib": 5568,
+          "user_seconds": 0.1,
+          "system_seconds": 0.0,
+          "validated_opening_lists": 360
+        },
+        {
+          "wall_seconds": 0.113919448107481,
+          "max_rss_kib": 5568,
+          "user_seconds": 0.11,
+          "system_seconds": 0.0,
+          "validated_opening_lists": 360
+        }
+      ],
+      "historical_recursive_run": {
+        "height": 6,
+        "width": 60,
+        "wall_seconds": 68.19022198021412,
+        "max_rss_kib": 24000,
+        "winning_moves": [
+          [
+            2,
+            24
+          ]
+        ],
+        "solver_sha256": "e42469d21da5483940c4b0a845a157d6648f6fa36f7338b6f13ff2594d446543",
+        "engine": "recursive-128",
+        "pause_included": false,
+        "time_scope": "solver process elapsed wall clock"
+      },
+      "median_wall_seconds": 0.11398356407880783,
+      "median_peak_rss_kib": 5568
+    },
+    {
+      "height": 7,
+      "width": 60,
+      "output": "all H\u00d7W subrectangle opening lists; no P catalog",
+      "chomp_fast": "unsupported: pinned reference rejects height + width > 63",
+      "samples": [
+        {
+          "wall_seconds": 1.266542020253837,
+          "max_rss_kib": 23808,
+          "user_seconds": 1.22,
+          "system_seconds": 0.0,
+          "validated_opening_lists": 420
+        },
+        {
+          "wall_seconds": 1.266370459459722,
+          "max_rss_kib": 23808,
+          "user_seconds": 1.22,
+          "system_seconds": 0.0,
+          "validated_opening_lists": 420
+        },
+        {
+          "wall_seconds": 1.2657708609476686,
+          "max_rss_kib": 23808,
+          "user_seconds": 1.22,
+          "system_seconds": 0.0,
+          "validated_opening_lists": 420
+        }
+      ],
+      "historical_recursive_run": {
+        "height": 7,
+        "width": 60,
+        "wall_seconds": 746.5998247647658,
+        "max_rss_kib": 195840,
+        "winning_moves": [
+          [
+            5,
+            45
+          ]
+        ],
+        "solver_sha256": "f5c420d5d4c9cc3376a3dbff06977248e0cf738a06c093cf82ee4e2f88294d5a",
+        "engine": "recursive-128",
+        "pause_included": false,
+        "time_scope": "solver process elapsed wall clock"
+      },
+      "median_wall_seconds": 1.266370459459722,
+      "median_peak_rss_kib": 23808
+    },
+    {
+      "height": 8,
+      "width": 60,
+      "output": "all H\u00d7W subrectangle opening lists; no P catalog",
+      "chomp_fast": "unsupported: pinned reference rejects height + width > 63",
+      "samples": [
+        {
+          "wall_seconds": 15.395369382575154,
+          "max_rss_kib": 193728,
+          "user_seconds": 15.36,
+          "system_seconds": 0.02,
+          "validated_opening_lists": 480
+        },
+        {
+          "wall_seconds": 15.447100192308426,
+          "max_rss_kib": 193732,
+          "user_seconds": 15.42,
+          "system_seconds": 0.02,
+          "validated_opening_lists": 480
+        },
+        {
+          "wall_seconds": 15.391895537264645,
+          "max_rss_kib": 193732,
+          "user_seconds": 15.33,
+          "system_seconds": 0.02,
+          "validated_opening_lists": 480
+        }
+      ],
+      "historical_recursive_run": {
+        "height": 8,
+        "width": 60,
+        "wall_seconds": 6696.146305168979,
+        "max_rss_kib": 1618368,
+        "winning_moves": [
+          [
+            7,
+            58
+          ]
+        ],
+        "solver_sha256": "a5ffa0cd1b7a992bd8729176cd4894f526007a4c07a1c34c3ee61f463f455d33",
+        "engine": "recursive-128",
+        "pause_included": false,
+        "time_scope": "solver process elapsed wall clock"
+      },
+      "median_wall_seconds": 15.395369382575154,
+      "median_peak_rss_kib": 193732
+    }
+  ],
+  "supported_reference_check": {
+    "board": [
+      8,
+      32
+    ],
+    "repetitions": 1,
+    "scope": "Both export complete P catalogs; forward also prints the root openings, reference does not. Not a rigorously matched opening-output speed claim.",
+    "forward": {
+      "wall_seconds": 0.16407120507210493,
+      "max_rss_kib": 6912,
+      "user_seconds": 0.13,
+      "system_seconds": 0.0,
+      "P_positions": 812330,
+      "sorted_catalog_sha256": "ab00ec794c26573bf195e5e3dc4242640565c1cb7d7ea3b86931d28e6e3ca16f"
+    },
+    "chomp_fast": {
+      "wall_seconds": 0.36461496353149414,
+      "max_rss_kib": 13056,
+      "user_seconds": 0.34,
+      "system_seconds": 0.0,
+      "P_positions": 812330,
+      "sorted_catalog_sha256": "ab00ec794c26573bf195e5e3dc4242640565c1cb7d7ea3b86931d28e6e3ca16f"
+    }
+  }
+}

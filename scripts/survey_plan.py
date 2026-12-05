@@ -39,7 +39,12 @@ def candidates(known,size=60,budget=BUDGET,seconds=SECONDS):
             if (h,w) in known:continue
             plan=forecast(h,w,budget)
             if plan is None or plan['estimated_seconds']>seconds:continue
-            plan['engine']='recursive' if h+w>63 else 'segmented' if plan['checkpoint'] else 'forward'
+            if plan['checkpoint'] is None and math.comb(h+w,h)<=2**64-64:
+                plan['engine']='forward'
+            elif h+w<=63:
+                plan['engine']='segmented'
+            else:
+                plan['engine']='recursive'
             if plan['engine']=='recursive':
                 dense=(math.comb(h+w,h)+3)//4
                 plan['cache_mib']=None if dense+64*1024**2<=budget else min(4096,(budget-64*1024**2)//1024**2)
@@ -47,5 +52,5 @@ def candidates(known,size=60,budget=BUDGET,seconds=SECONDS):
                 plan['checkpoint']=None
             result.append(plan)
     # Wide-key edge first, shallow heights first, largest width first.
-    return sorted(result,key=lambda j:(j['engine']!='recursive',j['height'] if j['engine']=='recursive' else 0,
-                                      -j['width'] if j['engine']=='recursive' else math.comb(j['height']+j['width'],j['height'])))
+    return sorted(result,key=lambda j:(j['height']+j['width']<=63,j['height'] if j['height']+j['width']>63 else 0,
+                                      -j['width'] if j['height']+j['width']>63 else math.comb(j['height']+j['width'],j['height'])))
