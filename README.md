@@ -10,7 +10,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 ## Preliminary findings
 
-**1,434 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
+**1,448 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 

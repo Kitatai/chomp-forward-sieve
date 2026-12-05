@@ -5,10 +5,10 @@
   },
   "full_categories": {
     "loss": 1,
-    "one": 1393,
+    "one": 1407,
     "multiple": 66,
     "three": 2,
-    "unknown": 2138
+    "unknown": 2124
   },
   "priorities": [],
   "priority_overlay": false,
@@ -10835,8 +10835,8 @@
       ]
     ],
     "planner_source_sha256": {
-      "run_chomp_campaign.py": "42e88d28d1940a3639633f7d8d801fc4a23c9b05327446208d3df6594122a15a",
-      "survey_plan.py": "1d1f1f9fb72ebbe1353e2d9c3b582fe2036533bf3a1e5c410eb29cb5ba0174d9"
+      "run_chomp_campaign.py": "675c3ad63f629ee0274e37475b99ac9c0e2e96100a69ce1ae3112c1fcedef5f7",
+      "survey_plan.py": "6a1f5d9bd948bfd205a22b0e758b4da4a22a332ffebce8e6724da5ba1dc7f3a3"
     }
   },
   "unknown_policy": "Missing nonsquare boards remain gray; proved squares are distinct from numerical records."

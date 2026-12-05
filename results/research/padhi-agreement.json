@@ -2770,7 +2770,7 @@
       "coordinates_checked": false
     }
   ],
-  "results_sha256": "55db4b11f4ada6600c496e35bc288db987bc5b58b1c58320032316f51074de3c",
+  "results_sha256": "c86684983feccc1009872d62dbe38aaa913d5760f6ef2548f8f1826641e7969a",
   "reference_sha256": "71e5d8c14c6606143f8553b34582c75a7991def02193c7fc123426ecffd68919",
   "reference": "https://arxiv.org/html/2608.11290v2",
   "scope": "Counts on the recorded overlap of Section 4.5; coordinates only for recorded Table 1 entries. Does not validate the entire paper or compare runtimes."
