@@ -16,7 +16,7 @@ Intel Core i7-13700K/Linux、GCC13.3、-O3 -DNDEBUG -march=nativeとLTO。こち
 
 参照はGeorge Yancey氏のchomp-fast Forward V1、commit `5441d3ca283c250b4334b74b203be42690ac7892`、ソースSHA-256 `bac3e38afede67b1a5f2ded6181285f1253167a91df7be65e69f22d64034d8a6`です。参照の通常測定は全ビットを1区画に収め、並列測定は研究版の作業ビット列と同じ区画バイト数にしました。参照はRAM上のP保存も必要なので総RSSは別途測定しています。
 
-全48実行で完全Pカタログをバイト単位で照合しました。こちらの全初手一覧も全実行で一致しました。ソース・バイナリのハッシュ、全標本、処理別内訳は[測定JSON](../results/research/parallel-replay-benchmark-20261205.json)へ保存しています。
+全48実行で完全Pカタログをバイト単位で照合しました。こちらの全初手一覧も全実行で一致しました。ソース・バイナリのハッシュ、全標本、処理別内訳は[測定JSON](../results/research/parallel-replay-benchmark.json)へ保存しています。
 
 |盤面|実装|ワーカー|時間中央値（秒）|最大RSS中央値（KiB）|
 |---|---|---:|---:|---:|

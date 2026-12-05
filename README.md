@@ -14,9 +14,11 @@ Completed-result snapshot: **2026-12-05 00:22:17 UTC**. **1,390 of 3,600 board s
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
-![Number of winning first moves by Chomp board size](results/preliminary-20261205/porcelain-60x60-full.png)
+![Number of winning first moves by Chomp board size](results/atlas/porcelain-60x60-full.png)
 
 The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Some boards require wider-key support.
+
+Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 448 jointly covered boards. All opening coordinates also agree for the 17 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
 
 ### Completed large-board runs
 
@@ -29,7 +31,7 @@ The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory 
 
 One run per board, one worker, all subrectangle opening lists output. Memory is measured peak RSS (GB = 10⁹ B). *The 19×22 wall time includes a pause for separate measurements.
 
-[Conditions and validation scope](docs/preliminary-results-20261205.md) · [Source records](results/preliminary-20261205/results.json).
+[Conditions and validation scope](docs/results.md) · [Source records](results/atlas/results.json).
 
 All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.
 
@@ -76,7 +78,7 @@ All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dime
 |---|---|---|---|
 |10×42|`(4,35), (6,29), (7,25)`|42×10|`(25,7), (29,6), (35,4)`|
 
-[Full-resolution PNG](results/preliminary-20261205/porcelain-60x60-full.png) · [SVG](results/preliminary-20261205/porcelain-60x60-full.svg) · [JSON](results/preliminary-20261205/results.json).
+[Full-resolution PNG](results/atlas/porcelain-60x60-full.png) · [SVG](results/atlas/porcelain-60x60-full.svg) · [JSON](results/atlas/results.json).
 
 <!-- END CHOMP RESULTS -->
 

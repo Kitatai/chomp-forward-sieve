@@ -1,0 +1,318 @@
+{
+  "author": "Jaideep Sai Padhi",
+  "arxiv": "2608.11290v2",
+  "url": "https://arxiv.org/html/2608.11290v2",
+  "section": "4.5 and Table 1",
+  "coordinates": "one-based (row,column); poison (1,1)",
+  "transcription": "Numerical entries manually transcribed from Table 1; not an imported independent solver output.",
+  "census_ranges": [
+    [
+      1,
+      19,
+      19
+    ],
+    [
+      4,
+      4,
+      300
+    ],
+    [
+      5,
+      5,
+      150
+    ],
+    [
+      6,
+      7,
+      110
+    ],
+    [
+      8,
+      8,
+      60
+    ],
+    [
+      9,
+      9,
+      55
+    ],
+    [
+      10,
+      10,
+      45
+    ]
+  ],
+  "range_format": "[minimum height, maximum height, maximum width], height <= width; exclude poisoned singleton",
+  "multiple_opening_boards": [
+    {
+      "height": 6,
+      "width": 13,
+      "moves": [
+        [
+          4,
+          12
+        ],
+        [
+          5,
+          9
+        ]
+      ]
+    },
+    {
+      "height": 6,
+      "width": 93,
+      "moves": [
+        [
+          2,
+          52
+        ],
+        [
+          3,
+          39
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 29,
+      "moves": [
+        [
+          6,
+          25
+        ],
+        [
+          7,
+          20
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 30,
+      "moves": [
+        [
+          4,
+          21
+        ],
+        [
+          5,
+          20
+        ]
+      ]
+    },
+    {
+      "height": 7,
+      "width": 57,
+      "moves": [
+        [
+          3,
+          42
+        ],
+        [
+          4,
+          26
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 10,
+      "moves": [
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 22,
+      "moves": [
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "height": 8,
+      "width": 23,
+      "moves": [
+        [
+          7,
+          18
+        ],
+        [
+          8,
+          16
+        ]
+      ]
+    },
+    {
+      "height": 9,
+      "width": 10,
+      "moves": [
+        [
+          7,
+          8
+        ],
+        [
+          9,
+          5
+        ]
+      ]
+    },
+    {
+      "height": 9,
+      "width": 26,
+      "moves": [
+        [
+          2,
+          11
+        ],
+        [
+          4,
+          10
+        ]
+      ]
+    },
+    {
+      "height": 10,
+      "width": 14,
+      "moves": [
+        [
+          5,
+          13
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    {
+      "height": 10,
+      "width": 29,
+      "moves": [
+        [
+          6,
+          16
+        ],
+        [
+          8,
+          12
+        ]
+      ]
+    },
+    {
+      "height": 10,
+      "width": 33,
+      "moves": [
+        [
+          7,
+          23
+        ],
+        [
+          9,
+          18
+        ]
+      ]
+    },
+    {
+      "height": 10,
+      "width": 35,
+      "moves": [
+        [
+          7,
+          24
+        ],
+        [
+          8,
+          21
+        ]
+      ]
+    },
+    {
+      "height": 11,
+      "width": 18,
+      "moves": [
+        [
+          9,
+          17
+        ],
+        [
+          10,
+          16
+        ]
+      ]
+    },
+    {
+      "height": 12,
+      "width": 13,
+      "moves": [
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          9
+        ]
+      ]
+    },
+    {
+      "height": 13,
+      "width": 16,
+      "moves": [
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          5
+        ]
+      ]
+    },
+    {
+      "height": 14,
+      "width": 16,
+      "moves": [
+        [
+          3,
+          12
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    },
+    {
+      "height": 10,
+      "width": 42,
+      "moves": [
+        [
+          5,
+          36
+        ],
+        [
+          7,
+          30
+        ],
+        [
+          8,
+          26
+        ]
+      ]
+    }
+  ]
+}

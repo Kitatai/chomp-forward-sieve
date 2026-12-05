@@ -36,7 +36,7 @@ def resource_envelope(size,budget=40*1024**3):
     """Conservative per-board 24-hour forecast, additionally limited by memory."""
     from run_chomp_campaign import peak_bytes
     from run_chomp_sequence import checkpoint_plan
-    calibration_path=Path(__file__).resolve().parents[1]/'results/preliminary-20261205/report.json'
+    calibration_path=Path(__file__).resolve().parents[1]/'results/atlas/report.json'
     calibration=json.loads(calibration_path.read_text())
     samples=[r for r in calibration['large_runs']
              if r['engine']=='checkpoint-segmented-20' and not r['pause_included']]
@@ -142,8 +142,9 @@ def main():
  a.known_squares=a.known_squares or public
  a.resource_envelope=a.resource_envelope or public
  if a.memory_bytes<=64*1024**2:p.error('Memory budget is too small')
- data=json.loads((out/'results.snapshot.json').read_text())
- status=json.loads((out/'status.snapshot.json').read_text());sequence=json.loads((out/'sequence.snapshot.json').read_text())
+ data=json.loads((out/('results.json' if public else 'results.snapshot.json')).read_text())
+ status={} if public else json.loads((out/'status.snapshot.json').read_text())
+ sequence={} if public else json.loads((out/'sequence.snapshot.json').read_text())
  cells=normalize(data,a.size,a.size)
  square_completions=apply_square_theorem(cells) if a.known_squares else []
  priorities=[] if a.no_priorities else annotate_priorities(cells,status,{'next_candidates':sequence.get('queue',[])})

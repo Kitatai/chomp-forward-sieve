@@ -22,10 +22,10 @@
 
 ```sh
 python3 scripts/render_design_previews.py \
-  --results design/atlas-previews-20261205/results.snapshot.json \
-  --status design/atlas-previews-20261205/status.snapshot.json \
-  --sequence design/atlas-previews-20261205/sequence.snapshot.json \
-  --output-dir design/atlas-previews-20261205
+  --results design/atlas/results.snapshot.json \
+  --status design/atlas/status.snapshot.json \
+  --sequence design/atlas/sequence.snapshot.json \
+  --output-dir design/atlas
 ```
 
 ## 全体表示の60×60版
@@ -36,7 +36,7 @@ python3 scripts/render_design_previews.py \
 
 ```sh
 python3 scripts/render_square_preview.py \
-  --snapshot-dir design/atlas-previews-20261205 --size 60 --layouts full
+  --snapshot-dir design/atlas --size 60 --layouts full
 ```
 
 現在の進捗を反映する自動更新版は、リポジトリの`images/chomp_winning_moves_60x60.png`です。このフォルダの図は固定スナップショットです。

@@ -36,7 +36,7 @@ Intel Core i7-13700K、論理CPU 2へ全プロセスを固定、各方式1 worke
 
 全7回で両全局面版のPカタログをソート後に完全一致照合。新旧再帰版と参照カタログからの全勝ち初手も一致。11×12は(8,8)、12×13は(9,10),(10,8)、13×14は(2,2)。座標0始まり。
 
-[生データとバイナリハッシュ](../results/research/projection-benchmark-20261204.json)に全標本・最小最大値・RSSを保存。実行ハーネスは`experiments/benchmark_projection.py`。カタログ初手検査器は`experiments/catalog_openings.cpp`。
+[生データとバイナリハッシュ](../results/research/projection-benchmark.json)に全標本・最小最大値・RSSを保存。実行ハーネスは`experiments/benchmark_projection.py`。カタログ初手検査器は`experiments/catalog_openings.cpp`。
 
 ```bash
 # 同じソース集合で変更前・後を作る。両方とも同一コンパイラ・同一上限。

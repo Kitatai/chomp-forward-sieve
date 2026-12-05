@@ -14,9 +14,11 @@
 
 **21×22の探索が完了し、最大実測メモリは34.47 GBでした。**
 
-![Chompの盤面サイズごとの勝ち初手の個数](results/preliminary-20261205/porcelain-60x60-full.png)
+![Chompの盤面サイズごとの勝ち初手の個数](results/atlas/porcelain-60x60-full.png)
 
 破線は、メモリ予算40 GiB（OS上限45 GB）の下で、1盤面あたり24時間以内と予測する範囲です。実測時間と分割数からの保守的な推定であり、完了保証ではありません。一部はキー幅の拡張が必要です。
+
+[Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) の集計と、双方で計算済みの448盤面で勝ち初手の個数が一致しています。座標が掲載された共通17盤面では全勝ち初手も一致しました（10×42を含む）。[照合範囲・再現手順](docs/padhi-comparison.md)。
 
 ### 大きい盤面の完了結果
 
@@ -29,7 +31,7 @@
 
 各1回・1ワーカーで、枠内の全ての部分長方形の勝ち手を出力した実行です。メモリは最大RSSの実測値（GB = 10⁹ B）。*19×22の時間には計測作業のための一時停止を含みます。
 
-[測定条件・検証範囲](docs/preliminary-results-20261205.md) · [元データ](results/preliminary-20261205/results.json)。
+[測定条件・検証範囲](docs/results.md) · [元データ](results/atlas/results.json)。
 
 以下の座標はすべて**0始まりの `(行,列)`**で、`(0,0)`が毒です。盤面サイズは高さ×幅。転置した盤面では座標も交換しています。これは現在記録されている例の一覧であり、全盤面の分類完了を意味しません。
 
@@ -76,7 +78,7 @@
 |---|---|---|---|
 |10×42|`(4,35), (6,29), (7,25)`|42×10|`(25,7), (29,6), (35,4)`|
 
-[Full-resolution PNG](results/preliminary-20261205/porcelain-60x60-full.png) · [SVG](results/preliminary-20261205/porcelain-60x60-full.svg) · [JSON](results/preliminary-20261205/results.json).
+[Full-resolution PNG](results/atlas/porcelain-60x60-full.png) · [SVG](results/atlas/porcelain-60x60-full.svg) · [JSON](results/atlas/results.json).
 
 <!-- END CHOMP RESULTS -->
 

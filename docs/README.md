@@ -5,7 +5,8 @@ Start with the [current README](../README.md) / [日本語](../README.ja.md). Fo
 ## Usage and preliminary report
 
 - [Build, engine selection and verification](usage.md) / [日本語](usage.ja.md)
-- [Preliminary results: conditions, validation and snapshot](preliminary-results-20261205.md)
+- [Preliminary results: conditions, validation and snapshot](results.md)
+- [Agreement with Padhi’s Chomp census](padhi-comparison.md)
 
 ## Current engines and correctness
 
@@ -56,5 +57,6 @@ Start with the [current README](../README.md) / [日本語](../README.ja.md). Fo
 - [自動探索の状態確認と運用](operations.ja.md)
 - [Algorithm sources and attribution](attribution.md)
 - [広い長方形盤面の実探索](rectangle-survey.ja.md)
-- [Chomp Forward Sieve](history/README-20261205.md)
-- [Chomp Forward Sieve](history/README-20261205.ja.md)
+- [Repository layout and naming](repository-layout.md)
+
+Earlier README versions are retained in Git history, rather than duplicated here.

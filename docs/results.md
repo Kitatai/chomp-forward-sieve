@@ -1,10 +1,10 @@
-# Preliminary results: conditions and validation (2026-12-05)
+# Published results: conditions and validation
 
 The public [English README](../README.md) / [日本語README](../README.ja.md) reports the current computational findings. This note records the technical scope. No mathematical novelty or exhaustive classification is claimed.
 
 ## Snapshot and figure
 
-[Snapshot records](../results/preliminary-20261205/results.json) and [measurement metadata](../results/preliminary-20261205/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The Porcelain figure displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
+[Snapshot records](../results/atlas/results.json) and [measurement metadata](../results/atlas/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The Porcelain figure displays height and width 1..60. All square boards n×n with n≥2 have exactly one winning first move, (1,1), by the known symmetry/uniqueness theorem; this proved result supplements missing square records in the figure. The poisoned 1×1 remains losing. Other missing records remain gray. Proof-derived squares are listed separately in the figure manifest and are not added to the numerical-results JSON or its recorded-board count. The public figure omits search priorities and running-job outlines.
 
 Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
 
@@ -28,6 +28,10 @@ Reported time is elapsed wall clock from solver launch to exit, including the pr
 
 The 19×22 run was SIGSTOP-paused for isolated parallel-replay measurements, then resumed without restarting the numerical computation. Its 00:57:08 includes that pause. Do not treat it as an uninterrupted timing measurement or estimate active computation time by subtracting an imprecise pause interval. The 20×22 and 21×22 times do not include that pause.
 
+## Related published results
+
+The overlap with Padhi’s Chomp census is documented in [Agreement with Padhi](padhi-comparison.md), with a pinned reference transcription and reproducible count/coordinate checks.
+
 ## Correctness evidence and limits
 
 Large runs ended successfully, passed their full-domain classification counts, and produced every required subrectangle opening list. Before import, all overlaps with existing records were checked and inconsistencies would reject the result. These large runs were not independently byte-checked against a separately generated complete P catalog.
@@ -43,9 +47,9 @@ This is a personal research project. Tests and successful runs do not exclude im
 Build and usage are described [here](usage.md). To regenerate the frozen report figure and README result blocks from the repository root:
 
 ```sh
-python3 scripts/render_square_preview.py --snapshot-dir results/preliminary-20261205 --size 60 --layouts full --no-priorities --known-squares
-python3 scripts/update_readme_results.py --report-dir results/preliminary-20261205
-python3 scripts/update_readme_results.py --report-dir results/preliminary-20261205 --check
+python3 scripts/render_square_preview.py --snapshot-dir results/atlas --size 60 --layouts full --no-priorities --known-squares
+python3 scripts/update_readme_results.py --report-dir results/atlas
+python3 scripts/update_readme_results.py --report-dir results/atlas --check
 ```
 
-Future reports should use a newly captured completed-results snapshot, rather than silently changing the evidence behind this release. The background survey continues independently; [operations](operations.ja.md) identifies live files and services.
+Future reports should explicitly update the completed-results snapshot and its metadata together. Git history preserves earlier published evidence. The background survey continues independently; [operations](operations.ja.md) identifies live files and services.

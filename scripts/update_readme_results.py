@@ -36,6 +36,10 @@ def hms(seconds):
 
 def results_block(data,report,language,relative):
     boards=canonical_boards(data);ja=language=='ja'
+    from verify_padhi_results import verify
+    reference=json.loads((Path(__file__).resolve().parents[1]/'results/research/padhi-reference.json').read_text())
+    agreement=verify(data,reference)
+    count=agreement['compared_nontrivial_canonical_boards'];coordinates=agreement['table_coordinate_matches']
     known=sum(max(b['height'],b['width'])<=60 for b in data['boards'])
     stamp=(report['snapshot_updated_at'] or 'unspecified').replace('T',' ').split('.')[0].replace('+00:00','')+' UTC'
     largest=max(report['large_runs'],key=lambda r:r['height']*r['width'])
@@ -47,14 +51,17 @@ def results_block(data,report,language,relative):
     else:
         lines=['## Preliminary findings',f'Completed-result snapshot: **{stamp}**. **{known:,} of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.',f'**The {size} run completed with measured peak RSS of {peak} GB.**',f'![Number of winning first moves by Chomp board size]({relative}/porcelain-60x60-full.png)',
         'The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Some boards require wider-key support.','### Completed large-board runs','|Board (height × width)|Winning first moves `(row,column)`|Wall time h:mm:ss|Measured peak memory|','|---|---|---:|---:|']
+    note=(f"[Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) の集計と、双方で計算済みの{count}盤面で勝ち初手の個数が一致しています。座標が掲載された共通{coordinates}盤面では全勝ち初手も一致しました（10×42を含む）。[照合範囲・再現手順](docs/padhi-comparison.md)。" if ja else
+          f"Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on {count} jointly covered boards. All opening coordinates also agree for the {coordinates} shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).")
+    lines.insert(lines.index('### 大きい盤面の完了結果' if ja else '### Completed large-board runs'),note)
     for r in report['large_runs']:
         key=(r['height'],r['width'])
         if tuple(map(tuple,r['winning_moves']))!=boards[key]:raise ValueError('Large run moves differ from the snapshot')
         lines.append(f"|{board(*key)}|`{moves_text(r['winning_moves'])}`|{hms(r['wall_seconds'])}{'*' if r['pause_included'] else ''}|{r['max_rss_kib']*1024/1e9:.2f} GB|")
     if ja:
-        lines+=['各1回・1ワーカーで、枠内の全ての部分長方形の勝ち手を出力した実行です。メモリは最大RSSの実測値（GB = 10⁹ B）。*19×22の時間には計測作業のための一時停止を含みます。',f'[測定条件・検証範囲](docs/preliminary-results-20261205.md) · [元データ]({relative}/results.json)。','以下の座標はすべて**0始まりの `(行,列)`**で、`(0,0)`が毒です。盤面サイズは高さ×幅。転置した盤面では座標も交換しています。これは現在記録されている例の一覧であり、全盤面の分類完了を意味しません。']
+        lines+=['各1回・1ワーカーで、枠内の全ての部分長方形の勝ち手を出力した実行です。メモリは最大RSSの実測値（GB = 10⁹ B）。*19×22の時間には計測作業のための一時停止を含みます。',f'[測定条件・検証範囲](docs/results.md) · [元データ]({relative}/results.json)。','以下の座標はすべて**0始まりの `(行,列)`**で、`(0,0)`が毒です。盤面サイズは高さ×幅。転置した盤面では座標も交換しています。これは現在記録されている例の一覧であり、全盤面の分類完了を意味しません。']
     else:
-        lines+=['One run per board, one worker, all subrectangle opening lists output. Memory is measured peak RSS (GB = 10⁹ B). *The 19×22 wall time includes a pause for separate measurements.',f'[Conditions and validation scope](docs/preliminary-results-20261205.md) · [Source records]({relative}/results.json).','All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.']
+        lines+=['One run per board, one worker, all subrectangle opening lists output. Memory is measured peak RSS (GB = 10⁹ B). *The 19×22 wall time includes a pause for separate measurements.',f'[Conditions and validation scope](docs/results.md) · [Source records]({relative}/results.json).','All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.']
     for count in (2,3):
         selected=[(key,moves) for key,moves in sorted(boards.items()) if len(moves)==count]
         if ja:

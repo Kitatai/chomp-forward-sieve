@@ -41,3 +41,7 @@ The current reference Forward V1 speed build **does not support resume**. Its ea
 The deferred streaming arena and fixed-checkpoint completion mask apply the cited completion theorem to the reference sieve. See [checkpoint correctness](checkpoint-segmentation.ja.md). The experimental parallel replay uses the reference atomic-OR and join-barrier design, as documented in [parallel evaluation](parallel-replay.ja.md). Segmentation is implemented experimentally; parallel replay was tested and not adopted. Statements in the older “not yet implemented” screening list above describe that earlier assessment.
 
 Proofs, finite checks, conjectures and performance adoption are separate. Mathematical priority is not claimed. Both the original repository history and the [license](../LICENSE) remain intact.
+
+## Related computational results
+
+Padhi’s [arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) is cited for reported Chomp results, including the 10×42 triple. See [our checked overlap](padhi-comparison.md) for the scope of numerical agreement. This comparison is distinct from the chomp-fast algorithm/source attribution above.

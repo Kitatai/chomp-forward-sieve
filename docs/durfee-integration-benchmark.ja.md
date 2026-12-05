@@ -45,7 +45,7 @@ chomp-fast固定版Forward Sieve V1 commit5441d3ca283c250b4334b74b203be42690ac78
 - 全計測回で全方式の初手が一致。既定全局面版とchomp-fastの完全Pカタログもソート後に完全一致。
 - 通常CTestとASan/UBSanの全テストが通過。
 
-[全標本・構築時間・ヒット数・バイナリハッシュ](../results/research/durfee-integration-benchmark-20261204.json)。今回測定用の再帰ビルドは最大14×16で、--cache-mib 64を使用。独立Python検証は`experiments/verify_durfee_oracle.py`。
+[全標本・構築時間・ヒット数・バイナリハッシュ](../results/research/durfee-integration-benchmark.json)。今回測定用の再帰ビルドは最大14×16で、--cache-mib 64を使用。独立Python検証は`experiments/verify_durfee_oracle.py`。
 
 ## 再現
 

@@ -44,8 +44,8 @@ chomp-fast Forward Sieve V1固定commit5441d3ca283c250b4334b74b203be42690ac7892�
 
 全3盤面×全5回で、旧保持版、新保持版、新streaming、参照の完全Pカタログがバイト単位で一致。対象初手も一致。小局面では全ての部分長方形の初手、単一対象だけの集約、任意局面照会の拒否、最終群の出力失敗を確認。通常CTestとASan/UBSanも通過。
 
-- [単一盤面測定の全標本とバイナリハッシュ](../results/research/streaming-forward-benchmark-20261204.json)
-- [全320長方形の初手出力を含む測定](../results/research/streaming-forward-max-benchmark-20261204.json)
+- [単一盤面測定の全標本とバイナリハッシュ](../results/research/streaming-forward-benchmark.json)
+- [全320長方形の初手出力を含む測定](../results/research/streaming-forward-max-benchmark.json)
 - [CLI割当と計画側メモリ式の検証](../results/research/streaming-budget-verification.json)
 
 ```bash

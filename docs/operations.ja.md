@@ -18,7 +18,7 @@
 
 60×60のPorcelain版は、公開結果ディレクトリの`porcelain-60x60-full.png`・`.svg`と、`images/chomp_winning_moves_60x60.png`へ同期されます。未記録マスは全て同じ灰色です。`metadata.json`の`square_report`に優先順位と件数を記録します。データ・優先順位・描画処理が変わらない間は、この図の再描画を省きます。
 
-`design/atlas-previews-20261205/`は比較用の固定スナップショットのままです。現在の進捗を見る場合は自動更新版を使ってください。
+`design/atlas/`は比較用の固定スナップショットのままです。現在の進捗を見る場合は自動更新版を使ってください。
 
 ## 確認
 
@@ -44,3 +44,7 @@ systemctl --user stop chomp-unlimited-sequence.service
 実行中に`runs/`の移動・削除、固定バイナリの上書き、制御ファイルの書き換えをしません。ビルド先と実行バイナリは別です。`results/rectangles-20261203/`と画像は実験が更新する公開成果物です。ソース整理のコミットへまとめて取り込みません。
 
 現在のキューはtransientなユーザーサービスです。ログアウト・OS再起動後の継続は保証していません。`ops/chomp-survey-autopilot.service`は旧方式の設定例であり、現在のキューを開始するものではありません。
+
+## パス整理について
+
+公開用の固定成果は `results/atlas/`、デザイン案は `design/atlas/` に整理しています。実行中サービスが使う日付入りの `runs/` と `results/rectangles-20261203/` は稼働中の互換性のため維持します。新しい公開物は日付でフォルダを増やさず、日時をメタデータ、版をGitで管理します。[構成と移行方針](repository-layout.md)。
