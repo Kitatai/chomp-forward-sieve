@@ -33,14 +33,13 @@ def apply_square_theorem(cells):
 
 
 def resource_envelope(size,budget=40*1024**3):
-    """Exactly reuse the current planner; this is not a completion guarantee."""
+    """Estimate planner memory without imposing the engine key-width limit."""
     from run_chomp_campaign import peak_bytes
     from run_chomp_sequence import checkpoint_plan
     canonical={}
     for h in range(1,size+1):
         for w in range(h,size+1):
-            canonical[h,w]=(h+w<=63 and
-                            (peak_bytes(h,w)<=budget or checkpoint_plan(h,w,budget) is not None))
+            canonical[h,w]=(peak_bytes(h,w)<=budget or checkpoint_plan(h,w,budget) is not None)
     feasible={(h,w) for h in range(1,size+1) for w in range(1,size+1)
               if canonical[tuple(sorted((h,w))) ]}
     segments=[]
@@ -54,7 +53,7 @@ def resource_envelope(size,budget=40*1024**3):
             if 1<=neighbor[0]<=size and 1<=neighbor[1]<=size and neighbor not in feasible:
                 segments.append(edge)
     return {'planning_budget_bytes':budget,'os_memory_limit_bytes':45000000000,
-            'policy':'Current forward/checkpoint planner, including representation and interval-metadata limits; time and replay-disk capacity are not guaranteed.',
+            'policy':'Forward/checkpoint memory estimate with interval-metadata allowance; key-width restriction excluded. Some boards require a wider-key engine. Time and replay-disk capacity are not guaranteed.',
             'feasible_canonical_boards':[list(k) for k,v in sorted(canonical.items()) if v],
             'frontier_segments':segments,
             'planner_source_sha256':{name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
@@ -74,7 +73,7 @@ def draw(cells,output,layout,size,show_priorities=True,envelope=None):
   fig.text(.096,.896,'Unresolved',fontsize=9.5,color=t['ink'])
   if envelope:
    fig.add_artist(plt.Line2D([.30,.33],[.901,.901],transform=fig.transFigure,color='#547480',linewidth=1.25,linestyle='--'))
-   fig.text(.345,.896,'Estimated feasible range',fontsize=9.5,color=t['ink'])
+   fig.text(.345,.896,'Estimated memory range',fontsize=9.5,color=t['ink'])
   if upper:fig.text(.66,.896,'Transpose omitted',fontsize=9.5,color=t['muted'])
   ax=fig.add_axes([.075,.09,.85,.783],facecolor=t['bg']);ax.set_aspect('equal')
   ax.set_xlim(.5,size+.5);ax.set_ylim(size+.5,.5)

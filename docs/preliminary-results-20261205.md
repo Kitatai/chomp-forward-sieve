@@ -10,7 +10,7 @@ Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, wit
 
 ## Estimated feasible range on this PC
 
-The dashed line is the cell-edge boundary of the **current planner's** estimate under a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It uses the same `peak_bytes` and `checkpoint_plan` functions as the actual queue, including the current representation and interval-metadata limits. Transpose-equivalent boards use the canonical orientation, so the boundary is symmetric.
+The dashed line is the cell-edge boundary of the **memory allocation** estimate under a 40 GiB planning budget and a 45,000,000,000 B OS job limit. It uses the same `peak_bytes` and `checkpoint_plan` functions as the actual queue, including interval-metadata allowances, but excluding the current forward engine’s 64-bit key restriction (`height + width <= 63`). For example, 6×60 fits the memory estimate but requires a wider-key engine. This line does not imply that every enclosed board is already supported by the current queue. Transpose-equivalent boards use the canonical orientation, so the boundary is symmetric.
 
 This is not a solved/unsolved boundary or a mathematical limit of Chomp. Unknown cells remain gray on both sides; known results, including theorem-derived squares, remain colored outside it. An inside cell may still fail to complete because of running time, the 32 GiB replay-file cap, or other resource overhead. Different algorithms or settings may change the range. The exact canonical board set, boundary segments, budget and planner-source hashes are saved in the figure manifest.
 
