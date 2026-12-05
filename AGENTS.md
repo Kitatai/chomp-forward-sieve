@@ -1,6 +1,6 @@
 # Public README policy
 
-The user requests a results-focused preliminary README, with board sizes, all winning-opening coordinates and measured large-board resources. Keep build instructions, implementation detail and measurement conditions in linked documents. Clearly credit chomp-fast and its concrete algorithm/design contributions. Do not include head-to-head performance comparisons with chomp-fast in the public README (user instruction, 2026-12-05).
+The user requests a results-focused preliminary README, with board sizes, all winning-opening coordinates and measured large-board resources. Keep build instructions, implementation detail and measurement conditions in linked documents. Prioritize readability over search-keyword duplication; write board sizes once using × (e.g. 6×13), without parenthesized ASCII aliases. Clearly credit chomp-fast and its concrete algorithm/design contributions. Do not include head-to-head performance comparisons with chomp-fast in the public README (user instruction, 2026-12-05).
 
 # Performance reporting
 

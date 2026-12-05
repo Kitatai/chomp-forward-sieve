@@ -6,7 +6,7 @@ The public [English README](../README.md) / [日本語README](../README.ja.md) r
 
 [Snapshot records](../results/preliminary-20261205/results.json) and [measurement metadata](../results/preliminary-20261205/report.json) are fixed for this preliminary release. The report JSON includes the SHA-256 of the source records. The Porcelain figure displays height and width 1..60, with all missing records uniformly gray. Transposed records are included explicitly; unseen square boards are not filled by inference. Priority overlays describe the saved queue, not solved cells.
 
-The ASCII names such as 6x13 and 10x42 in the READMEs are aliases of 6×13 and 10×42, provided alongside the full coordinates for text search. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
+Board sizes use the mathematical multiplication sign, e.g. 6×13 and 10×42, without duplicate ASCII aliases. Move coordinates are zero-based (row,column), with (0,0) poisoned. A transposed board exchanges the coordinates. The complete recorded lists are compared across both orientations before generating the tables. Contradictions, duplicate records, duplicate or illegal moves stop generation.
 
 ## Large-board measurements
 

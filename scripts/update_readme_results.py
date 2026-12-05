@@ -28,7 +28,7 @@ def canonical_boards(data,limit=60):
     return answer
 
 
-def board(h,w):return f'{h}×{w} ({h}x{w})'
+def board(h,w):return f'{h}×{w}'
 def moves_text(moves):return ', '.join(f'({r},{c})' for r,c in moves)
 def hms(seconds):
     n=round(seconds);return f'{n//3600:02}:{n//60%60:02}:{n%60:02}'
