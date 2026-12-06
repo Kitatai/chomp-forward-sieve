@@ -10,7 +10,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 ## Preliminary findings
 
-**1,478 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
+**1,496 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
@@ -35,7 +35,7 @@ One run per board, one worker, all subrectangle opening lists output. Memory is 
 
 All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.
 
-### Chomp boards with 2 winning first moves: 34 sizes up to transposition
+### Chomp boards with 2 winning first moves: 36 sizes up to transposition
 
 |Board|All winning first moves|Transposed board|All transposed winning first moves|
 |---|---|---|---|
@@ -61,6 +61,7 @@ All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dime
 |12×13|`(9,10), (10,8)`|13×12|`(8,10), (10,9)`|
 |12×20|`(5,10), (10,3)`|20×12|`(3,10), (10,5)`|
 |12×24|`(7,19), (8,16)`|24×12|`(16,8), (19,7)`|
+|12×45|`(5,22), (7,17)`|45×12|`(17,7), (22,5)`|
 |13×16|`(4,5), (10,4)`|16×13|`(4,10), (5,4)`|
 |13×20|`(9,18), (10,15)`|20×13|`(15,10), (18,9)`|
 |13×22|`(6,11), (7,8)`|22×13|`(8,7), (11,6)`|
@@ -73,6 +74,7 @@ All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dime
 |15×30|`(4,9), (5,8)`|30×15|`(8,5), (9,4)`|
 |17×23|`(9,20), (10,13)`|23×17|`(13,10), (20,9)`|
 |19×22|`(6,13), (7,9)`|22×19|`(9,7), (13,6)`|
+|19×24|`(14,20), (16,13)`|24×19|`(13,16), (20,14)`|
 
 ### Chomp boards with 3 winning first moves: 1 sizes up to transposition
 
