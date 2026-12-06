@@ -10835,8 +10835,8 @@
       ]
     ],
     "planner_source_sha256": {
-      "run_chomp_campaign.py": "675c3ad63f629ee0274e37475b99ac9c0e2e96100a69ce1ae3112c1fcedef5f7",
-      "survey_plan.py": "6a1f5d9bd948bfd205a22b0e758b4da4a22a332ffebce8e6724da5ba1dc7f3a3"
+      "run_chomp_campaign.py": "2736c2031f6bb524b45b2b9988c0b203a5dfdd2a26db369e69c34472ef5b0504",
+      "survey_plan.py": "07faef8f9da73ef6244672071170b720b436c62760989d3c5999963d23b46fad"
     }
   },
   "unknown_policy": "Missing nonsquare boards remain gray; proved squares are distinct from numerical records."

@@ -31,3 +31,11 @@ The algorithm and inverse range marking credit George Yancey's chomp-fast Forwar
 For the requested five-row-only experiment, use `python3 scripts/manage_survey.py start --profile five-hour`. This runs 5×750 with the same 3,600-second limit and stops without starting other heights.
 
 The `six-hour` profile runs only 6×256, with a 3,600-second limit, then stops. Interrupted five-row evidence is preserved locally in `runs/archives/5x750-timeout/`; it is diagnostic evidence, not a completed result or restart checkpoint.
+
+The `seven-hour` profile runs only 7×165, with a 3,600-second limit, then stops.
+
+## Completed six-row extension
+
+6×256 completed in 941.09 seconds with measured maximum RSS 2,328,672 KiB (2.38 GB), one worker, GCC13.3 native Release/LTO, all subrectangle opening lists and no P catalog. The unique opening is (2,107), zero-based. Within the entire six-row range through width 256, the only multiple-opening rectangles are 6×13 with (3,11), (4,8), and 6×93 with (1,51), (2,38). All overlapping recorded opening lists matched. The run also supplies exact subrectangle results through 5×256. Full numerical records and measured provenance are in the atlas results/report JSON; raw evidence is locally archived at `runs/archives/6x256-complete/`.
+
+The pinned unmodified chomp-fast reference cannot represent 6×256 because H+W exceeds 63. No matched same-board timing comparison is available; the measured extension is not a claim of comparative speed.
