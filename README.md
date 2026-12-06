@@ -18,7 +18,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 The dashed line marks an estimated ≤24 hours per board within a 40 GiB memory budget (45 GB OS limit). This conservative extrapolation from measured runs and segment counts is not a completion guarantee. Runtime estimates are especially uncertain for wide boards.
 
-Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 792 jointly covered boards. All opening coordinates also agree for the 19 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
+Our winning-opening counts agree with [Padhi (2026), arXiv:2608.11290v2](https://arxiv.org/abs/2608.11290v2) on 842 jointly covered boards. All opening coordinates also agree for the 19 shared tabulated cases, including 10×42. [Scope and reproduction](docs/padhi-comparison.md).
 
 ### Completed large-board runs
 

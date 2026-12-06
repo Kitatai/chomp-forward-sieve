@@ -39,3 +39,9 @@ The `seven-hour` profile runs only 7×165, with a 3,600-second limit, then stops
 6×256 completed in 941.09 seconds with measured maximum RSS 2,328,672 KiB (2.38 GB), one worker, GCC13.3 native Release/LTO, all subrectangle opening lists and no P catalog. The unique opening is (2,107), zero-based. Within the entire six-row range through width 256, the only multiple-opening rectangles are 6×13 with (3,11), (4,8), and 6×93 with (1,51), (2,38). All overlapping recorded opening lists matched. The run also supplies exact subrectangle results through 5×256. Full numerical records and measured provenance are in the atlas results/report JSON; raw evidence is locally archived at `runs/archives/6x256-complete/`.
 
 The pinned unmodified chomp-fast reference cannot represent 6×256 because H+W exceeds 63. No matched same-board timing comparison is available; the measured extension is not a claim of comparative speed.
+
+## Completed seven-row extension
+
+7×165 completed in 2055.35 seconds with measured peak RSS 7,489,356 KiB (7.67 GB), using the same one-worker native Release/LTO forward build and all subrectangle opening-list output. All recorded overlaps matched. Seven-row multiple-opening widths through 165 are exactly 29, 30, 57 and 143. At width 143 the moves are (4,110) and (5,109), zero-based. Exact coordinates and measured provenance are retained in the results/report JSON; raw evidence is archived locally at `runs/archives/7x165-complete/`. The pinned unmodified chomp-fast reference rejects 7×165 (H+W>63), so no matched same-board performance comparison is available.
+
+The `eight-hour` profile runs only 8×109 with a 3,600-second limit and then stops.

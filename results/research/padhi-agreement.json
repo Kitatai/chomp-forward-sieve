@@ -1,5 +1,5 @@
 {
-  "compared_nontrivial_canonical_boards": 792,
+  "compared_nontrivial_canonical_boards": 842,
   "table_coordinate_matches": 19,
   "missing_table_boards": [],
   "mismatches": 0,
@@ -3671,6 +3671,306 @@
       "coordinates_checked": false
     },
     {
+      "height": 7,
+      "width": 61,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 62,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 63,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 64,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 65,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 66,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 67,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 68,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 69,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 70,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 71,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 72,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 73,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 74,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 75,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 76,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 77,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 78,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 79,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 80,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 81,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 82,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 83,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 84,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 85,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 86,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 87,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 88,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 89,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 90,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 91,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 92,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 93,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 94,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 95,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 96,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 97,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 98,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 99,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 100,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 101,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 102,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 103,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 104,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 105,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 106,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 107,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 108,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 109,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
+      "height": 7,
+      "width": 110,
+      "move_count": 1,
+      "coordinates_checked": false
+    },
+    {
       "height": 8,
       "width": 8,
       "move_count": 1,
@@ -4757,7 +5057,7 @@
       "coordinates_checked": false
     }
   ],
-  "results_sha256": "21c7d593e935ccda9cfe57ea1af49394ce643a592aa87396de785d0e14e1cbca",
+  "results_sha256": "6198e1ebec2d9c83f07301c1fd54950a8b5e4cc6694d01aa2f2679c6ec7b5b95",
   "reference_sha256": "71e5d8c14c6606143f8553b34582c75a7991def02193c7fc123426ecffd68919",
   "reference": "https://arxiv.org/html/2608.11290v2",
   "scope": "Counts on the recorded overlap of Section 4.5; coordinates only for recorded Table 1 entries. Does not validate the entire paper or compare runtimes."
