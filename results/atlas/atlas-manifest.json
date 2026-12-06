@@ -5,10 +5,10 @@
   },
   "full_categories": {
     "loss": 1,
-    "one": 1407,
-    "multiple": 66,
+    "one": 1435,
+    "multiple": 68,
     "three": 2,
-    "unknown": 2124
+    "unknown": 2094
   },
   "priorities": [],
   "priority_overlay": false,

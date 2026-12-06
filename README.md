@@ -10,7 +10,7 @@ The code, mathematical arguments and reported results may contain errors despite
 
 ## Preliminary findings
 
-**1,448 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
+**1,478 of 3,600 board sizes** are recorded in the 60×60 view, including transposes. Square boards n×n with n≥2 are shown with one winning first move by the known theorem (1×1 is losing). Other unresolved cells remain gray.
 
 **The 21×22 run completed with measured peak RSS of 34.47 GB.**
 
@@ -35,7 +35,7 @@ One run per board, one worker, all subrectangle opening lists output. Memory is 
 
 All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.
 
-### Chomp boards with 2 winning first moves: 33 sizes up to transposition
+### Chomp boards with 2 winning first moves: 34 sizes up to transposition
 
 |Board|All winning first moves|Transposed board|All transposed winning first moves|
 |---|---|---|---|
@@ -57,6 +57,7 @@ All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dime
 |11×25|`(3,18), (5,6)`|25×11|`(6,5), (18,3)`|
 |11×33|`(3,17), (4,14)`|33×11|`(14,4), (17,3)`|
 |11×37|`(1,20), (2,8)`|37×11|`(8,2), (20,1)`|
+|11×54|`(5,35), (9,30)`|54×11|`(30,9), (35,5)`|
 |12×13|`(9,10), (10,8)`|13×12|`(8,10), (10,9)`|
 |12×20|`(5,10), (10,3)`|20×12|`(3,10), (10,5)`|
 |12×24|`(7,19), (8,16)`|24×12|`(16,8), (19,7)`|
