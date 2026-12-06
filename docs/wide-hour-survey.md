@@ -45,3 +45,19 @@ The pinned unmodified chomp-fast reference cannot represent 6×256 because H+W e
 7×165 completed in 2055.35 seconds with measured peak RSS 7,489,356 KiB (7.67 GB), using the same one-worker native Release/LTO forward build and all subrectangle opening-list output. All recorded overlaps matched. Seven-row multiple-opening widths through 165 are exactly 29, 30, 57 and 143. At width 143 the moves are (4,110) and (5,109), zero-based. Exact coordinates and measured provenance are retained in the results/report JSON; raw evidence is archived locally at `runs/archives/7x165-complete/`. The pinned unmodified chomp-fast reference rejects 7×165 (H+W>63), so no matched same-board performance comparison is available.
 
 The `eight-hour` profile runs only 8×109 with a 3,600-second limit and then stops.
+
+## Completed eight-row extension
+
+8×109 completed in 2095.49 seconds with measured peak RSS 10,699,784 KiB (10.96 GB), one worker, native Release/LTO, all subrectangle opening lists and no P catalog. The winning opening is (7,97), zero-based. All previously recorded overlaps matched. Numerical results and measurement provenance are in the results/report JSON; raw logs are archived locally at `runs/archives/8x109-complete/`. The unmodified pinned chomp-fast reference rejects this size (H+W>63), so no matched same-board timing comparison is available.
+
+Eight-row rectangles with multiple winning openings through width 109:
+
+|Board|Winning openings (zero-based)|
+|---|---|
+|8×10|(3,8), (4,5)|
+|8×22|(1,8), (2,6)|
+|8×23|(6,17), (7,15)|
+|8×73|(5,65), (6,56)|
+|8×83|(5,54), (6,47)|
+|8×89|(3,39), (4,34)|
+|8×101|(3,55), (4,53)|
