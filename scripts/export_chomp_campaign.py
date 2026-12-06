@@ -16,7 +16,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def publish(campaign,destination):
     raw=(campaign/'results.json').read_bytes();data=json.loads(raw)
-    canonical_boards(data)
+    canonical_boards(data,limit=max((max(b["height"],b["width"]) for b in data["boards"]),default=60))
     ref=json.loads((ROOT/'results/research/padhi-reference.json').read_text());verify(data,ref)
     files=['render_atlas.py','survey_plan.py','export_chomp_campaign.py','update_readme_results.py']
     signature=hashlib.sha256(raw+b''.join(Path(__file__).with_name(n).read_bytes() for n in files)).hexdigest()

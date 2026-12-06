@@ -33,6 +33,8 @@ try:
   if log.exists():
    lines=[x for x in log.read_text().splitlines() if x.startswith('Progress:')]
    if lines:state['progress']=lines[-1]
+   state['multiple_opening_boards']=[json.loads(line.removeprefix('Multiple-openings: ')) for line in log.read_text().splitlines() if line.startswith('Multiple-openings: ')]
+   state['interim_scope']='Completed width slices; diagnostics only until the entire job passes validation'
   atomic(run/'status.json',state)
   meta=a.campaign/'metadata.json'
   if meta.exists():

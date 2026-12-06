@@ -14,7 +14,7 @@ cmake --build build -j2
 ctest --test-dir build --output-on-failure
 ```
 
-Coordinates are zero-based `(row, column)`; `(0,0)` is poison. Catalog-free forward solving accepts dimensions in 1..63 when the rank count fits 64-bit arithmetic and the allocation budget. P catalogs require height + width ≤ 63. Segmented solving also accepts wider boards when the full rank fits uint64; internal scratch records use lossless rank deltas. [Proof and checks](wide-rank-forward.md). These limits do not imply a practical running time.
+Coordinates are zero-based `(row, column)`; `(0,0)` is poison. Catalog-free forward solving accepts height in 1..63 and width in 1..10000 when the rank count fits 64-bit arithmetic and the allocation budget. P catalogs require height + width ≤ 63. Segmented solving also accepts wider boards when the full rank fits uint64; internal scratch records use lossless rank deltas. [Proof and checks](wide-rank-forward.md). These limits do not imply a practical running time.
 
 ## Engines
 
@@ -54,3 +54,5 @@ Dedicated technical benchmark reports retain pinned chomp-fast comparisons with 
 | [results/](../results/README.md) | Recorded research evidence and published atlas |
 | [ops/](../ops/README.md) | Survey service operation |
 | `runs/`, `build/` | Ignored local runtime files and build products |
+
+[One-hour wide-rectangle survey and live diagnostics](wide-hour-survey.md).

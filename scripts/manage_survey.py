@@ -12,7 +12,7 @@ UNIT='chomp-survey.service'
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['start','stop','status']);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['start','stop','status']);p.add_argument('--profile',choices=['atlas','wide-hour'],default='atlas');a=p.parse_args()
     if a.action=='status':
         subprocess.run(['systemctl','--user','status',UNIT,'--no-pager'],check=False)
         path=ROOT/'runs/sequence/status.json'
@@ -45,7 +45,7 @@ def main():
                     '--property=Nice=19','--property=CPUQuota=100%','--property=MemoryMax=45000000000',
                     '--property=OOMPolicy=stop','--property=KillMode=control-group','--property=TimeoutStopSec=40',
                     '/usr/bin/python3','-u',str(ROOT/'scripts/run_chomp_sequence.py'),
-                    '--solver',str(solvers['chomp_segmented']),'--normal-solver',str(solvers['chomp_forward'])],check=True)
+                    '--solver',str(solvers['chomp_segmented']),'--normal-solver',str(solvers['chomp_forward']),'--profile',a.profile,'--job-seconds',str(3600 if a.profile=='wide-hour' else 86400)],check=True)
 
 
 if __name__=='__main__':main()

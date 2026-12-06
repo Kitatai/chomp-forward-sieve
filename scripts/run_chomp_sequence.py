@@ -10,7 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 from run_chomp_campaign import atomic
-from survey_plan import BUDGET,SECONDS,candidates,checkpoint_plan
+from survey_plan import BUDGET,SECONDS,candidates,checkpoint_plan,wide_hour_candidates
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -49,6 +49,7 @@ def main():
     p.add_argument('--destination',type=Path,default=ROOT/'results/atlas')
     p.add_argument('--job-seconds',type=int,default=SECONDS)
     p.add_argument('--memory-bytes',type=int,default=BUDGET)
+    p.add_argument("--profile",choices=["atlas","wide-hour"],default="atlas")
     a=p.parse_args()
     if a.job_seconds<=0 or a.memory_bytes<=64*1024**2:p.error('Invalid budget')
     root=a.run_root.resolve();root.mkdir(parents=True,exist_ok=True)
@@ -56,12 +57,12 @@ def main():
     if stop.exists():raise SystemExit('Sequence STOP marker exists; use manage_survey.py start to resume')
     records=json.loads((a.campaign/'results.json').read_text()) if (a.campaign/'results.json').exists() else {'boards':[]}
     known={(b['height'],b['width']) for b in records['boards']}
-    queue=candidates(known,budget=a.memory_bytes,seconds=a.job_seconds)
+    queue=wide_hour_candidates(known,budget=a.memory_bytes) if a.profile=="wide-hour" else candidates(known,budget=a.memory_bytes,seconds=a.job_seconds)
     previous=json.loads(state_path.read_text()) if state_path.exists() else {}
-    state={'state':'starting','queue':queue,'job_seconds':a.job_seconds,'forecast_limit_seconds':a.job_seconds,
+    state={'state':'starting','profile':a.profile,'queue':queue,'job_seconds':a.job_seconds,'forecast_limit_seconds':a.job_seconds,
            'completed':previous.get('completed',[]),'timeouts':previous.get('timeouts',[]),
            'memory_max_bytes':45000000000,'planning_budget_bytes':a.memory_bytes,
-           'policy':'Only unknown nonsquare boards inside atlas forecast; wide-key edges first. Recursive runtime extrapolation is uncalibrated; attempts are capped.'}
+           'policy':'Wide-hour uses fixed targets for heights 4..10; otherwise only unknown nonsquare boards inside atlas forecast; wide-key edges first. Recursive runtime extrapolation is uncalibrated; attempts are capped.'}
     def save():
         state['updated_at']=datetime.datetime.now(datetime.timezone.utc).isoformat();atomic(state_path,state)
     def interrupted(sig,frame):stop.touch()

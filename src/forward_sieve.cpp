@@ -17,15 +17,25 @@
 ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, ForwardSieveOptions options)
     : height_(height), width_(width), options_(options)
 {
-    if (height < 1 || width < 1 || height > 63 || width > 63)
-        throw std::invalid_argument("Forward sieve requires dimensions in 1..63");
-    const uint128_t full_count=n_choose_k(height+width,height);
+    if (height < 1 || width < 1 || height > 63 || width > 10000)
+        throw std::invalid_argument("Forward sieve requires height in 1..63 and width in 1..10000");
+    // Stop while intermediates are bounded: n_choose_k itself can exceed
+    // uint128 on rejected very wide inputs.
+    uint128_t full_count=1;
+    const int k=std::min(height,width);
+    for(int i=1;i<=k;++i){
+        full_count=full_count*static_cast<unsigned>(height+width-k+i)/static_cast<unsigned>(i);
+        if(full_count>std::numeric_limits<uint64_t>::max()-UINT64_C(63))
+            throw std::invalid_argument("Forward rank count exceeds 64-bit arithmetic");
+    }
     if(full_count>std::numeric_limits<uint64_t>::max()-UINT64_C(63))
         throw std::invalid_argument("Forward rank count exceeds 64-bit arithmetic");
     states_=static_cast<uint64_t>(full_count);
     if (options_.tail_rows > 4)
         throw std::invalid_argument("Decode tail rows must be between zero and four");
     const uint64_t completion_count = static_cast<uint64_t>(n_choose_k(height + width - 1,height - 1));
+    if (options_.projected && width>255)
+        throw std::invalid_argument("Projected byte completions require width <=255");
     if (options_.projected && completion_count > options_.completion_table_bytes)
         throw std::invalid_argument("Projected completion table exceeds its separate memory budget");
     if (options_.opening_height < 0 || options_.opening_width < 0 ||
@@ -102,7 +112,7 @@ ForwardSieve::ForwardSieve(int height, int width, std::size_t bitmap_budget, For
         for (int length = 0; length <= width + 1; ++length)
             terms_[row][length] = static_cast<uint64_t>(n_choose_k(height - row - 1 + length, height - row));
     if (options_.projected) completion_.resize(completion_count);
-    tail_rows_ = options_.projected ? 0 : std::min<unsigned>(height_,options_.tail_rows);
+    tail_rows_ = (options_.projected || width_>255) ? 0 : std::min<unsigned>(height_,options_.tail_rows);
     while (tail_rows_ && n_choose_k(width_ + tail_rows_,tail_rows_) > options_.decode_table_bytes / sizeof(uint32_t))
         --tail_rows_;
     tail_start_ = height_ - tail_rows_;
@@ -572,6 +582,20 @@ void ForwardSieve::run_streaming(std::ostream *catalog)
             }
         }
         if(final) marks_ = nullptr;
+        // A width slice is now fully classified. Diagnostic events are not
+        // final job output and are never admitted by the campaign parser.
+        if(options_.progress)for(int h=2;h<=height_;++h){
+            auto moves=streamed_openings_[h*(width_+1)+top];
+            if(moves.size()<2)continue;
+            std::sort(moves.begin(),moves.end());
+            *options_.progress << "Multiple-openings: {\"height\":" << h
+                << ",\"width\":" << top << ",\"moves\":[";
+            for(std::size_t i=0;i<moves.size();++i){
+                if(i)*options_.progress << ',';
+                *options_.progress << '[' << moves[i].first << ',' << moves[i].second << ']';
+            }
+            *options_.progress << "]}" << std::endl;
+        }
         if(options_.progress)
             *options_.progress << "Progress: top=" << top << '/' << width_
                 << " classified=" << limit-1 << '/' << states_-1

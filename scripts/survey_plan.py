@@ -54,3 +54,17 @@ def candidates(known,size=60,budget=BUDGET,seconds=SECONDS):
     # Wide-key edge first, shallow heights first, largest width first.
     return sorted(result,key=lambda j:(j['height']+j['width']<=63,j['height'] if j['height']+j['width']>63 else 0,
                                       -j['width'] if j['height']+j['width']>63 else math.comb(j['height']+j['width'],j['height'])))
+
+
+def wide_hour_candidates(known,budget=BUDGET):
+    """Conservative first targets from measured wide-board screening.
+
+    Each produces all smaller rectangular opening lists. Timeout is enforced
+    by the runner; forecasts do not affect game classifications.
+    """
+    from run_chomp_campaign import peak_bytes
+    targets=[(4,3000),(5,750),(6,300),(7,165),(8,109),(9,80),(10,63)]
+    return [dict(height=h,width=w,checkpoint=None,engine='forward',
+                 estimated_peak_bytes=peak_bytes(h,w),estimated_seconds=3600,
+                 reason='wide-board one-hour first target')
+            for h,w in targets if (h,w) not in known and peak_bytes(h,w)<=budget]

@@ -102,12 +102,12 @@ def main():
         while (h,w) in blocked and w>=h:
             w-=1;reason='smaller width after earlier timeout'
         if w<h:return
-        if (h,w) in planned or estimate_peak(h,w)>memory or h+w>(128 if args.recursive else 126):return
+        if (h,w) in planned or estimate_peak(h,w)>memory or (h+w>128 if args.recursive else h>63 or w>(63 if args.checkpoint else 10000) or math.comb(h+w,h)>2**64-64):return
         planned.add((h,w));jobs.append({'height':h,'width':w,'reason':reason,'state':'pending','states':math.comb(h+w,h),'bitmap_bytes':work_bytes(h,w),'full_bitmap_bytes':bitmap_bytes(h,w),'estimated_bitmap_total_bytes':estimate_peak(h,w),'forward_mode':forward_mode})
     if args.only:
         h,w=map(int,args.only.lower().split('x'))
-        if h<1 or w<h or h+w>(128 if args.recursive else 126):p.error('Invalid dedicated HxW rectangle')
-        if not args.recursive and (h>63 or w>63 or math.comb(h+w,h)>2**64-64):p.error('Forward rank/dimension limit exceeded')
+        if h<1 or w<h or (h+w>128 if args.recursive else h>63 or w>(63 if args.checkpoint else 10000) or math.comb(h+w,h)>2**64-64):p.error('Invalid dedicated HxW rectangle')
+        if not args.recursive and (h>63 or w>(63 if args.checkpoint else 10000) or math.comb(h+w,h)>2**64-64):p.error('Forward rank/dimension limit exceeded')
         if args.checkpoint and args.checkpoint>=w:p.error('Checkpoint must be smaller than width')
         add(h,w,'explicit dedicated rectangle')
         if not jobs:p.error('Dedicated rectangle exceeds memory budget or is blocked; use --retry-timeouts when appropriate')

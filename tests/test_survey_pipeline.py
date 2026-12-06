@@ -10,7 +10,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from run_chomp_sequence import next_attempt
-from survey_plan import candidates,forecast
+from survey_plan import candidates,forecast,wide_hour_candidates
 
 
 class SurveyPipeline(unittest.TestCase):
@@ -52,6 +52,11 @@ class SurveyPipeline(unittest.TestCase):
         self.assertEqual(indexed[10,60]['engine'],'forward')
         self.assertEqual(indexed[11,60]['engine'],'segmented')
         self.assertEqual(indexed[21,22]['engine'],'segmented')
+
+    def test_wide_hour_targets(self):
+        queue=wide_hour_candidates({(4,3000)})
+        self.assertEqual([(j['height'],j['width']) for j in queue],[(5,750),(6,300),(7,165),(8,109),(9,80),(10,63)])
+        self.assertTrue(all(j['estimated_peak_bytes']<=40*1024**3 and j['engine']=='forward' for j in queue))
 
     def test_retry_never_overwrites_an_attempt(self):
         with tempfile.TemporaryDirectory() as d:

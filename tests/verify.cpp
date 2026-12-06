@@ -402,6 +402,33 @@ int main()
         }
         {bool rejected=false;try{ForwardSieve invalid(40,40,1024);}catch(const std::invalid_argument&){rejected=true;}
          require(rejected,"Unrepresentable forward rank count was accepted");}
+        // Independent all-legal-move recurrence beyond the byte decoder limit.
+        {
+            constexpr int width=260;
+            std::vector<std::vector<bool>> outcome(width+1,std::vector<bool>(width+1));
+            ForwardSieve exact(2,width,2*1024*1024);exact.run();
+            require(exact.decode_tail_rows()==0,"Wide byte decoder must be disabled");
+            for(int a=1;a<=width;++a)for(int b=0;b<=a;++b){
+                bool n=false;
+                for(int c=1;c<a;++c)n=n || !outcome[c][std::min(c,b)];
+                for(int c=0;c<b;++c)n=n || !outcome[a][c];
+                outcome[a][b]=n;
+                require(exact.winning(std::vector<int>{a,b})==n,"Wide independent outcome mismatch");
+            }
+            for(bool deferred:{false,true}){
+                ForwardSieveOptions o;o.streaming=true;o.deferred_absorption=deferred;
+                ForwardSieve stream(2,width,2*1024*1024,o);stream.run();
+                for(int w=1;w<=width;++w){
+                    std::vector<std::pair<int,int>> expected;
+                    for(int c=1;c<w;++c)if(!outcome[c][c])expected.emplace_back(0,c);
+                    for(int c=0;c<w;++c)if(!outcome[w][c])expected.emplace_back(1,c);
+                    require(stream.opening_moves(2,w)==expected,"Wide opening differs from independent recurrence");
+                }
+            }
+            bool overflow=false;
+            try{ForwardSieve invalid(63,10000,1024);}catch(const std::invalid_argument&){overflow=true;}
+            require(overflow,"Huge binomial must reject before overflowing uint128");
+        }
         free_memo();
         std::cout << "All Ferrers shapes through 6x7, 7x8 and 3x42 match the independent solver; forward, dense, bounded, eviction, rank, transpose and persistence checks passed.\n";
     } catch (const std::exception &e) { std::cerr << e.what() << '\n'; free_memo(); return 1; }

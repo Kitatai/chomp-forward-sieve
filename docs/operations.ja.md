@@ -48,3 +48,5 @@ python3 scripts/update_readme_results.py --report-dir results/atlas --check
 起動時に `build/native/` の検証済みバイナリを内容ハッシュ別に保存し、各試行へコピーします。過去のバイナリを上書きしません。幅広盤面の切替検証は [こちら](wide-rank-forward.md)。
 
 分割版はH+W>63でも全局面の組合せ順位がuint64に収まれば可逆圧縮した順位差の一時ファイルを使用します。11×60はC=54、予備込み推定37.94 GBで選択されます。一時ファイル上限32 GiBとOSメモリ上限45 GBは維持し、近似へ切り替えません。詳細は[分割方式](checkpoint-segmentation.ja.md)を参照してください。
+
+横長の新計画は `python3 scripts/manage_survey.py start --profile wide-hour` で選択します。高さ4〜10を対象に各1時間上限です。旧atlasプロファイルは再開しません。[対象・正確性・途中出力](wide-hour-survey.md)。

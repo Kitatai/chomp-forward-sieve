@@ -1,0 +1,29 @@
+# One-hour surveys of wide rectangles
+
+The active `wide-hour` profile extends heights 4..10 beyond the original 60-column view. Height 11 is excluded because 11×60 is already complete. Initial targets are 4×3000, 5×750, 6×300, 7×165, 8×109, 9×80 and 10×63. Each successful run returns all subrectangle opening lists and their transposes. These are conservative first targets, not proved maximum widths.
+
+Each job has a 3,600-second limit; the queue uses a 40 GiB planning budget, 45 GB OS memory cap, one CPU and Nice 19. A timed-out job contributes no final numerical results and the queue proceeds to the next height. Errors and conflicting old results stop the queue. The previous atlas profile stays stopped until explicitly selected.
+
+```sh
+python3 scripts/manage_survey.py start --profile wide-hour
+python3 scripts/manage_survey.py status
+python3 scripts/manage_survey.py stop
+```
+
+The live `runs/sequence/status.json` identifies the active attempt. Its `status.json` reports `progress` and `multiple_opening_boards`. Raw output is `runs/survey/<HxW>.stdout`. `Progress: top=p/W classified=a/b` reports fully completed width slices and classified state counts. `Multiple-openings:` records the complete winning-move list for a rectangle in a finished width slice. These diagnostic messages are separate from final `n=..., m=...` output; they are not admitted as completed survey results. Absence of a diagnostic event says nothing about widths still in progress. A width slice that is underway may take time without a new message.
+
+The public atlas remains the adopted 60×60 view. Validated wider numerical records and resource metadata are retained in the same results/report JSON files, including transposes. The export checks transpose agreement beyond width 60 as well. Expanding the public view is a separate presentation change.
+
+## Exactness and representation
+
+Catalog-free normal forward solving now permits heights 1..63 and widths 1..10000, subject to a checked full rank below UINT64_MAX−63 and allocation limits. Binomial counting checks that threshold at every step before a rejected large input could overflow uint128. All subsequent rank terms are bounded by the accepted full count. The upper width is an explicit supported dimension bound, not a claim that every such board is feasible.
+
+The packed decoder stores each row length in eight bits. At widths above 255 it is disabled, and the existing exact integer unranking path restores every row. Projected byte-valued completions reject widths above 255. External boundary-word catalogs still require H+W<=63. Segmented and parallel research binaries retain their separate dimension limits. No game theorem, approximation, fingerprint or pruning assumption is added.
+
+Native verification includes every two-row shape through width 260 against an independent all-legal-move recurrence, eager/deferred streaming opening lists, byte-boundary handling and rejection of an overflowing 63×10000 request. Existing native CTests, pipeline regressions and ASan/UBSan pass. A temporary 4×300 campaign also completed and matched all recorded overlaps. A 6×13 diagnostic event matched its final two winning moves.
+
+## Screening and attribution
+
+[Screening measurements](../results/research/wide-hour-screening.json) estimate the targets. Width extensions use a temporary build with byte decoding disabled; these are short single samples, not final one-hour experiments. State-count extrapolation may change with memory locality, P density and wider propagation. The later 8×65 and 11×34 samples overlap briefly, so neither is an isolated comparative benchmark.
+
+The algorithm and inverse range marking credit George Yancey's chomp-fast Forward V1, pinned to commit `5441d3ca283c250b4334b74b203be42690ac7892`. Its unmodified H+W<=63 format rejects the wide screening boards, so there is no same-board timing or memory comparison. The existing [supported-board comparison](wide-rank-forward.md) separately records both engines and matching complete catalogs. No speed gain over chomp-fast is claimed by this extension.

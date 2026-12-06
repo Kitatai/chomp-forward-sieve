@@ -62,3 +62,5 @@ Start with the [current README](../README.md) / [日本語](../README.ja.md). Fo
 - [Repository layout and naming](repository-layout.md)
 
 Earlier README versions are retained in Git history, rather than duplicated here.
+
+- [One-hour wide rectangles: limits, targets and live diagnostics](wide-hour-survey.md)

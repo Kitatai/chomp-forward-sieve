@@ -1,0 +1,62 @@
+{
+  "purpose": "Single-sample resource screening and extrapolation inputs, not a speed comparison",
+  "workers": 1,
+  "build": "GCC13.3 C++20 -O3 -DNDEBUG -march=native -flto",
+  "output": "all subrectangle opening lists, no P catalog",
+  "timer": "launch to exit wall, including initialization/output",
+  "samples": [
+    {
+      "height": 4,
+      "width": 500,
+      "wall_seconds": 1.426845752634108,
+      "max_rss_kib": 8640,
+      "states": 2656615626
+    },
+    {
+      "height": 5,
+      "width": 220,
+      "wall_seconds": 3.92466180305928,
+      "max_rss_kib": 27840,
+      "states": 4595146920
+    },
+    {
+      "height": 6,
+      "width": 125,
+      "wall_seconds": 9.378752961754799,
+      "max_rss_kib": 70696,
+      "states": 6249655776
+    },
+    {
+      "height": 7,
+      "width": 85,
+      "wall_seconds": 18.75814578589052,
+      "max_rss_kib": 155024,
+      "states": 8760554088
+    },
+    {
+      "height": 8,
+      "width": 65,
+      "wall_seconds": 35.14884302113205,
+      "max_rss_kib": 327928,
+      "states": 13442126049
+    }
+  ],
+  "background": "Atlas stopped; 8x65 and 11x34 briefly overlap",
+  "screening_decode_tail_rows": 0,
+  "screening_binary_sha256": "7aa63a73896874555104244f55aca113358e20a6cbb115a4be8fc32eca412ffe",
+  "eleven_row_sample": {
+    "height": 11,
+    "width": 34,
+    "solver_reported_seconds": 29.6849
+  },
+  "reference_commit": "5441d3ca283c250b4334b74b203be42690ac7892",
+  "reference_wide_measurements": "Unsupported H+W>63, no matched same-board comparison",
+  "validation": {
+    "native_ctests": 7,
+    "pipeline_tests": 8,
+    "independent_two_row_width": 260,
+    "asan_ubsan": true,
+    "interim_6x13_matches_final": true,
+    "temporary_4x300_campaign_overlaps_match": true
+  }
+}
