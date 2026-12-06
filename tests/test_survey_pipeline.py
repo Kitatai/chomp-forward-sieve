@@ -58,6 +58,15 @@ class SurveyPipeline(unittest.TestCase):
         self.assertEqual([(j['height'],j['width']) for j in queue],[(5,750),(6,300),(7,165),(8,109),(9,80),(10,63)])
         self.assertTrue(all(j['estimated_peak_bytes']<=40*1024**3 and j['engine']=='forward' for j in queue))
 
+    def test_readme_includes_wide_results_and_checks_transposes(self):
+        from update_readme_results import canonical_boards
+        data={'boards':[{'height':6,'width':93,'moves':[[1,51],[2,38]]},
+                        {'height':93,'width':6,'moves':[[51,1],[38,2]]}]}
+        self.assertEqual(canonical_boards(data)[6,93],((1,51),(2,38)))
+        self.assertEqual(canonical_boards(data,limit=60),{})
+        data['boards'][1]['moves']=[[51,1]]
+        with self.assertRaises(ValueError):canonical_boards(data)
+
     def test_retry_never_overwrites_an_attempt(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);first=next_attempt(root,6,60)

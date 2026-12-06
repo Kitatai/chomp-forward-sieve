@@ -33,19 +33,25 @@ One run per board, one worker, all subrectangle opening lists output. Memory is 
 
 [Conditions and validation scope](docs/results.md) · [Source records](results/atlas/results.json).
 
-All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.
+All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. The lists include all recorded sizes, including widths beyond the 60×60 figure; they are not an exhaustive classification of all board sizes.
 
-### Chomp boards with 2 winning first moves: 36 sizes up to transposition
+### Chomp boards with 2 winning first moves: 42 sizes up to transposition
 
 |Board|All winning first moves|Transposed board|All transposed winning first moves|
 |---|---|---|---|
 |6×13|`(3,11), (4,8)`|13×6|`(8,4), (11,3)`|
+|6×93|`(1,51), (2,38)`|93×6|`(38,2), (51,1)`|
 |7×29|`(5,24), (6,19)`|29×7|`(19,6), (24,5)`|
 |7×30|`(3,20), (4,19)`|30×7|`(19,4), (20,3)`|
 |7×57|`(2,41), (3,25)`|57×7|`(25,3), (41,2)`|
+|7×143|`(4,110), (5,109)`|143×7|`(109,5), (110,4)`|
 |8×10|`(3,8), (4,5)`|10×8|`(5,4), (8,3)`|
 |8×22|`(1,8), (2,6)`|22×8|`(6,2), (8,1)`|
 |8×23|`(6,17), (7,15)`|23×8|`(15,7), (17,6)`|
+|8×73|`(5,65), (6,56)`|73×8|`(56,6), (65,5)`|
+|8×83|`(5,54), (6,47)`|83×8|`(47,6), (54,5)`|
+|8×89|`(3,39), (4,34)`|89×8|`(34,4), (39,3)`|
+|8×101|`(3,55), (4,53)`|101×8|`(53,4), (55,3)`|
 |9×10|`(6,7), (8,4)`|10×9|`(4,8), (7,6)`|
 |9×26|`(1,10), (3,9)`|26×9|`(9,3), (10,1)`|
 |10×14|`(4,12), (6,8)`|14×10|`(8,6), (12,4)`|

@@ -7,7 +7,7 @@ BEGIN='<!-- BEGIN CHOMP RESULTS -->'
 END='<!-- END CHOMP RESULTS -->'
 
 
-def canonical_boards(data,limit=60):
+def canonical_boards(data,limit=None):
     answer={};seen=set()
     for b in data['boards']:
         h,w=b['height'],b['width']
@@ -21,7 +21,7 @@ def canonical_boards(data,limit=60):
             moves.append((r,c))
         if len(set(moves))!=len(moves):raise ValueError('Duplicate move')
         if bool(moves)==(h==w==1):raise ValueError('Invalid rectangular outcome')
-        if max(h,w)>limit:continue
+        if limit is not None and max(h,w)>limit:continue
         key=tuple(sorted((h,w)));canonical=tuple(sorted(moves if h<=w else [(c,r) for r,c in moves]))
         if key in answer and answer[key]!=canonical:raise ValueError(f'Transpose disagreement at {key}')
         answer[key]=canonical
@@ -58,9 +58,9 @@ def results_block(data,report,language,relative):
         if tuple(map(tuple,r['winning_moves']))!=boards[key]:raise ValueError('Large run moves differ from the snapshot')
         lines.append(f"|{board(*key)}|`{moves_text(r['winning_moves'])}`|{hms(r['wall_seconds'])}{'*' if r['pause_included'] else ''}|{r['max_rss_kib']*1024/1e9:.2f} GB|")
     if ja:
-        lines+=['各1回・1ワーカーで、枠内の全ての部分長方形の勝ち手を出力した実行です。メモリは最大RSSの実測値（GB = 10⁹ B）。*19×22の時間には計測作業のための一時停止を含みます。',f'[測定条件・検証範囲](docs/results.md) · [元データ]({relative}/results.json)。','以下の座標はすべて**0始まりの `(行,列)`**で、`(0,0)`が毒です。盤面サイズは高さ×幅。転置した盤面では座標も交換しています。これは現在記録されている例の一覧であり、全盤面の分類完了を意味しません。']
+        lines+=['各1回・1ワーカーで、枠内の全ての部分長方形の勝ち手を出力した実行です。メモリは最大RSSの実測値（GB = 10⁹ B）。*19×22の時間には計測作業のための一時停止を含みます。',f'[測定条件・検証範囲](docs/results.md) · [元データ]({relative}/results.json)。','以下の座標はすべて**0始まりの `(行,列)`**で、`(0,0)`が毒です。盤面サイズは高さ×幅。転置した盤面では座標も交換しています。一覧は60×60の図の外も含めた全保存結果を対象とし、全盤面の分類完了を意味しません。']
     else:
-        lines+=['One run per board, one worker, all subrectangle opening lists output. Memory is measured peak RSS (GB = 10⁹ B). *The 19×22 wall time includes a pause for separate measurements.',f'[Conditions and validation scope](docs/results.md) · [Source records]({relative}/results.json).','All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. These are currently recorded examples, not an exhaustive classification of all board sizes.']
+        lines+=['One run per board, one worker, all subrectangle opening lists output. Memory is measured peak RSS (GB = 10⁹ B). *The 19×22 wall time includes a pause for separate measurements.',f'[Conditions and validation scope](docs/results.md) · [Source records]({relative}/results.json).','All coordinates below are **zero-based `(row,column)`**; `(0,0)` is poison. Dimensions are height × width. Transposed moves exchange row and column. The lists include all recorded sizes, including widths beyond the 60×60 figure; they are not an exhaustive classification of all board sizes.']
     for count in (2,3):
         selected=[(key,moves) for key,moves in sorted(boards.items()) if len(moves)==count]
         if ja:
