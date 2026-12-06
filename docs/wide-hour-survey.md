@@ -27,3 +27,7 @@ Native verification includes every two-row shape through width 260 against an in
 [Screening measurements](../results/research/wide-hour-screening.json) estimate the targets. Width extensions use a temporary build with byte decoding disabled; these are short single samples, not final one-hour experiments. State-count extrapolation may change with memory locality, P density and wider propagation. The later 8×65 and 11×34 samples overlap briefly, so neither is an isolated comparative benchmark.
 
 The algorithm and inverse range marking credit George Yancey's chomp-fast Forward V1, pinned to commit `5441d3ca283c250b4334b74b203be42690ac7892`. Its unmodified H+W<=63 format rejects the wide screening boards, so there is no same-board timing or memory comparison. The existing [supported-board comparison](wide-rank-forward.md) separately records both engines and matching complete catalogs. No speed gain over chomp-fast is claimed by this extension.
+
+For the requested five-row-only experiment, use `python3 scripts/manage_survey.py start --profile five-hour`. This runs 5×750 with the same 3,600-second limit and stops without starting other heights.
+
+The `six-hour` profile runs only 6×256, with a 3,600-second limit, then stops. Interrupted five-row evidence is preserved locally in `runs/archives/5x750-timeout/`; it is diagnostic evidence, not a completed result or restart checkpoint.

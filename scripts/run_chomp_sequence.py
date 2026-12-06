@@ -9,7 +9,7 @@ import signal
 import subprocess
 import time
 from pathlib import Path
-from run_chomp_campaign import atomic
+from run_chomp_campaign import atomic,peak_bytes
 from survey_plan import BUDGET,SECONDS,candidates,checkpoint_plan,wide_hour_candidates
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -49,7 +49,7 @@ def main():
     p.add_argument('--destination',type=Path,default=ROOT/'results/atlas')
     p.add_argument('--job-seconds',type=int,default=SECONDS)
     p.add_argument('--memory-bytes',type=int,default=BUDGET)
-    p.add_argument("--profile",choices=["atlas","wide-hour"],default="atlas")
+    p.add_argument("--profile",choices=["atlas","wide-hour","five-hour","six-hour"],default="atlas")
     a=p.parse_args()
     if a.job_seconds<=0 or a.memory_bytes<=64*1024**2:p.error('Invalid budget')
     root=a.run_root.resolve();root.mkdir(parents=True,exist_ok=True)
@@ -57,7 +57,10 @@ def main():
     if stop.exists():raise SystemExit('Sequence STOP marker exists; use manage_survey.py start to resume')
     records=json.loads((a.campaign/'results.json').read_text()) if (a.campaign/'results.json').exists() else {'boards':[]}
     known={(b['height'],b['width']) for b in records['boards']}
-    queue=wide_hour_candidates(known,budget=a.memory_bytes) if a.profile=="wide-hour" else candidates(known,budget=a.memory_bytes,seconds=a.job_seconds)
+    queue=wide_hour_candidates(known,budget=a.memory_bytes) if a.profile in ("wide-hour","five-hour","six-hour") else candidates(known,budget=a.memory_bytes,seconds=a.job_seconds)
+    if a.profile=="five-hour":queue=[j for j in queue if j["height"]==5]
+    if a.profile=="six-hour":
+        queue=[dict(j,width=256,estimated_peak_bytes=peak_bytes(6,256)) for j in queue if j["height"]==6]
     previous=json.loads(state_path.read_text()) if state_path.exists() else {}
     state={'state':'starting','profile':a.profile,'queue':queue,'job_seconds':a.job_seconds,'forecast_limit_seconds':a.job_seconds,
            'completed':previous.get('completed',[]),'timeouts':previous.get('timeouts',[]),
