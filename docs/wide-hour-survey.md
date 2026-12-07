@@ -61,3 +61,16 @@ Eight-row rectangles with multiple winning openings through width 109:
 |8×83|(5,54), (6,47)|
 |8×89|(3,39), (4,34)|
 |8×101|(3,55), (4,53)|
+
+The `nine-hour` profile runs only 9×80 with a 3,600-second limit, then stops. Its planned major allocations are approximately 14.61 GB, within the existing budget. This is an estimate, not a completed measurement.
+
+The `ten-hour` profile runs only 10×63 with a 3,600-second limit, then stops. Its estimated major allocations are approximately 18.62 GB.
+
+## Completed nine-row and ten-row extensions
+
+|Board|Measured wall time|Measured peak RSS|
+|---|---:|---:|
+|9×80|2006.49 s|14.61 GB|
+|10×63|2217.45 s|18.62 GB|
+
+Both runs completed with one worker, native GCC13.3 Release/LTO, all subrectangle winning-opening lists and no P catalog. All previously recorded overlaps matched. 9×80 has the sole opening (1,28). The new ten-row widths have sole openings 10×61: (1,15), 10×62: (2,16), 10×63: (3,26), all zero-based. No new multiple-opening board appeared beyond the previously recorded nine-row width 60 or ten-row width 60. Full records and measured provenance are in the atlas results/report JSON; local raw evidence is archived under `runs/archives/9x80-complete/` and `runs/archives/10x63-complete/`. The pinned unmodified chomp-fast reference rejects both dimensions (H+W>63), so no matched same-board speed comparison is available. The survey is stopped.

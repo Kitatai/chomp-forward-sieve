@@ -1,6 +1,6 @@
 {
-  "snapshot_updated_at": "2026-12-06T12:37:34.621705+00:00",
-  "source_results_sha256": "df612cf78cfb051ffa74d4293e90f694bd6ecfd03fff0cd9d35a858c766ce38b",
+  "snapshot_updated_at": "2026-12-06T14:17:32.560202+00:00",
+  "source_results_sha256": "28902d2f74c2e373cd4d29b9aff2f3b68f93c6ef006879a42765ede29ce382fc",
   "scope": "Completed results, automatically published after validation; Git preserves earlier versions.",
   "coordinates": "zero-based (row, column); (0,0) is poison",
   "provisional": true,
@@ -80,7 +80,7 @@
       "engine": "checkpoint-segmented-20"
     }
   ],
-  "publication_signature": "b21b51a76b63f763998ebfbe0a87d5d2b5435004d221da4fee18361aa6f77233",
+  "publication_signature": "5325726b3b91e83be71fac5683f57c0bb86a84e158955b1864c08c8be00aa956",
   "additional_runs": [
     {
       "height": 6,
@@ -195,6 +195,22 @@
       "time_scope": "solver process elapsed wall clock"
     },
     {
+      "height": 9,
+      "width": 80,
+      "wall_seconds": 2006.4928593598306,
+      "max_rss_kib": 14269224,
+      "winning_moves": [
+        [
+          1,
+          28
+        ]
+      ],
+      "solver_sha256": "ce594a72043dea04dafdf91f12219679337551c6c5a8fbcf50990d409287e6ee",
+      "engine": "streaming-deferred",
+      "pause_included": false,
+      "time_scope": "solver process elapsed wall clock"
+    },
+    {
       "height": 10,
       "width": 60,
       "wall_seconds": 1363.392127581872,
@@ -206,6 +222,22 @@
         ]
       ],
       "solver_sha256": "ae949d5cc77bf362f3247c625e59d45cdb0fafc450ade8463b3174ac1f570586",
+      "engine": "streaming-deferred",
+      "pause_included": false,
+      "time_scope": "solver process elapsed wall clock"
+    },
+    {
+      "height": 10,
+      "width": 63,
+      "wall_seconds": 2217.4527548197657,
+      "max_rss_kib": 18185624,
+      "winning_moves": [
+        [
+          3,
+          26
+        ]
+      ],
+      "solver_sha256": "ce594a72043dea04dafdf91f12219679337551c6c5a8fbcf50990d409287e6ee",
       "engine": "streaming-deferred",
       "pause_included": false,
       "time_scope": "solver process elapsed wall clock"

@@ -5057,7 +5057,7 @@
       "coordinates_checked": false
     }
   ],
-  "results_sha256": "df612cf78cfb051ffa74d4293e90f694bd6ecfd03fff0cd9d35a858c766ce38b",
+  "results_sha256": "28902d2f74c2e373cd4d29b9aff2f3b68f93c6ef006879a42765ede29ce382fc",
   "reference_sha256": "71e5d8c14c6606143f8553b34582c75a7991def02193c7fc123426ecffd68919",
   "reference": "https://arxiv.org/html/2608.11290v2",
   "scope": "Counts on the recorded overlap of Section 4.5; coordinates only for recorded Table 1 entries. Does not validate the entire paper or compare runtimes."

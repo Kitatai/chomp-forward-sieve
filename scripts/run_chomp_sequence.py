@@ -49,7 +49,7 @@ def main():
     p.add_argument('--destination',type=Path,default=ROOT/'results/atlas')
     p.add_argument('--job-seconds',type=int,default=SECONDS)
     p.add_argument('--memory-bytes',type=int,default=BUDGET)
-    p.add_argument("--profile",choices=["atlas","wide-hour","five-hour","six-hour","seven-hour","eight-hour"],default="atlas")
+    p.add_argument("--profile",choices=["atlas","wide-hour","five-hour","six-hour","seven-hour","eight-hour","nine-hour","ten-hour"],default="atlas")
     a=p.parse_args()
     if a.job_seconds<=0 or a.memory_bytes<=64*1024**2:p.error('Invalid budget')
     root=a.run_root.resolve();root.mkdir(parents=True,exist_ok=True)
@@ -57,12 +57,14 @@ def main():
     if stop.exists():raise SystemExit('Sequence STOP marker exists; use manage_survey.py start to resume')
     records=json.loads((a.campaign/'results.json').read_text()) if (a.campaign/'results.json').exists() else {'boards':[]}
     known={(b['height'],b['width']) for b in records['boards']}
-    queue=wide_hour_candidates(known,budget=a.memory_bytes) if a.profile in ("wide-hour","five-hour","six-hour","seven-hour","eight-hour") else candidates(known,budget=a.memory_bytes,seconds=a.job_seconds)
+    queue=wide_hour_candidates(known,budget=a.memory_bytes) if a.profile in ("wide-hour","five-hour","six-hour","seven-hour","eight-hour","nine-hour","ten-hour") else candidates(known,budget=a.memory_bytes,seconds=a.job_seconds)
     if a.profile=="five-hour":queue=[j for j in queue if j["height"]==5]
     if a.profile=="six-hour":
         queue=[dict(j,width=256,estimated_peak_bytes=peak_bytes(6,256)) for j in queue if j["height"]==6]
     if a.profile=="seven-hour":queue=[j for j in queue if j["height"]==7]
     if a.profile=="eight-hour":queue=[j for j in queue if j["height"]==8]
+    if a.profile=="nine-hour":queue=[j for j in queue if j["height"]==9]
+    if a.profile=="ten-hour":queue=[j for j in queue if j["height"]==10]
     previous=json.loads(state_path.read_text()) if state_path.exists() else {}
     state={'state':'starting','profile':a.profile,'queue':queue,'job_seconds':a.job_seconds,'forecast_limit_seconds':a.job_seconds,
            'completed':previous.get('completed',[]),'timeouts':previous.get('timeouts',[]),
